@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Masuk — WebGIS Pariwisata Kota Palembang</title>
+    <title>Masuk — Sistem Pemetaan &amp; Klasterisasi Usaha Pariwisata Kota Palembang</title>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,11 +46,11 @@
 
             <!-- Judul Sistem di Bagian Bawah Kolom Kiri -->
             <div class="relative z-10 max-w-lg mb-4">
-                <h1 class="text-2xl xl:text-3xl font-extrabold text-white tracking-tight leading-snug">
-                    WebGIS Pemetaan &amp; Klasterisasi Usaha Pariwisata
+                <h1 class="text-2xl xl:text-3xl font-bold text-white tracking-tight leading-snug">
+                    Sistem Pemetaan &amp; Klasterisasi Usaha Pariwisata Kota Palembang
                 </h1>
                 <p class="text-xs xl:text-sm text-white/75 mt-2">
-                    Sistem Informasi Geografis Dinas Pariwisata Kota Palembang.
+                    Dinas Pariwisata Kota Palembang.
                 </p>
             </div>
 

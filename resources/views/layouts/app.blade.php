@@ -43,12 +43,9 @@
                              alt="Logo Dinas Pariwisata Kota Palembang" 
                              class="h-8 w-auto object-contain drop-shadow-sm">
                     </div>
-                    <div class="border-l border-white/20 pl-3 hidden sm:block">
-                        <div class="flex items-center space-x-2">
-                            <span class="text-base font-bold tracking-tight text-white leading-tight">SIP-WISATA</span>
-                            <span class="text-[10px] bg-white/20 text-white font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">Palembang</span>
-                        </div>
-                        <p class="text-[11px] text-white/80 leading-tight">Dinas Pariwisata Kota Palembang</p>
+                    <div class="border-l border-white/20 pl-3.5 hidden sm:block">
+                        <span class="text-xs font-bold uppercase tracking-wider text-white block leading-tight">Pemerintah Kota Palembang</span>
+                        <span class="text-[11px] text-ampera-200 block leading-tight mt-0.5">Dinas Pariwisata</span>
                     </div>
                 </a>
 
@@ -206,8 +203,8 @@
                         <img src="{{ asset('images/charmingputih.png') }}" alt="Logo Dinas Pariwisata Kota Palembang" class="h-9 w-auto object-contain">
                     </div>
                     <div>
-                        <div class="text-white font-bold text-sm tracking-tight leading-tight">SIP-WISATA PALEMBANG</div>
-                        <div class="text-[11px] text-white/70 leading-tight mt-0.5">Dinas Pariwisata Kota Palembang</div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-white block leading-tight">Pemerintah Kota Palembang</span>
+                        <span class="text-[11px] text-ampera-200 block leading-tight mt-0.5">Dinas Pariwisata</span>
                     </div>
                     <p class="text-xs text-white/80 leading-relaxed">
                         Sistem informasi geospasial resmi untuk pemetaan persebaran dan kawasan pusat usaha pariwisata di 18 kecamatan Kota Palembang.
