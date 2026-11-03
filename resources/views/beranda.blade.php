@@ -202,7 +202,7 @@
                     @foreach($chartSektor['labels'] as $index => $label)
                         <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 transition">
                             <div class="flex items-center space-x-2 truncate mr-2">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $palette[$index % count($palette)] }};"></span>
+                                <span class="legend-dot w-2.5 h-2.5 rounded-full shrink-0" data-color="{{ $palette[$index % count($palette)] }}"></span>
                                 <span class="text-slate-700 font-medium truncate" title="{{ $label }}">{{ $label }}</span>
                             </div>
                             <span class="font-bold text-slate-900 shrink-0 font-mono">{{ number_format($chartSektor['data'][$index], 0, ',', '.') }}</span>
@@ -553,11 +553,15 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // 0. Inisialisasi gambar latar hero banner
+    // 0. Inisialisasi gambar latar hero banner & warna legenda donat
     const heroBanner = document.getElementById('hero-banner');
     if (heroBanner && heroBanner.dataset.bg) {
         heroBanner.style.backgroundImage = `url('${heroBanner.dataset.bg}')`;
     }
+
+    document.querySelectorAll('.legend-dot[data-color]').forEach(el => {
+        el.style.backgroundColor = el.dataset.color;
+    });
 
     // 1. Data untuk Grafik Batang Kepadatan Kecamatan
     const ctxKecamatan = document.getElementById('chartKecamatan');
