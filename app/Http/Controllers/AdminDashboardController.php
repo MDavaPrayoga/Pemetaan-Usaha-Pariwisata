@@ -2,10 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\UsahaPariwisata;
-use App\Models\Kecamatan;
-use App\Models\Kbli;
 use Illuminate\View\View;
 
 class AdminDashboardController extends Controller

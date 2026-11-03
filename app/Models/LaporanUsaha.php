@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Builder;
 
 class LaporanUsaha extends Model
 {
@@ -42,7 +43,7 @@ class LaporanUsaha extends Model
     /**
      * Scope laporan yang belum diverifikasi.
      */
-    public function scopeMenunggu($query)
+    public function scopeMenunggu(Builder $query): Builder
     {
         return $query->where('status_laporan', 'menunggu');
     }
@@ -50,7 +51,7 @@ class LaporanUsaha extends Model
     /**
      * Scope laporan yang disetujui.
      */
-    public function scopeDisetujui($query)
+    public function scopeDisetujui(Builder $query): Builder
     {
         return $query->where('status_laporan', 'disetujui');
     }

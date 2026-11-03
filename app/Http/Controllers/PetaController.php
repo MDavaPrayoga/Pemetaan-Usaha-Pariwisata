@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Database\Eloquent\Builder;
 
 class PetaController extends Controller
 {
@@ -33,7 +34,7 @@ class PetaController extends Controller
     public function sebaran(Request $request): View
     {
         $daftarKbli = Kbli::orderBy('judul_kbli', 'asc')->get();
-        $daftarKecamatan = Kecamatan::withCount(['usahaPariwisata as total_verified' => function ($q) {
+        $daftarKecamatan = Kecamatan::withCount(['usahaPariwisata as total_verified' => function (Builder $q) {
             $q->verified();
         }])->orderBy('nama_kecamatan', 'asc')->get();
 
@@ -182,7 +183,7 @@ class PetaController extends Controller
         // Filter Pencarian Teks
         $keyword = $request->input('cari') ?: $request->input('q');
         if (!empty($keyword)) {
-            $query->where(function ($q) use ($keyword) {
+            $query->where(function (Builder $q) use ($keyword) {
                 $q->where('nama_proyek', 'LIKE', "%{$keyword}%")
                   ->orWhere('nama_perusahaan', 'LIKE', "%{$keyword}%")
                   ->orWhere('nib', 'LIKE', "%{$keyword}%")

@@ -8,6 +8,7 @@ use App\Models\Kecamatan;
 use App\Models\Kbli;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
 
 class BerandaController extends Controller
 {
@@ -27,7 +28,7 @@ class BerandaController extends Controller
         $persenBuka = $totalVerified > 0 ? round(($totalBuka / $totalVerified) * 100, 1) : 0;
 
         // 2. Data Sebaran 18 Kecamatan Kota Palembang (untuk Grafik Batang)
-        $kecamatanList = Kecamatan::withCount(['usahaPariwisata as total_usaha' => function ($query) {
+        $kecamatanList = Kecamatan::withCount(['usahaPariwisata as total_usaha' => function (Builder $query) {
             $query->verified();
         }])
         ->orderBy('total_usaha', 'desc')
@@ -114,7 +115,7 @@ class BerandaController extends Controller
         // Filter kata kunci pencarian (nama proyek / nama perusahaan / alamat)
         if ($request->filled('q')) {
             $q = trim($request->input('q'));
-            $query->where(function ($sub) use ($q) {
+            $query->where(function (Builder $sub) use ($q) {
                 $sub->where('nama_proyek', 'like', "%{$q}%")
                     ->orWhere('nama_perusahaan', 'like', "%{$q}%")
                     ->orWhere('alamat', 'like', "%{$q}%");

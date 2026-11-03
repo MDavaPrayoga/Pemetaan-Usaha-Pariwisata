@@ -9,7 +9,7 @@
          data-bg="{{ asset('images/mencoba.png') }}">
     
     <!-- Lapisan Peredup Seragam: Foto terlihat jelas dan utuh di semua sisi tanpa ada bagian yang dihitamkan sebelah -->
-    <div class="absolute inset-0 bg-slate-950/55 backdrop-blur-[0.5px]"></div>
+    <div class="absolute inset-0 bg-slate-950/55 backdrop-blur-xs"></div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="max-w-4xl mx-auto text-center">

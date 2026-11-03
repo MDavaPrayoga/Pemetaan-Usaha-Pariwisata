@@ -7,6 +7,7 @@ use App\Models\UsahaPariwisata;
 use App\Models\Kbli;
 use App\Models\Kecamatan;
 use Illuminate\View\View;
+use Illuminate\Database\Eloquent\Builder;
 
 class AdminUsahaController extends Controller
 {
@@ -19,7 +20,7 @@ class AdminUsahaController extends Controller
         // 2. Filter pencarian berdasarkan nama usaha atau alamat
         if ($request->filled('cari')) {
             $kataKunci = $request->input('cari');
-            $query->where(function ($q) use ($kataKunci) {
+            $query->where(function (Builder $q) use ($kataKunci) {
                 $q->where('nama_usaha', 'like', "%{$kataKunci}%")
                   ->orWhere('alamat', 'like', "%{$kataKunci}%");
             });
