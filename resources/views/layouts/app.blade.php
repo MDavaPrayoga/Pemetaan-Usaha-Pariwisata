@@ -285,7 +285,7 @@
             <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-slate-200">
                 
                 <!-- Header Modal -->
-                <div class="bg-[#8B1E2D] px-6 py-4 flex items-center justify-between text-white">
+                <div class="bg-ampera-800 px-6 py-4 flex items-center justify-between text-white">
                     <div class="flex items-center space-x-2.5">
                         <div class="p-2 rounded-lg bg-white/10 text-white">
                             <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -318,20 +318,20 @@
                     <!-- Input: Nama Pelapor -->
                     <div>
                         <label for="lapor-nama-pelapor" class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelapor <span class="text-rose-500">*</span></label>
-                        <input type="text" id="lapor-nama-pelapor" name="nama_pelapor" required maxlength="100" placeholder="Nama Anda (contoh: Warga Palembang / Budi)" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D] transition bg-white text-slate-800">
+                        <input type="text" id="lapor-nama-pelapor" name="nama_pelapor" required maxlength="100" placeholder="Nama Anda (contoh: Warga Palembang / Budi)" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white text-slate-800">
                     </div>
 
                     <!-- Input: Kontak Pelapor (Opsional) -->
                     <div>
                         <label for="lapor-kontak-pelapor" class="block text-xs font-semibold text-slate-700 mb-1">No. Kontak / WhatsApp / Email <span class="text-slate-400 font-normal">(Opsional)</span></label>
-                        <input type="text" id="lapor-kontak-pelapor" name="kontak_pelapor" maxlength="100" placeholder="0812... atau email@domain.com" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D] transition bg-white text-slate-800">
+                        <input type="text" id="lapor-kontak-pelapor" name="kontak_pelapor" maxlength="100" placeholder="0812... atau email@domain.com" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white text-slate-800">
                         <p class="text-[10px] text-slate-400 mt-1">Digunakan oleh staf Dinas Pariwisata jika diperlukan konfirmasi faktual.</p>
                     </div>
 
                     <!-- Input: Jenis Perubahan -->
                     <div>
                         <label for="lapor-tipe" class="block text-xs font-semibold text-slate-700 mb-1">Jenis Perubahan Kondisi Usaha <span class="text-rose-500">*</span></label>
-                        <select id="lapor-tipe" name="tipe_laporan" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D] transition bg-white text-slate-800">
+                        <select id="lapor-tipe" name="tipe_laporan" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white text-slate-800">
                             <option value="tutup_permanen">Toko / Usaha Sudah Tutup Permanen (Bangkrut/Kosong)</option>
                             <option value="tutup_sementara">Toko Tutup Sementara (Renovasi / Pindah Pemilik)</option>
                             <option value="ganti_nama">Nama Toko / Merek Berganti</option>
@@ -343,7 +343,7 @@
                     <!-- Input: Deskripsi / Keterangan -->
                     <div>
                         <label for="lapor-deskripsi" class="block text-xs font-semibold text-slate-700 mb-1">Rincian Laporan Lapangan <span class="text-rose-500">*</span></label>
-                        <textarea id="lapor-deskripsi" name="deskripsi_laporan" rows="3" required maxlength="1000" placeholder="Contoh: Usaha ini sudah tidak beroperasi lagi sejak bulan lalu, bangunannya sekarang disewakan..." class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D] transition bg-white text-slate-800 resize-none"></textarea>
+                        <textarea id="lapor-deskripsi" name="deskripsi_laporan" rows="3" required maxlength="1000" placeholder="Contoh: Usaha ini sudah tidak beroperasi lagi sejak bulan lalu, bangunannya sekarang disewakan..." class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white text-slate-800 resize-none"></textarea>
                     </div>
 
                     <!-- Alert Feedback Box -->
@@ -352,7 +352,7 @@
                     <!-- Footer Buttons -->
                     <div class="pt-2 flex items-center justify-end space-x-2 border-t border-slate-100">
                         <button type="button" onclick="tutupModalLaporUsaha()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Batal</button>
-                        <button type="submit" id="btn-submit-lapor" class="px-5 py-2 text-xs font-bold text-white bg-[#8B1E2D] hover:bg-[#701422] rounded-lg shadow-sm transition flex items-center space-x-1.5 cursor-pointer">
+                        <button type="submit" id="btn-submit-lapor" class="px-5 py-2 text-xs font-bold text-white bg-ampera-800 hover:bg-ampera-900 rounded-lg shadow-sm transition flex items-center space-x-1.5 cursor-pointer">
                             <span id="btn-submit-lapor-text">Kirim Laporan ke Dinas</span>
                             <svg id="btn-submit-lapor-spinner" class="hidden w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

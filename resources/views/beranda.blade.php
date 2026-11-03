@@ -357,9 +357,11 @@
                                             <span>Peta</span>
                                         </a>
                                         <button type="button" 
-                                                onclick="bukaModalLaporUsaha({{ $usaha->id_usaha }}, '{{ addslashes($usaha->nama_usaha) }}', '{{ addslashes($usaha->alamat ?: '') }}')" 
-                                                title="Lapor Perubahan / Usaha Tutup"
-                                                class="inline-flex items-center space-x-1 p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 hover:text-rose-700 transition cursor-pointer">
+                                                class="btn-trigger-lapor inline-flex items-center space-x-1 p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 hover:text-rose-700 transition cursor-pointer"
+                                                data-id="{{ $usaha->id_usaha }}"
+                                                data-nama="{{ $usaha->nama_usaha }}"
+                                                data-alamat="{{ $usaha->alamat ?? '' }}"
+                                                title="Lapor Perubahan / Usaha Tutup">
                                             <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
@@ -497,7 +499,7 @@
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
     <div class="bg-slate-900 rounded-3xl p-8 sm:p-10 text-white shadow-lg relative overflow-hidden border border-slate-800">
         <!-- Aksen Dekoratif Garis Halus -->
-        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-[#8B1E2D]/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-ampera-800/20 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="relative z-10 max-w-3xl">
             <div class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20 mb-4">
@@ -518,13 +520,13 @@
             <div class="flex flex-wrap items-center gap-3">
                 <a href="#tabel-usaha-body" 
                    class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs transition duration-150 shadow-sm cursor-pointer">
-                    <svg class="w-4 h-4 text-[#8B1E2D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                     </svg>
                     <span>Cari Tempat di Tabel Direktori</span>
                 </a>
                 <a href="{{ route('peta.sebaran') }}" 
-                   class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#8B1E2D] hover:bg-[#701422] text-white font-bold text-xs transition duration-150 shadow-sm border border-white/20 cursor-pointer">
+                   class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-ampera-800 hover:bg-ampera-900 text-white font-bold text-xs transition duration-150 shadow-sm border border-white/20 cursor-pointer">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -836,9 +838,11 @@ document.addEventListener('DOMContentLoaded', function () {
                                             <span>Peta</span>
                                         </a>
                                         <button type="button" 
-                                                onclick="bukaModalLaporUsaha(${u.id_usaha}, '${(u.nama_usaha || '').replace(/'/g, "\\'")}', '${(u.alamat || '').replace(/'/g, "\\'")}')" 
-                                                title="Lapor Perubahan / Usaha Tutup"
-                                                class="inline-flex items-center space-x-1 p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 hover:text-rose-700 transition cursor-pointer">
+                                                class="btn-trigger-lapor inline-flex items-center space-x-1 p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 hover:text-rose-700 transition cursor-pointer"
+                                                data-id="${u.id_usaha}"
+                                                data-nama="${(u.nama_usaha || '').replace(/"/g, '&quot;')}"
+                                                data-alamat="${(u.alamat || '').replace(/"/g, '&quot;')}"
+                                                title="Lapor Perubahan / Usaha Tutup">
                                             <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
@@ -956,6 +960,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const initCurrent = parseInt(pagControls ? (pagControls.getAttribute('data-current') || '1') : '1', 10);
     const initLast = parseInt(pagControls ? (pagControls.getAttribute('data-last') || '1') : '1', 10);
     renderPagination(initCurrent, initLast);
+
+    // Event delegation tombol lapor usaha di tabel direktori (SSR & AJAX)
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-trigger-lapor');
+        if (btn) {
+            e.preventDefault();
+            const id = btn.getAttribute('data-id');
+            const nama = btn.getAttribute('data-nama');
+            const alamat = btn.getAttribute('data-alamat');
+            if (window.bukaModalLaporUsaha) {
+                window.bukaModalLaporUsaha(id, nama, alamat);
+            }
+        }
+    });
 });
 </script>
 @endsection

@@ -55,3 +55,4 @@ class LaporanUsaha extends Model
         return $query->where('status_laporan', 'disetujui');
     }
 }
+
