@@ -137,9 +137,9 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
         
         <!-- Grafik 1 (Kiri Atas): Tren Pertumbuhan Izin Usaha Pariwisata Tahunan -->
-        <div class="lg:col-span-7 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col justify-between min-w-0">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col min-w-0">
             <div>
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
                     <div>
                         <div class="flex items-center space-x-2">
                             <h3 class="text-base font-bold text-slate-900">Tren Pertumbuhan Izin Usaha Tahunan</h3>
@@ -153,7 +153,8 @@
                     </div>
                 </div>
 
-                <div class="relative h-64 sm:h-72 w-full mt-4 min-w-0">
+                <!-- Kontainer Grafik Proporsional yang Mengisi Ruang Secara Seimbang Tanpa Jeda Kosong -->
+                <div class="relative h-64 sm:h-72 lg:h-76 w-full mt-2 min-w-0">
                     <canvas id="chartTahun" 
                             class="w-full h-full block"
                             data-labels='{!! json_encode($chartTahunLabels) !!}' 
@@ -161,7 +162,7 @@
                 </div>
             </div>
 
-            <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-500">
+            <div class="mt-auto pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-500">
                 <div class="flex items-center space-x-2">
                     <span class="w-2 h-2 rounded-full bg-cluster-1 shrink-0"></span>
                     <span><strong>2021:</strong> Perdana OSS-RBA</span>
@@ -178,31 +179,31 @@
         </div>
 
         <!-- Grafik 2 (Kanan Atas): Komposisi Bidang Usaha Pariwisata (11 KBLI Riil) -->
-        <div class="lg:col-span-5 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col justify-between min-w-0">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col min-w-0">
             <div>
-                <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center justify-between mb-1">
                     <h3 class="text-base font-bold text-slate-900">Komposisi Bidang Usaha</h3>
                     <span class="text-xs bg-ampera-50 text-cluster-1 px-2.5 py-1 rounded-md font-medium">Berdasarkan 11 KBLI</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-4">Proporsi 11 klasifikasi baku lapangan usaha (KBLI) terverifikasi di Kota Palembang.</p>
+                <p class="text-xs text-slate-500 mb-3">Proporsi 11 klasifikasi baku lapangan usaha (KBLI) terverifikasi di Kota Palembang.</p>
                 
-                <div class="relative h-60 sm:h-64 w-full mt-2 min-w-0">
+                <div class="relative h-48 sm:h-52 w-full min-w-0">
                     <canvas id="chartSektor" 
                             class="w-full h-full block"
                             data-labels='{!! json_encode($chartSektor['labels']) !!}' 
                             data-values='{!! json_encode($chartSektor['data']) !!}'></canvas>
                 </div>
 
-                <!-- Custom Sector Legend / Summary (Semua 11 KBLI Murni) -->
+                <!-- Custom Sector Legend / Summary (Semua 11 KBLI Murni - Kompak & Teratur) -->
                 @php
                     $palette = [
                         '#8B1E2D', '#C2410C', '#1D4ED8', '#0284C7', '#047857', 
                         '#059669', '#D97706', '#7C3AED', '#6366F1', '#0D9488', '#E11D48'
                     ];
                 @endphp
-                <div class="mt-4 max-h-60 overflow-y-auto space-y-1.5 pr-1 text-xs">
+                <div class="mt-3 max-h-44 overflow-y-auto space-y-1 pr-1 text-xs">
                     @foreach($chartSektor['labels'] as $index => $label)
-                        <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 transition">
+                        <div class="flex items-center justify-between py-1 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 transition">
                             <div class="flex items-center space-x-2 truncate mr-2">
                                 <span class="legend-dot w-2.5 h-2.5 rounded-full shrink-0" data-color="{{ $palette[$index % count($palette)] }}"></span>
                                 <span class="text-slate-700 font-medium truncate" title="{{ $label }}">{{ $label }}</span>
@@ -213,7 +214,7 @@
                 </div>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center">
+            <div class="mt-auto pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center">
                 Total <strong>{{ number_format(array_sum($chartSektor['data']), 0, ',', '.') }} Titik Usaha</strong> dari 11 KBLI Resmi DPMPTSP Palembang
             </div>
         </div>
@@ -590,7 +591,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const labelsKecamatan = JSON.parse(ctxKecamatan.dataset.labels || '[]');
         const dataKecamatan = JSON.parse(ctxKecamatan.dataset.values || '[]');
 
-        new Chart(ctxKecamatan, {
+        window.myChartKecamatan = new Chart(ctxKecamatan, {
             type: 'bar',
             data: {
                 labels: labelsKecamatan,
@@ -662,7 +663,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const labelsSektor = JSON.parse(ctxSektor.dataset.labels || '[]');
         const dataSektor = JSON.parse(ctxSektor.dataset.values || '[]');
 
-        new Chart(ctxSektor, {
+        window.myChartSektor = new Chart(ctxSektor, {
             type: 'doughnut',
             data: {
                 labels: labelsSektor,
@@ -712,7 +713,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const labelsTahun = JSON.parse(ctxTahun.dataset.labels || '[]');
         const dataTahun = JSON.parse(ctxTahun.dataset.values || '[]');
 
-        new Chart(ctxTahun, {
+        window.myChartTahun = new Chart(ctxTahun, {
             type: 'line',
             data: {
                 labels: labelsTahun,
@@ -776,6 +777,17 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    // Pemantau perubahan ukuran layar (rotasi HP & resize responsif seketika)
+    let chartResizeTimer;
+    window.addEventListener('resize', function () {
+        clearTimeout(chartResizeTimer);
+        chartResizeTimer = setTimeout(() => {
+            if (window.myChartKecamatan) window.myChartKecamatan.resize();
+            if (window.myChartSektor) window.myChartSektor.resize();
+            if (window.myChartTahun) window.myChartTahun.resize();
+        }, 60);
+    });
 
     // 4. Interaksi Pencarian, Filter & Paginasi Tabel Ringkas Tempat Usaha
     const searchInput = document.getElementById('filter-search-input');

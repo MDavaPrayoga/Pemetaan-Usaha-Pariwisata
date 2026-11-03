@@ -665,6 +665,24 @@
             setSidebarVisible(false);
         }
 
+        // Pemantau perubahan ukuran layar seketika (rotasi HP & resize responsif tanpa perlu refresh)
+        let zonasiResizeTimer;
+        let lastZonasiWidth = window.innerWidth;
+        window.addEventListener('resize', function () {
+            clearTimeout(zonasiResizeTimer);
+            zonasiResizeTimer = setTimeout(() => {
+                const newWidth = window.innerWidth;
+                const crossedBreakpoint = (lastZonasiWidth < 768 && newWidth >= 768) || (lastZonasiWidth >= 768 && newWidth < 768);
+                lastZonasiWidth = newWidth;
+
+                if (crossedBreakpoint) {
+                    setSidebarVisible(newWidth >= 768);
+                }
+
+                if (map) map.invalidateSize();
+            }, 80);
+        });
+
         if (btnToggleSidebar) {
             btnToggleSidebar.addEventListener('click', function () {
                 const isHidden = sidebar.classList.contains('hidden');

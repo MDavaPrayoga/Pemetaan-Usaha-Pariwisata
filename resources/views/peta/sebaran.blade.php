@@ -1592,6 +1592,35 @@
         }
         perbaruiStatusSidebar();
 
+        // Pemantau perubahan ukuran layar seketika (rotasi HP & resize responsif tanpa perlu refresh)
+        let mapResizeTimer;
+        let lastWidth = window.innerWidth;
+        window.addEventListener('resize', function () {
+            clearTimeout(mapResizeTimer);
+            mapResizeTimer = setTimeout(() => {
+                const newWidth = window.innerWidth;
+                const crossedBreakpoint = (lastWidth < 768 && newWidth >= 768) || (lastWidth >= 768 && newWidth < 768);
+                lastWidth = newWidth;
+
+                if (crossedBreakpoint) {
+                    const cur = activeTab === 'sebaran' ? sidebarSebaran : sidebarChoropleth;
+                    if (cur) {
+                        if (newWidth >= 768) {
+                            cur.classList.remove('hidden');
+                            cur.classList.add('flex');
+                        } else {
+                            cur.classList.add('hidden');
+                            cur.classList.remove('flex');
+                        }
+                    }
+                    perbaruiStatusSidebar();
+                }
+
+                if (activeTab === 'sebaran' && mapSebaran) mapSebaran.invalidateSize();
+                if (activeTab === 'choropleth' && mapChoropleth) mapChoropleth.invalidateSize();
+            }, 80);
+        });
+
         // Click row in Choropleth ranking list
         document.querySelectorAll('.item-kecamatan').forEach(item => {
             item.addEventListener('click', function() {
