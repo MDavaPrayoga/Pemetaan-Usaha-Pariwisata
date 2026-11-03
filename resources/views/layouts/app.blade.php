@@ -276,7 +276,96 @@
     </footer>
     @endunless
 
-    <!-- Mobile Menu Toggle Script -->
+    <!-- Modal Partisipasi Publik: Lapor Pemutakhiran Data Usaha (VGI) -->
+    <div id="modal-lapor-usaha" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-lapor-title" role="dialog" aria-modal="true">
+        <!-- Backdrop Gelap -->
+        <div class="fixed inset-0 bg-slate-950/60 transition-opacity" onclick="tutupModalLaporUsaha()"></div>
+
+        <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+            <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-slate-200">
+                
+                <!-- Header Modal -->
+                <div class="bg-[#8B1E2D] px-6 py-4 flex items-center justify-between text-white">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="p-2 rounded-lg bg-white/10 text-white">
+                            <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="modal-lapor-title" class="text-sm sm:text-base font-bold text-white leading-tight">Lapor Pemutakhiran Usaha</h3>
+                            <p class="text-[11px] text-white/80">Partisipasi publik verifikasi kondisi lapangan (VGI)</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="tutupModalLaporUsaha()" class="text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Body Formulir -->
+                <form id="form-lapor-usaha" class="p-6 space-y-4">
+                    <input type="hidden" id="lapor-id-usaha" name="id_usaha" value="">
+
+                    <!-- Tempat Usaha yang Dilaporkan -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Tempat Usaha yang Dilaporkan:</span>
+                        <h4 id="lapor-nama-usaha" class="font-bold text-sm text-slate-900 mt-0.5">-</h4>
+                        <p id="lapor-alamat-usaha" class="text-xs text-slate-500 mt-0.5 truncate">-</p>
+                    </div>
+
+                    <!-- Input: Nama Pelapor -->
+                    <div>
+                        <label for="lapor-nama-pelapor" class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelapor <span class="text-rose-500">*</span></label>
+                        <input type="text" id="lapor-nama-pelapor" name="nama_pelapor" required maxlength="100" placeholder="Nama Anda (contoh: Warga Palembang / Budi)" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D] transition bg-white text-slate-800">
+                    </div>
+
+                    <!-- Input: Kontak Pelapor (Opsional) -->
+                    <div>
+                        <label for="lapor-kontak-pelapor" class="block text-xs font-semibold text-slate-700 mb-1">No. Kontak / WhatsApp / Email <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <input type="text" id="lapor-kontak-pelapor" name="kontak_pelapor" maxlength="100" placeholder="0812... atau email@domain.com" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D] transition bg-white text-slate-800">
+                        <p class="text-[10px] text-slate-400 mt-1">Digunakan oleh staf Dinas Pariwisata jika diperlukan konfirmasi faktual.</p>
+                    </div>
+
+                    <!-- Input: Jenis Perubahan -->
+                    <div>
+                        <label for="lapor-tipe" class="block text-xs font-semibold text-slate-700 mb-1">Jenis Perubahan Kondisi Usaha <span class="text-rose-500">*</span></label>
+                        <select id="lapor-tipe" name="tipe_laporan" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D] transition bg-white text-slate-800">
+                            <option value="tutup_permanen">Toko / Usaha Sudah Tutup Permanen (Bangkrut/Kosong)</option>
+                            <option value="tutup_sementara">Toko Tutup Sementara (Renovasi / Pindah Pemilik)</option>
+                            <option value="ganti_nama">Nama Toko / Merek Berganti</option>
+                            <option value="pindah_lokasi">Tempat Usaha Pindah Lokasi / Koordinat Bergeser</option>
+                            <option value="lainnya">Koreksi Informasi / Keterangan Lainnya</option>
+                        </select>
+                    </div>
+
+                    <!-- Input: Deskripsi / Keterangan -->
+                    <div>
+                        <label for="lapor-deskripsi" class="block text-xs font-semibold text-slate-700 mb-1">Rincian Laporan Lapangan <span class="text-rose-500">*</span></label>
+                        <textarea id="lapor-deskripsi" name="deskripsi_laporan" rows="3" required maxlength="1000" placeholder="Contoh: Usaha ini sudah tidak beroperasi lagi sejak bulan lalu, bangunannya sekarang disewakan..." class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D] transition bg-white text-slate-800 resize-none"></textarea>
+                    </div>
+
+                    <!-- Alert Feedback Box -->
+                    <div id="lapor-alert" class="hidden p-3 rounded-lg text-xs"></div>
+
+                    <!-- Footer Buttons -->
+                    <div class="pt-2 flex items-center justify-end space-x-2 border-t border-slate-100">
+                        <button type="button" onclick="tutupModalLaporUsaha()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Batal</button>
+                        <button type="submit" id="btn-submit-lapor" class="px-5 py-2 text-xs font-bold text-white bg-[#8B1E2D] hover:bg-[#701422] rounded-lg shadow-sm transition flex items-center space-x-1.5 cursor-pointer">
+                            <span id="btn-submit-lapor-text">Kirim Laporan ke Dinas</span>
+                            <svg id="btn-submit-lapor-spinner" class="hidden w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Toggle Script & Global Modal Lapor Script -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const btn = document.getElementById('mobile-menu-btn');
@@ -286,7 +375,121 @@
                     menu.classList.toggle('hidden');
                 });
             }
+
+            // Handler form lapor usaha
+            const formLapor = document.getElementById('form-lapor-usaha');
+            if (formLapor) {
+                formLapor.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    kirimFormLaporUsaha();
+                });
+            }
         });
+
+        // Fungsi Global: Buka Modal Lapor Usaha
+        window.bukaModalLaporUsaha = function (idUsaha, namaUsaha, alamatUsaha) {
+            const modal = document.getElementById('modal-lapor-usaha');
+            const idInput = document.getElementById('lapor-id-usaha');
+            const namaEl = document.getElementById('lapor-nama-usaha');
+            const alamatEl = document.getElementById('lapor-alamat-usaha');
+            const alertBox = document.getElementById('lapor-alert');
+
+            if (!modal) return;
+
+            idInput.value = idUsaha || '';
+            namaEl.textContent = namaUsaha || 'Nama Usaha Tidak Tertera';
+            alamatEl.textContent = alamatUsaha || 'Kota Palembang';
+            
+            if (alertBox) {
+                alertBox.classList.add('hidden');
+                alertBox.textContent = '';
+            }
+
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        };
+
+        // Fungsi Global: Tutup Modal Lapor Usaha
+        window.tutupModalLaporUsaha = function () {
+            const modal = document.getElementById('modal-lapor-usaha');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        };
+
+        // Fungsi Kirim Form via AJAX
+        async function kirimFormLaporUsaha() {
+            const idUsaha = document.getElementById('lapor-id-usaha').value;
+            const namaPelapor = document.getElementById('lapor-nama-pelapor').value;
+            const kontakPelapor = document.getElementById('lapor-kontak-pelapor').value;
+            const tipeLaporan = document.getElementById('lapor-tipe').value;
+            const deskripsi = document.getElementById('lapor-deskripsi').value;
+
+            const btnSubmit = document.getElementById('btn-submit-lapor');
+            const btnText = document.getElementById('btn-submit-lapor-text');
+            const btnSpinner = document.getElementById('btn-submit-lapor-spinner');
+            const alertBox = document.getElementById('lapor-alert');
+
+            if (!idUsaha || !namaPelapor || !deskripsi) {
+                alertBox.className = 'p-3 rounded-lg text-xs bg-rose-50 text-rose-700 border border-rose-200';
+                alertBox.textContent = 'Mohon lengkapi seluruh kolom yang wajib diisi.';
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            // Set loading state
+            btnSubmit.disabled = true;
+            btnText.textContent = 'Mengirim...';
+            btnSpinner.classList.remove('hidden');
+            alertBox.classList.add('hidden');
+
+            try {
+                const response = await fetch('/api/laporan-usaha', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id_usaha: parseInt(idUsaha, 10),
+                        nama_pelapor: namaPelapor,
+                        kontak_pelapor: kontakPelapor,
+                        tipe_laporan: tipeLaporan,
+                        deskripsi_laporan: deskripsi,
+                    }),
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    alertBox.className = 'p-3 rounded-lg text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    alertBox.textContent = result.message || 'Laporan berhasil dikirim. Terima kasih atas partisipasi Anda!';
+                    alertBox.classList.remove('hidden');
+
+                    // Reset form fields
+                    document.getElementById('lapor-nama-pelapor').value = '';
+                    document.getElementById('lapor-kontak-pelapor').value = '';
+                    document.getElementById('lapor-deskripsi').value = '';
+
+                    // Tutup modal otomatis setelah 2 detik
+                    setTimeout(() => {
+                        tutupModalLaporUsaha();
+                    }, 2200);
+                } else {
+                    alertBox.className = 'p-3 rounded-lg text-xs bg-rose-50 text-rose-700 border border-rose-200';
+                    alertBox.textContent = result.message || 'Terjadi kesalahan saat mengirim laporan.';
+                    alertBox.classList.remove('hidden');
+                }
+            } catch (err) {
+                alertBox.className = 'p-3 rounded-lg text-xs bg-rose-50 text-rose-700 border border-rose-200';
+                alertBox.textContent = 'Gagal terhubung ke server. Periksa koneksi internet Anda.';
+                alertBox.classList.remove('hidden');
+            } finally {
+                btnSubmit.disabled = false;
+                btnText.textContent = 'Kirim Laporan ke Dinas';
+                btnSpinner.classList.add('hidden');
+            }
+        }
     </script>
 
     <!-- Ruang skrip javascript tambahan -->

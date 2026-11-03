@@ -8,6 +8,7 @@ use App\Models\Kbli;
 use App\Models\Kecamatan;
 use App\Models\KonfigurasiKlaster;
 use App\Models\AnggotaKlaster;
+use App\Models\LaporanUsaha;
 use App\Services\DbscanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
@@ -398,5 +399,37 @@ class PetaController extends Controller
                 'message' => 'Gagal mengunci konfigurasi klaster: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Endpoint Publik: Menerima laporan pemutakhiran data usaha pariwisata dari masyarakat (VGI / Crowdsourced Ground-Truthing)
+     */
+    public function kirimLaporanUsaha(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'id_usaha' => 'required|integer|exists:usaha_pariwisata,id_usaha',
+            'nama_pelapor' => 'required|string|max:100',
+            'kontak_pelapor' => 'nullable|string|max:100',
+            'tipe_laporan' => 'required|string|in:tutup_permanen,tutup_sementara,ganti_nama,pindah_lokasi,lainnya',
+            'deskripsi_laporan' => 'required|string|max:1000',
+        ]);
+
+        $laporan = LaporanUsaha::create([
+            'id_usaha' => (int) $validated['id_usaha'],
+            'nama_pelapor' => trim($validated['nama_pelapor']),
+            'kontak_pelapor' => !empty($validated['kontak_pelapor']) ? trim($validated['kontak_pelapor']) : null,
+            'tipe_laporan' => $validated['tipe_laporan'],
+            'deskripsi_laporan' => trim($validated['deskripsi_laporan']),
+            'status_laporan' => 'menunggu',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Laporan pemutakhiran data berhasil dikirim. Terima kasih atas partisipasi Anda membantu pengawasan Dinas Pariwisata Kota Palembang.',
+            'data' => [
+                'id_laporan' => $laporan->id_laporan,
+                'status' => $laporan->status_laporan,
+            ],
+        ]);
     }
 }

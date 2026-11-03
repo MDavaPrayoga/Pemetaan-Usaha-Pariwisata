@@ -120,3 +120,24 @@ CREATE TABLE IF NOT EXISTS `anggota_klaster` (
     UNIQUE KEY `uk_konfig_usaha` (`id_konfigurasi`, `id_usaha`),
     INDEX `idx_cluster_label` (`id_konfigurasi`, `cluster_label`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 7. TABEL: laporan_usaha
+-- Kanal partisipasi masyarakat (Crowdsourced Ground-Truthing / VGI)
+-- untuk pelaporan pemutakhiran kondisi riil tempat usaha ke Dinas Pariwisata
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `laporan_usaha` (
+    `id_laporan` INT(11) AUTO_INCREMENT PRIMARY KEY,
+    `id_usaha` INT(11) NOT NULL,
+    `nama_pelapor` VARCHAR(100) NOT NULL,
+    `kontak_pelapor` VARCHAR(100) NULL,
+    `tipe_laporan` VARCHAR(50) NOT NULL,
+    `deskripsi_laporan` TEXT NOT NULL,
+    `status_laporan` ENUM('menunggu', 'disetujui', 'ditolak') NOT NULL DEFAULT 'menunggu',
+    `catatan_admin` TEXT NULL,
+    `tanggal_verifikasi` TIMESTAMP NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_laporan_usaha` FOREIGN KEY (`id_usaha`) REFERENCES `usaha_pariwisata` (`id_usaha`) ON UPDATE CASCADE ON DELETE CASCADE,
+    INDEX `idx_laporan_status` (`status_laporan`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

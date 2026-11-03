@@ -63,6 +63,11 @@ class UsahaPariwisata extends Model
         return $this->hasMany(AnggotaKlaster::class, 'id_usaha', 'id_usaha');
     }
 
+    public function laporanUsaha(): HasMany
+    {
+        return $this->hasMany(LaporanUsaha::class, 'id_usaha', 'id_usaha');
+    }
+
     /**
      * Scope data yang koordinatnya valid (1.421 titik)
      */

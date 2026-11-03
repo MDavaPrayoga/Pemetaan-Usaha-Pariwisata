@@ -28,6 +28,9 @@ Route::post('/api/simulasi-dbscan', [PetaController::class, 'simulasiKlaster'])-
 // Rute API: pencarian cepat tempat usaha di halaman beranda
 Route::get('/api/pencarian-beranda', [BerandaController::class, 'cariUsaha'])->name('api.beranda.cari');
 
+// Rute API Publik: Pelaporan Pemutakhiran Data Usaha oleh Masyarakat (VGI / Crowdsourced Ground-Truthing)
+Route::post('/api/laporan-usaha', [PetaController::class, 'kirimLaporanUsaha'])->name('api.laporan.kirim');
+
 // Rute autentikasi administrator
 Route::get('/login', [AuthController::class, 'tampilkanFormLogin'])->name('login')->middleware('guest');
 Route::post('/login', [AuthController::class, 'prosesLogin'])->name('login.proses')->middleware('guest');

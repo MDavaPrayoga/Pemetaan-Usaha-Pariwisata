@@ -132,8 +132,12 @@ Di antarmuka publik, sistem menggunakan bahasa Indonesia yang wajar dan intuitif
 ### 2.1 Definisi Aktor Sistem
 1. **Masyarakat (Publik / Tamu / Tanpa Login):**
    * **Sifat Akses:** Tanpa Login (*Unauthenticated* / Akses Terbuka).
-   * **Fungsi:** Masyarakat, calon investor, wisatawan, dan akademisi yang mengakses portal untuk melihat direktori sebaran 1.421 usaha pariwisata terverifikasi (10 KBLI: Kuliner, Hotel, Kafe, dll.) tanpa harus mencari secara manual satu per satu, melihat kawasan sentra/klaster wisata yang terbentuk dengan status operasional valid (buka), serta melakukan simulasi eksplorasi mandiri pusat usaha secara interaktif.
-   * **Batasan:** Bersifat *stateless* (hanya baca). Simulasi parameter hanya berjalan di peramban pengguna dan tidak dapat mengubah basis data dinas.
+   * **Fungsi & 4 Pilar Strategis:**
+     1. *Navigasi Berbasis Sentra Terpadu (Cluster-Based Spatial Navigation):* Menemukan kawasan sentra ekonomi pariwisata hasil algoritma DBSCAN secara efisien (hemat waktu & mobilitas).
+     2. *Akses Data Resmi Tervalidasi Pemerintah (Verified Open Data):* Menikmati transparansi direktori 1.421 usaha pariwisata berizin OSS-RBA DPMPTSP yang terverifikasi dinas.
+     3. *Instrumen Analisis Investasi Mikro UMKM:* Membaca peta saturasi spasial 18 kecamatan sebelum membuka gerai usaha baru.
+     4. *Partisipasi Pemutakhiran Data Faktual (Crowdsourced Ground-Truthing / VGI):* Melaporkan perubahan riil kondisi tempat usaha di lapangan (pergantian nama, relokasi, atau status tutup) untuk membantu keterbatasan personil pengawasan dinas.
+   * **Batasan:** Bersifat *stateless* untuk simulasi klaster, dan hanya dapat mengirimkan formulir laporan koreksi data yang berstatus antrean (*menunggu verifikasi dinas*). Masyarakat tidak dapat mengubah data master usaha secara langsung demi integritas database.
 2. **Admin (Operator Data / Staf Teknis Dinas):**
    * **Sifat Akses:** Wajib Login (*Authenticated* via Akun Administrator). Akun dibuat dan dikelola oleh pengembang sistem / seeder awal.
    * **Fungsi:** Pengelola teknis dan pemelihara data perizinan pariwisata Kota Palembang.
@@ -168,6 +172,8 @@ Di antarmuka publik, sistem menggunakan bahasa Indonesia yang wajar dan intuitif
 | **13** | **Impor Berkas Excel DPMPTSP** | ❌ Dilarang | ✅ **Ya** | ❌ Dilarang | Upload berkas rekapitulasi `.xlsx` baru dari DPMPTSP dengan pemilahan otomatis (*verified* vs *unverified*). |
 | **14** | **Kelola Akun Pengguna / Pimpinan** | ❌ Dilarang | ✅ **Ya** | ❌ Dilarang | Admin membuat, mengaktifkan, dan mengelola kredensial akun Pimpinan untuk akses portal eksekutif. |
 | **15** | **Cetak Laporan Resmi Eksekutif (PDF)** | ❌ Dilarang | ✅ Ya | ✅ **Ya** | Menghasilkan dokumen laporan formal A4 berkop surat Dinas Pariwisata untuk koordinasi lintas dinas. |
+| **16** | **Lapor Pemutakhiran Data Usaha (VGI)** | ✅ **Ya** | ✅ Ya | ✅ Ya | Partisipasi publik/warga mengirimkan laporan koreksi riil (tutup, ganti nama, pindah) dari Beranda dan Peta. |
+| **17** | **Verifikasi Laporan Usaha Masyarakat** | ❌ Dilarang | ✅ **Ya** | ❌ Dilarang | Wewenang Admin memverifikasi, menyetujui, atau menolak laporan masyarakat untuk memutakhirkan data operasional. |
 
 ---
 
@@ -197,18 +203,40 @@ flowchart LR
         UC11["UC-11: Memantau Dashboard Eksekutif & Mutu Data"]
         UC12["UC-12: Menetapkan & Mengunci Kawasan Pusat Usaha Resmi"]
         UC13["UC-13: Mengunduh Laporan Resmi Eksekutif PDF"]
+        UC14["UC-14: Mengajukan Laporan Pemutakhiran Usaha"]
+        UC15["UC-15: Memverifikasi Laporan Koreksi Masyarakat"]
     end
 
     Masyarakat --> UC01
     Masyarakat --> UC02
     Masyarakat --> UC03
     Masyarakat --> UC04
+    Masyarakat --> UC14
 
     Admin --> UC05
     Admin --> UC01
     Admin --> UC02
     Admin --> UC03
     Admin --> UC04
+    Admin --> UC06
+    Admin --> UC07
+    Admin --> UC08
+    Admin --> UC09
+    Admin --> UC10
+    Admin --> UC11
+    Admin --> UC12
+    Admin --> UC13
+    Admin --> UC15
+
+    Pimpinan --> UC05
+    Pimpinan --> UC01
+    Pimpinan --> UC02
+    Pimpinan --> UC03
+    Pimpinan --> UC04
+    Pimpinan --> UC11
+    Pimpinan --> UC12
+    Pimpinan --> UC13
+```
     Admin --> UC06
     Admin --> UC07
     Admin --> UC08
