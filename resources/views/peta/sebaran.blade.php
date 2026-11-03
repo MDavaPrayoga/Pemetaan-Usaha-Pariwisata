@@ -212,7 +212,7 @@
         
         <!-- Left Sidebar: Filter & Interactive Directory List -->
         <aside id="sidebar-sebaran" 
-               class="w-full md:w-96 lg:w-104 bg-white border-r border-slate-200 flex flex-col h-full min-h-0 z-20 shrink-0 shadow-sm transition-all duration-200">
+               class="hidden md:flex w-full md:w-96 lg:w-104 bg-white border-r border-slate-200 flex-col h-full min-h-0 z-40 md:z-20 shrink-0 shadow-xl md:shadow-sm absolute md:relative inset-y-0 left-0 transition-all duration-200">
             
             <!-- Top Controls Box -->
             <div class="p-3.5 border-b border-slate-200 bg-slate-50/70 space-y-2.5 shrink-0">
@@ -417,7 +417,7 @@
     <div id="view-tab-choropleth" class="hidden flex-1 w-full h-full min-h-0 overflow-hidden">
         
         <!-- Left Sidebar: Ranking Kepadatan 18 Wilayah -->
-        <aside id="sidebar-choropleth" class="w-full md:w-96 lg:w-104 bg-white border-r border-slate-200 flex flex-col h-full min-h-0 z-20 shrink-0 shadow-sm transition-all duration-200">
+        <aside id="sidebar-choropleth" class="hidden md:flex w-full md:w-96 lg:w-104 bg-white border-r border-slate-200 flex-col h-full min-h-0 z-40 md:z-20 shrink-0 shadow-xl md:shadow-sm absolute md:relative inset-y-0 left-0 transition-all duration-200">
             <div class="p-3.5 border-b border-slate-200 bg-white shrink-0">
                 <div class="flex items-center justify-between">
                     <div>
@@ -1351,6 +1351,13 @@
         const item = semuaDataTitik.find(x => x.id_usaha == idUsaha);
         if (!item || !mapSebaran) return;
 
+        // Di layar ponsel, tutup panel otomatis saat titik dipilih agar pengguna langsung melihat peta
+        if (window.innerWidth < 768 && sidebarSebaran) {
+            sidebarSebaran.classList.add('hidden');
+            sidebarSebaran.classList.remove('flex');
+            perbaruiStatusSidebar();
+        }
+
         mapSebaran.flyTo([item.latitude, item.longitude], 17, {
             duration: 1.2
         });
@@ -1557,18 +1564,43 @@
 
         if (toggleSidebarBtn) {
             toggleSidebarBtn.addEventListener('click', function() {
-                if (activeTab === 'sebaran' && sidebarSebaran) {
-                    sidebarSebaran.classList.toggle('hidden');
-                } else if (activeTab === 'choropleth' && sidebarChoropleth) {
-                    sidebarChoropleth.classList.toggle('hidden');
+                const currentSidebar = activeTab === 'sebaran' ? sidebarSebaran : sidebarChoropleth;
+                if (currentSidebar) {
+                    if (currentSidebar.classList.contains('hidden')) {
+                        currentSidebar.classList.remove('hidden');
+                        currentSidebar.classList.add('flex');
+                    } else {
+                        currentSidebar.classList.add('hidden');
+                        currentSidebar.classList.remove('flex');
+                    }
                 }
                 perbaruiStatusSidebar();
             });
         }
 
+        // Set status awal: di layar ponsel tutup panel secara default agar peta langsung tampak
+        if (window.innerWidth >= 768) {
+            if (sidebarSebaran) {
+                sidebarSebaran.classList.remove('hidden');
+                sidebarSebaran.classList.add('flex');
+            }
+        } else {
+            if (sidebarSebaran) {
+                sidebarSebaran.classList.add('hidden');
+                sidebarSebaran.classList.remove('flex');
+            }
+        }
+        perbaruiStatusSidebar();
+
         // Click row in Choropleth ranking list
         document.querySelectorAll('.item-kecamatan').forEach(item => {
             item.addEventListener('click', function() {
+                if (window.innerWidth < 768 && sidebarChoropleth) {
+                    sidebarChoropleth.classList.add('hidden');
+                    sidebarChoropleth.classList.remove('flex');
+                    perbaruiStatusSidebar();
+                }
+
                 const idKec = this.dataset.idKecamatan;
                 if (!geojsonLayer || !mapChoropleth) return;
 

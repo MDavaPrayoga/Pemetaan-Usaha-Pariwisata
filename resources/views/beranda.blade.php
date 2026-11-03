@@ -153,8 +153,9 @@
                     </div>
                 </div>
 
-                <div class="relative h-72 w-full mt-4 min-w-0 overflow-hidden">
+                <div class="relative h-64 sm:h-72 w-full mt-4 min-w-0">
                     <canvas id="chartTahun" 
+                            class="w-full h-full block"
                             data-labels='{!! json_encode($chartTahunLabels) !!}' 
                             data-values='{!! json_encode($chartTahunData) !!}'></canvas>
                 </div>
@@ -185,8 +186,9 @@
                 </div>
                 <p class="text-xs text-slate-500 mb-4">Proporsi 11 klasifikasi baku lapangan usaha (KBLI) terverifikasi di Kota Palembang.</p>
                 
-                <div class="relative h-56 w-full flex items-center justify-center min-w-0 overflow-hidden">
+                <div class="relative h-60 sm:h-64 w-full mt-2 min-w-0">
                     <canvas id="chartSektor" 
+                            class="w-full h-full block"
                             data-labels='{!! json_encode($chartSektor['labels']) !!}' 
                             data-values='{!! json_encode($chartSektor['data']) !!}'></canvas>
                 </div>
@@ -234,8 +236,9 @@
             </div>
         </div>
         
-        <div class="relative h-110 sm:h-120 w-full mt-4 min-w-0 overflow-hidden">
+        <div class="relative h-120 sm:h-125 w-full mt-4 min-w-0">
             <canvas id="chartKecamatan" 
+                    class="w-full h-full block"
                     data-labels='{!! json_encode($chartKecamatanLabels) !!}' 
                     data-values='{!! json_encode($chartKecamatanData) !!}'></canvas>
         </div>
@@ -315,8 +318,18 @@
 
         <!-- Tabel Ringkas Tempat Usaha Nyata -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <!-- Indikator Geser Tabel di Layar Ponsel -->
+            <div class="sm:hidden px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <span class="font-semibold text-slate-700">Daftar Tempat Usaha</span>
+                <span class="inline-flex items-center space-x-1 text-ampera-800 font-bold">
+                    <span>Geser tabel</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </span>
+            </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
+                <table class="w-full min-w-[680px] text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase tracking-wider text-[11px] font-bold">
                             <th scope="col" class="py-3.5 px-4 w-12 text-center">No</th>
@@ -593,10 +606,11 @@ document.addEventListener('DOMContentLoaded', function () {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                resizeDelay: 20,
                 layout: {
                     padding: {
-                        left: 8,
-                        right: 16
+                        left: 0,
+                        right: 28
                     }
                 },
                 indexAxis: 'y',
@@ -666,6 +680,7 @@ document.addEventListener('DOMContentLoaded', function () {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                resizeDelay: 20,
                 cutout: '70%',
                 plugins: {
                     legend: {
@@ -719,6 +734,7 @@ document.addEventListener('DOMContentLoaded', function () {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                resizeDelay: 20,
                 plugins: {
                     legend: {
                         display: false

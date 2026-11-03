@@ -178,7 +178,7 @@
     <!-- SIDEBAR KIRI: KONTROL PARAMETER DBSCAN & DIREKTORI SENTRA      -->
     <!-- ============================================================== -->
     <aside id="sidebar-zonasi" 
-           class="w-full md:w-96 bg-white border-r border-slate-200 flex flex-col h-full min-h-0 z-20 shrink-0 shadow-sm transition-all duration-200">
+           class="hidden md:flex w-full md:w-96 bg-white border-r border-slate-200 flex-col h-full min-h-0 z-40 md:z-20 shrink-0 shadow-xl md:shadow-sm absolute md:relative inset-y-0 left-0 transition-all duration-200">
         
         <!-- Header Sidebar dengan Tombol Panah Tutup -->
         <div class="px-4 py-3 border-b border-slate-200/90 bg-white flex items-center justify-between shrink-0">
@@ -646,14 +646,23 @@
         function setSidebarVisible(visible) {
             if (visible) {
                 sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex');
                 if (labelToggleSidebar) labelToggleSidebar.textContent = 'Tutup Panel';
             } else {
                 sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex');
                 if (labelToggleSidebar) labelToggleSidebar.textContent = 'Buka Panel';
             }
             setTimeout(() => {
                 if (map) map.invalidateSize();
             }, 100);
+        }
+
+        // Status awal: tutup panel di layar ponsel agar peta langsung tampak
+        if (window.innerWidth >= 768) {
+            setSidebarVisible(true);
+        } else {
+            setSidebarVisible(false);
         }
 
         if (btnToggleSidebar) {
@@ -1088,6 +1097,11 @@
      */
     function fokusKeSentra(clusterId) {
         if (!map) return;
+
+        // Di layar ponsel, tutup panel otomatis saat sentra dipilih agar peta langsung terlihat
+        if (window.innerWidth < 768) {
+            setSidebarVisible(false);
+        }
 
         // Highlight baris di sidebar
         document.querySelectorAll('.item-sentra').forEach(el => {
