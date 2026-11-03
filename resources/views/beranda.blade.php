@@ -329,7 +329,7 @@
                 </span>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[680px] text-left border-collapse text-xs">
+                <table class="w-full min-w-170 text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase tracking-wider text-[11px] font-bold">
                             <th scope="col" class="py-3.5 px-4 w-12 text-center">No</th>
