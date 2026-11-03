@@ -726,7 +726,7 @@
             if (btnSimulasi) btnSimulasi.disabled = false;
             if (iconPlay) iconPlay.classList.remove('hidden');
             if (iconLoading) iconLoading.classList.add('hidden');
-            if (textTombol) textTombol.textContent = 'Deteksi Sentra';
+            if (textTombol) textTombol.textContent = 'Deteksi Pusat Usaha';
 
             if (!res.success) {
                 alert('Peringatan: ' + (res.message || 'Kalkulasi gagal.'));

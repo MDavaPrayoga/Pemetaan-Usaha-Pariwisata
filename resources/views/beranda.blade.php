@@ -137,7 +137,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
         
         <!-- Grafik 1 (Kiri Atas): Tren Pertumbuhan Izin Usaha Pariwisata Tahunan -->
-        <div class="lg:col-span-7 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col justify-between">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col justify-between min-w-0">
             <div>
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
                     <div>
@@ -153,7 +153,7 @@
                     </div>
                 </div>
 
-                <div class="relative h-72 w-full mt-4">
+                <div class="relative h-72 w-full mt-4 min-w-0 overflow-hidden">
                     <canvas id="chartTahun" 
                             data-labels='{!! json_encode($chartTahunLabels) !!}' 
                             data-values='{!! json_encode($chartTahunData) !!}'></canvas>
@@ -177,7 +177,7 @@
         </div>
 
         <!-- Grafik 2 (Kanan Atas): Komposisi Bidang Usaha Pariwisata (11 KBLI Riil) -->
-        <div class="lg:col-span-5 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col justify-between">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col justify-between min-w-0">
             <div>
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-base font-bold text-slate-900">Komposisi Bidang Usaha</h3>
@@ -185,7 +185,7 @@
                 </div>
                 <p class="text-xs text-slate-500 mb-4">Proporsi 11 klasifikasi baku lapangan usaha (KBLI) terverifikasi di Kota Palembang.</p>
                 
-                <div class="relative h-56 w-full flex items-center justify-center">
+                <div class="relative h-56 w-full flex items-center justify-center min-w-0 overflow-hidden">
                     <canvas id="chartSektor" 
                             data-labels='{!! json_encode($chartSektor['labels']) !!}' 
                             data-values='{!! json_encode($chartSektor['data']) !!}'></canvas>
@@ -219,7 +219,7 @@
     </div>
 
     <!-- Baris 2 (Bawah): Peringkat Kepadatan 18 Kecamatan (Lebar Penuh) -->
-    <div class="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-slate-200">
+    <div class="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-slate-200 min-w-0">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
             <div>
                 <div class="flex items-center space-x-2">
@@ -234,7 +234,7 @@
             </div>
         </div>
         
-        <div class="relative h-110 sm:h-120 w-full mt-4">
+        <div class="relative h-110 sm:h-120 w-full mt-4 min-w-0 overflow-hidden">
             <canvas id="chartKecamatan" 
                     data-labels='{!! json_encode($chartKecamatanLabels) !!}' 
                     data-values='{!! json_encode($chartKecamatanData) !!}'></canvas>
