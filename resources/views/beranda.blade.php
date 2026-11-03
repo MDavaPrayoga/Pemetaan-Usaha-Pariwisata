@@ -3,13 +3,16 @@
 @section('title', 'Beranda & Statistik Pariwisata — WebGIS Kota Palembang')
 
 @section('content')
-<!-- Section 1: Hero Banner Sinematik dengan Background Foto & Dark Ampera Overlay -->
-<section id="hero-banner" 
-         class="relative bg-cover bg-center text-white py-20 lg:py-28 overflow-hidden" 
-         data-bg="{{ asset('images/mencoba.png') }}">
+<!-- Section 1: Hero Banner Sinematik dengan Background Foto & Dark Ampera Overlay (Selaras Halaman Login) -->
+<section id="hero-banner" class="relative text-white py-20 lg:py-28 overflow-hidden bg-slate-900">
     
-    <!-- Lapisan Peredup Seragam: Foto terlihat jelas dan utuh di semua sisi tanpa ada bagian yang dihitamkan sebelah -->
-    <div class="absolute inset-0 bg-slate-950/55 backdrop-blur-xs"></div>
+    <!-- Foto Latar Belakang & Overlay Gradasi Gelap Elegan (100% Selaras dengan Halaman Login) -->
+    <div class="absolute inset-0 z-0">
+        <img src="{{ asset('images/mencoba.png') }}" 
+             alt="Latar Belakang Kota Palembang" 
+             class="w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-linear-to-tr from-slate-950/90 via-ampera-950/80 to-slate-900/75"></div>
+    </div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="max-w-4xl mx-auto text-center">
@@ -575,12 +578,7 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // 0. Inisialisasi gambar latar hero banner & warna legenda donat
-    const heroBanner = document.getElementById('hero-banner');
-    if (heroBanner && heroBanner.dataset.bg) {
-        heroBanner.style.backgroundImage = `url('${heroBanner.dataset.bg}')`;
-    }
-
+    // 0. Inisialisasi warna legenda donat sektor usaha
     document.querySelectorAll('.legend-dot[data-color]').forEach(el => {
         el.style.backgroundColor = el.dataset.color;
     });
