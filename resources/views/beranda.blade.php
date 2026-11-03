@@ -255,48 +255,56 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Header Direktori -->
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-4">
-            <div>
-                <div class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-cluster-1 mb-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                    <span>Direktori Terpadu Publik</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Daftar Tempat Usaha Pariwisata</h2>
-                <p class="text-sm text-slate-600 mt-1">Katalog ringkas tempat usaha pariwisata terverifikasi faktual di 18 kecamatan Kota Palembang.</p>
+        <div class="mb-6">
+            <div class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-cluster-1 mb-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <span>Direktori Terpadu Publik</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Daftar Tempat Usaha Pariwisata</h2>
+            <p class="text-sm text-slate-600 mt-1">Katalog ringkas tempat usaha pariwisata terverifikasi faktual di 18 kecamatan Kota Palembang.</p>
+        </div>
+
+        <!-- Filter & Search Bar 1 Baris Sejajar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 mb-6 items-center">
+            <!-- 1. Cari Nama Usaha (3 Kolom) -->
+            <div class="relative lg:col-span-3">
+                <input type="text" 
+                       id="filter-search-input" 
+                       placeholder="Cari nama usaha..." 
+                       class="w-full pl-9 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-800">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
             </div>
 
-            <!-- Filter & Search Bar Sederhana -->
-            <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                <div class="relative min-w-50 flex-1 sm:flex-none">
-                    <input type="text" 
-                           id="filter-search-input" 
-                           placeholder="Cari nama usaha..." 
-                           class="w-full pl-9 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                </div>
-
+            <!-- 2. Bidang KBLI (4 Kolom - Leluasa Dibaca) -->
+            <div class="lg:col-span-4">
                 <select id="filter-kbli-select" 
-                        class="px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700 max-w-xs truncate">
+                        class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700 truncate">
                     <option value="">Semua Bidang KBLI (11 KBLI)</option>
                     @foreach($daftarKbli as $k)
                         <option value="{{ $k->id_kbli }}">{{ $k->kode_kbli }} - {{ $k->judul_kbli }}</option>
                     @endforeach
                 </select>
+            </div>
 
+            <!-- 3. Kecamatan (3 Kolom) -->
+            <div class="lg:col-span-3">
                 <select id="filter-kecamatan-select" 
-                        class="px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700">
+                        class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700">
                     <option value="">Semua Kecamatan (18 Kecamatan)</option>
                     @foreach($daftarKecamatan as $kec)
                         <option value="{{ $kec->id_kecamatan }}">{{ $kec->nama_kecamatan }}</option>
                     @endforeach
                 </select>
+            </div>
 
+            <!-- 4. Status Operasional (2 Kolom) -->
+            <div class="lg:col-span-2">
                 <select id="filter-status-select" 
-                        class="px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700">
+                        class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700">
                     <option value="buka" selected>Status: Buka (1.281)</option>
                     <option value="semua">Semua Status (1.421)</option>
                     <option value="tutup_sementara">Tutup Sementara (31)</option>
@@ -319,7 +327,7 @@
                             <th scope="col" class="py-3.5 px-4 text-center">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody id="tabel-usaha-body" class="divide-y divide-slate-100">
+                    <tbody id="tabel-usaha-body" class="divide-y divide-slate-100 transition-opacity duration-200">
                         @forelse($tabelUsaha as $index => $usaha)
                             <tr class="hover:bg-slate-50/80 transition duration-150">
                                 <td class="py-3.5 px-4 text-center font-semibold text-slate-400">
@@ -766,24 +774,16 @@ document.addEventListener('DOMContentLoaded', function () {
     let debounceTimer = null;
     let stateCurrentPage = 1;
 
-    async function loadTableData(page = 1, scrollToHeader = false) {
+    async function loadTableData(page = 1) {
         stateCurrentPage = page;
         const query = (searchInput?.value || '').trim();
         const selectedKbli = (kbliSelect?.value || '').trim();
         const selectedKec = (kecamatanSelect?.value || '').trim();
         const selectedStatus = (statusSelect?.value || 'buka').trim();
 
+        // Efek transisi halus: rendahkan opasitas tabel selama memuat data baru
         if (tableBody) {
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="6" class="py-8 text-center text-slate-400">
-                        <div class="inline-flex items-center space-x-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-                            <span class="text-xs">Memuat data tempat usaha...</span>
-                        </div>
-                    </td>
-                </tr>
-            `;
+            tableBody.classList.add('opacity-40', 'pointer-events-none');
         }
 
         try {
@@ -878,17 +878,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 // Render tombol paginasi
                 renderPagination(json.current_page, json.last_page);
-
-                // Smooth scroll ke atas header direktori saat paginasi diklik
-                if (scrollToHeader) {
-                    const direktoriEl = document.getElementById('direktori-usaha');
-                    if (direktoriEl) {
-                        direktoriEl.scrollIntoView({ behavior: 'smooth' });
-                    }
-                }
             }
         } catch (err) {
             console.error('Gagal mengambil data tabel:', err);
+        } finally {
+            if (tableBody) {
+                tableBody.classList.remove('opacity-40', 'pointer-events-none');
+            }
         }
     }
 
@@ -960,7 +956,7 @@ document.addEventListener('DOMContentLoaded', function () {
             btn.addEventListener('click', function () {
                 const targetPage = parseInt(this.getAttribute('data-page'), 10);
                 if (targetPage && targetPage !== current) {
-                    loadTableData(targetPage, true);
+                    loadTableData(targetPage);
                 }
             });
         });
