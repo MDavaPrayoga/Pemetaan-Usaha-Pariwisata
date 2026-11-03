@@ -134,7 +134,7 @@
                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
-                <span id="teks-status-acuan">Standar Acuan Dinas Aktif ({{ $konfigurasiAktif->total_cluster }} Sentra)</span>
+                <span id="teks-status-acuan">Standar Acuan Dinas Aktif ({{ $konfigurasiAktif->total_cluster }} Pusat Usaha)</span>
             </div>
         @else
             <div id="bar-status-acuan" class="inline-flex items-center space-x-1.5 bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full text-xs font-semibold">
@@ -186,7 +186,7 @@
                 <h2 class="text-xs font-bold text-slate-900 tracking-wider uppercase flex items-center space-x-1.5">
                     <span>Pusat Usaha Wisata (DBSCAN)</span>
                 </h2>
-                <p class="text-[11px] text-slate-500">Delineasi Kawasan Sentra & Analisis Aglomerasi</p>
+                <p class="text-[11px] text-slate-500">Delineasi Kawasan Pusat Usaha & Analisis Aglomerasi</p>
             </div>
             <button id="btn-collapse-sidebar" 
                     type="button" 
@@ -306,7 +306,7 @@
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
-                        <span id="text-tombol-simulasi">Deteksi Sentra</span>
+                        <span id="text-tombol-simulasi">Deteksi Pusat Usaha</span>
                     </button>
                     <button id="btn-reset-param" type="button" title="Kembali ke Standar Acuan Dinas"
                             class="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold py-2 px-3 rounded-lg text-xs transition">
@@ -319,7 +319,7 @@
             <div class="p-3.5 bg-white space-y-2.5">
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="bg-slate-50 border border-slate-200/90 p-2 rounded-lg">
-                        <span class="block text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Sentra</span>
+                        <span class="block text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Pusat Usaha</span>
                         <strong id="kpi-total-sentra" class="text-sm font-bold text-slate-900 font-mono">0</strong>
                     </div>
                     <div class="bg-emerald-50/70 border border-emerald-200/80 p-2 rounded-lg">
@@ -349,16 +349,16 @@
                 </div>
             </div>
 
-            <!-- BAGIAN 3: DAFTAR KAWASAN SENTRA PARIWISATA (SCROLLABLE LIST) -->
+            <!-- BAGIAN 3: DAFTAR KAWASAN PUSAT PARIWISATA (SCROLLABLE LIST) -->
             <div class="p-3.5 flex-1 flex flex-col">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Direktori Kawasan Sentra</span>
+                    <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Direktori Pusat Usaha</span>
                     <span id="badge-total-sentra-list" class="text-[10px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0 Kawasan</span>
                 </div>
 
-                <!-- Kontainer Daftar Kartu Sentra Vertikal -->
+                <!-- Kontainer Daftar Kartu Pusat Usaha Vertikal -->
                 <div id="daftar-sentra-list" class="space-y-1.5">
-                    <div class="text-xs text-slate-400 italic py-3 text-center">Memuat sentra pariwisata...</div>
+                    <div class="text-xs text-slate-400 italic py-3 text-center">Memuat pusat usaha pariwisata...</div>
                 </div>
             </div>
 
@@ -378,7 +378,7 @@
         <div id="widget-legenda-zonasi" 
              class="hidden sm:block absolute bottom-4 right-4 z-20 bg-white/95 backdrop-blur-md shadow-md rounded-xl border border-slate-200/90 p-3 text-xs w-64">
             <div class="flex items-center justify-between mb-2 pb-1 border-b border-slate-100">
-                <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Legenda Pola Sentra</span>
+                <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Legenda Kawasan Pusat</span>
                 <span class="text-[10px] text-slate-400 font-mono">DBSCAN</span>
             </div>
             <div class="space-y-1.5 text-slate-600 text-[11px]">
@@ -388,7 +388,7 @@
                 </div>
                 <div class="flex items-center space-x-2">
                     <span class="w-4 h-4 rounded-full bg-ampera-800 text-white font-bold text-[9px] inline-flex items-center justify-center">#</span>
-                    <span>Titik Pusat Sentra (Centroid Pin)</span>
+                    <span>Titik Inti Kawasan (Centroid Pin)</span>
                 </div>
                 <div class="flex items-center space-x-2">
                     <span class="w-3 h-3 rounded-full bg-ampera-800 border border-white shadow-sm inline-block"></span>
@@ -451,8 +451,8 @@
                     <strong id="modal-val-minpts" class="text-slate-900 font-mono text-xs">4 titik</strong>
                 </div>
                 <div>
-                    <span class="text-slate-500 block">Sentra Dihasilkan:</span>
-                    <strong id="modal-val-sentra" class="text-slate-900 font-mono text-xs">- Sentra</strong>
+                    <span class="text-slate-500 block">Pusat Usaha Dihasilkan:</span>
+                    <strong id="modal-val-sentra" class="text-slate-900 font-mono text-xs">- Pusat Usaha</strong>
                 </div>
                 <div>
                     <span class="text-slate-500 block">Skor Silhouette:</span>
@@ -463,7 +463,7 @@
             <div>
                 <label for="input-nama-konfigurasi" class="block font-bold text-slate-800 mb-1">Nama / Label Konfigurasi Resmi</label>
                 <input type="text" id="input-nama-konfigurasi" required
-                       value="Sentra Resmi Pariwisata Palembang 2026 (Standar Acuan Dinas)"
+                       value="Pusat Usaha Wisata Palembang 2026 (Standar Acuan Dinas)"
                        class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
             </div>
 
@@ -740,7 +740,7 @@
             if (btnSimulasi) btnSimulasi.disabled = false;
             if (iconPlay) iconPlay.classList.remove('hidden');
             if (iconLoading) iconLoading.classList.add('hidden');
-            if (textTombol) textTombol.textContent = 'Deteksi Sentra';
+            if (textTombol) textTombol.textContent = 'Deteksi Pusat Usaha';
             console.error('Error DBSCAN:', err);
             alert('Gagal memproses kalkulasi spasial: ' + err.message);
         });
@@ -748,7 +748,7 @@
 
     /**
      * Merender poligon Convex Hull, center pin kompak, marker titik,
-     * serta memperbarui daftar ranking direktori sentra di sidebar kiri.
+     * serta memperbarui daftar ranking direktori pusat di sidebar kiri.
      */
     function renderHasilKlaster(res) {
         layerConvexHulls.clearLayers();
@@ -775,7 +775,7 @@
         // Update Status Sub-navbar
         const barStatusText = document.getElementById('teks-status-acuan');
         if (barStatusText) {
-            barStatusText.textContent = `${totalClusters} Sentra Terdeteksi (${totalClustered} Berkelompok)`;
+            barStatusText.textContent = `${totalClusters} Pusat Usaha Terdeteksi (${totalClustered} Berkelompok)`;
         }
 
         // Update Silhouette Score
@@ -798,7 +798,7 @@
         } else {
             valSilEl.textContent = 'N/A';
             lblSilEl.className = 'block text-[10px] font-semibold text-slate-400 truncate';
-            lblSilEl.textContent = 'Minimal 2 sentra untuk evaluasi';
+            lblSilEl.textContent = 'Minimal 2 pusat usaha untuk evaluasi';
         }
 
         // Render Poligon & Pola Pusat (Center Pin)
@@ -819,7 +819,7 @@
                 <div class="p-3 text-xs max-w-xs font-sans">
                     <div class="flex items-center space-x-2 mb-2 pb-1.5 border-b border-slate-100">
                         <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${warnaKlaster}"></span>
-                        <h4 class="font-bold text-sm text-slate-900 leading-snug">Sentra #${cId}: ${namaSentra}</h4>
+                        <h4 class="font-bold text-sm text-slate-900 leading-snug">Pusat Usaha #${cId}: ${namaSentra}</h4>
                     </div>
                     <div class="space-y-1 mb-2.5">
                         <p class="text-slate-600"><span class="font-semibold text-slate-700">Wilayah:</span> Kecamatan ${cData.kecamatan_dominan || '-'}</p>
@@ -879,12 +879,12 @@
                 poligonSentraMap[cId] = circleZone;
             }
 
-            // 2. Pola Pusat Sentra (Pin Kompak Berdiameter 26px)
+            // 2. Pola Titik Pusat Kawasan (Pin Kompak Berdiameter 26px)
             if (cData.center && cData.center.latitude && cData.center.longitude) {
                 const pinIcon = L.divIcon({
                     className: 'sentra-center-pin-marker',
                     html: `
-                        <div class="sentra-center-pin" style="background-color: ${warnaKlaster};" title="Sentra #${cId}: ${namaSentra} (${cData.total_titik} usaha)">
+                        <div class="sentra-center-pin" style="background-color: ${warnaKlaster};" title="Pusat Usaha #${cId}: ${namaSentra} (${cData.total_titik} usaha)">
                             <span>${cId}</span>
                         </div>
                     `,
@@ -895,7 +895,7 @@
                 const pinMarker = L.marker([cData.center.latitude, cData.center.longitude], { icon: pinIcon }).addTo(layerCenterPins);
                 
                 // Tooltip informatif saat pin di-hover
-                pinMarker.bindTooltip(`<strong>Sentra #${cId}</strong>: ${namaSentra} (${cData.total_titik} usaha)`, {
+                pinMarker.bindTooltip(`<strong>Pusat Usaha #${cId}</strong>: ${namaSentra} (${cData.total_titik} usaha)`, {
                     direction: 'top',
                     offset: [0, -10]
                 });
@@ -962,7 +962,7 @@
                     : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700">Pencilan (Noise)</span>');
 
             const badgeSentra = isCluster
-                ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold text-white" style="background-color: ${warnaKlaster}">Sentra #${cId}</span>`
+                ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold text-white" style="background-color: ${warnaKlaster}">Pusat Usaha #${cId}</span>`
                 : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-white">Usaha Mandiri</span>';
 
             const statusOperasionalBadge = (p.status_operasional === 'Buka' || !p.status_operasional)
@@ -1039,7 +1039,7 @@
         const clusterIds = Object.keys(clusters).map(Number).sort((a, b) => a - b);
 
         if (clusterIds.length === 0) {
-            kontainer.innerHTML = '<div class="text-xs text-slate-400 italic py-3 text-center">Tidak ada sentra yang memenuhi kerapatan pada parameter ini.</div>';
+            kontainer.innerHTML = '<div class="text-xs text-slate-400 italic py-3 text-center">Tidak ada pusat usaha yang memenuhi kerapatan pada parameter ini.</div>';
             return;
         }
 
@@ -1131,13 +1131,13 @@
 
         function bukaModal() {
             if (!dataHasilTerakhir) {
-                alert('Silakan jalankan deteksi sentra terlebih dahulu.');
+                alert('Silakan jalankan deteksi pusat usaha terlebih dahulu.');
                 return;
             }
 
             document.getElementById('modal-val-eps').textContent = `${dataHasilTerakhir.parameter_eps_meter} meter`;
             document.getElementById('modal-val-minpts').textContent = `${dataHasilTerakhir.parameter_minpts} usaha`;
-            document.getElementById('modal-val-sentra').textContent = `${dataHasilTerakhir.total_clusters} Sentra`;
+            document.getElementById('modal-val-sentra').textContent = `${dataHasilTerakhir.total_clusters} Pusat Usaha`;
             document.getElementById('modal-val-silhouette').textContent = dataHasilTerakhir.silhouette_score !== null 
                 ? `${dataHasilTerakhir.silhouette_score} (${dataHasilTerakhir.silhouette_label})` 
                 : 'N/A';

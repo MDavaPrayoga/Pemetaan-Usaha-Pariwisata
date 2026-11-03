@@ -176,40 +176,43 @@
             </div>
         </div>
 
-        <!-- Grafik 2 (Kanan Atas): Komposisi Sektor Usaha Pariwisata -->
+        <!-- Grafik 2 (Kanan Atas): Komposisi Bidang Usaha Pariwisata (11 KBLI Riil) -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-base font-bold text-slate-900">Komposisi Sektor Usaha</h3>
-                    <span class="text-xs bg-ampera-50 text-cluster-1 px-2.5 py-1 rounded-md font-medium">Berdasarkan KBLI</span>
+                    <h3 class="text-base font-bold text-slate-900">Komposisi Bidang Usaha</h3>
+                    <span class="text-xs bg-ampera-50 text-cluster-1 px-2.5 py-1 rounded-md font-medium">Berdasarkan 11 KBLI</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-4">Pembagian proporsi 4 kelompok bidang usaha pariwisata Kota Palembang.</p>
+                <p class="text-xs text-slate-500 mb-4">Proporsi 11 klasifikasi baku lapangan usaha (KBLI) terverifikasi di Kota Palembang.</p>
                 
-                <div class="relative h-60 w-full flex items-center justify-center">
+                <div class="relative h-56 w-full flex items-center justify-center">
                     <canvas id="chartSektor" 
                             data-labels='{!! json_encode($chartSektor['labels']) !!}' 
                             data-values='{!! json_encode($chartSektor['data']) !!}'></canvas>
                 </div>
 
-                <!-- Custom Sector Legend / Summary -->
-                <div class="mt-4 space-y-2">
-                    @php
-                        $bgColors = ['bg-[#8B1E2D]', 'bg-[#1E40AF]', 'bg-[#047857]', 'bg-[#64748B]'];
-                    @endphp
+                <!-- Custom Sector Legend / Summary (Semua 11 KBLI Murni) -->
+                @php
+                    $palette = [
+                        '#8B1E2D', '#C2410C', '#1D4ED8', '#0284C7', '#047857', 
+                        '#059669', '#D97706', '#7C3AED', '#6366F1', '#0D9488', '#E11D48'
+                    ];
+                @endphp
+                <div class="mt-4 max-h-60 overflow-y-auto space-y-1.5 pr-1 text-xs">
                     @foreach($chartSektor['labels'] as $index => $label)
-                        <div class="flex items-center justify-between text-xs py-1.5 px-3 rounded-lg bg-slate-50">
-                            <div class="flex items-center space-x-2">
-                                <span class="w-2.5 h-2.5 rounded-full {{ $bgColors[$index] ?? 'bg-slate-500' }}"></span>
-                                <span class="text-slate-700 font-medium">{{ $label }}</span>
+                        <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 transition">
+                            <div class="flex items-center space-x-2 truncate mr-2">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $palette[$index % count($palette)] }};"></span>
+                                <span class="text-slate-700 font-medium truncate" title="{{ $label }}">{{ $label }}</span>
                             </div>
-                            <span class="font-bold text-slate-900">{{ number_format($chartSektor['data'][$index], 0, ',', '.') }} Usaha</span>
+                            <span class="font-bold text-slate-900 shrink-0 font-mono">{{ number_format($chartSektor['data'][$index], 0, ',', '.') }}</span>
                         </div>
                     @endforeach
                 </div>
             </div>
 
-            <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-500 text-center">
-                Didominasi sektor <strong>Penyediaan Makanan & Minuman (Kuliner 73,4%)</strong>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center">
+                Total <strong>{{ number_format(array_sum($chartSektor['data']), 0, ',', '.') }} Titik Usaha</strong> dari 11 KBLI Resmi DPMPTSP Palembang
             </div>
         </div>
 
@@ -248,11 +251,11 @@
 </section>
 
 <!-- Section 4: Direktori & Eksplorasi Cepat Tempat Usaha (Tabel Ringkas dengan Paginasi) -->
-<section class="bg-white border-y border-slate-200 py-16">
+<section id="direktori-usaha" class="bg-white border-y border-slate-200 py-16 scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Header Direktori -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-4">
             <div>
                 <div class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-cluster-1 mb-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -265,8 +268,8 @@
             </div>
 
             <!-- Filter & Search Bar Sederhana -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
-                <div class="relative min-w-55">
+            <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+                <div class="relative min-w-50 flex-1 sm:flex-none">
                     <input type="text" 
                            id="filter-search-input" 
                            placeholder="Cari nama usaha..." 
@@ -276,8 +279,16 @@
                     </svg>
                 </div>
 
+                <select id="filter-kbli-select" 
+                        class="px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700 max-w-xs truncate">
+                    <option value="">Semua Bidang KBLI (11 KBLI)</option>
+                    @foreach($daftarKbli as $k)
+                        <option value="{{ $k->id_kbli }}">{{ $k->kode_kbli }} - {{ $k->judul_kbli }}</option>
+                    @endforeach
+                </select>
+
                 <select id="filter-kecamatan-select" 
-                        class="px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700">
+                        class="px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700">
                     <option value="">Semua Kecamatan (18 Kecamatan)</option>
                     @foreach($daftarKecamatan as $kec)
                         <option value="{{ $kec->id_kecamatan }}">{{ $kec->nama_kecamatan }}</option>
@@ -285,7 +296,7 @@
                 </select>
 
                 <select id="filter-status-select" 
-                        class="px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700">
+                        class="px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700">
                     <option value="buka" selected>Status: Buka (1.281)</option>
                     <option value="semua">Semua Status (1.421)</option>
                     <option value="tutup_sementara">Tutup Sementara (31)</option>
@@ -348,7 +359,7 @@
                                 <td class="py-3.5 px-4 text-center">
                                     <div class="flex items-center justify-center space-x-1.5">
                                         <a href="{{ route('peta.sebaran') }}?q={{ urlencode($usaha->nama_usaha) }}" 
-                                           class="inline-flex items-center space-x-1.5 bg-cluster-1/10 hover:bg-cluster-1 text-cluster-1 hover:text-white px-3 py-1.5 rounded-lg font-bold text-xs transition duration-150"
+                                           class="inline-flex items-center space-x-1.5 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 px-3 py-1.5 rounded-lg font-bold text-xs transition duration-150 shadow-xs"
                                            title="Lihat di Peta">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -410,7 +421,7 @@
             <span>Panduan Pengguna</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">3 Langkah Menjelajahi Sistem</h2>
-        <p class="text-sm text-slate-600 mt-2">Alur terpadu untuk menelusuri data, memeriksa lokasi spasial, dan menganalisis sentra kawasan pariwisata Kota Palembang.</p>
+        <p class="text-sm text-slate-600 mt-2">Alur terpadu untuk menelusuri data, memeriksa lokasi spasial, dan menganalisis pusat kawasan pariwisata Kota Palembang.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
@@ -431,7 +442,7 @@
                 </p>
             </div>
             <div class="mt-6 pt-4 border-t border-slate-100">
-                <a href="#tabel-usaha-body" class="inline-flex items-center space-x-1.5 text-xs font-bold text-cluster-1 hover:text-ampera-900">
+                <a href="#direktori-usaha" class="inline-flex items-center space-x-1.5 text-xs font-bold text-cluster-1 hover:text-ampera-900">
                     <span>Buka Katalog Tabel</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -479,9 +490,9 @@
                         </svg>
                     </div>
                 </div>
-                <h3 class="text-lg font-bold text-slate-900 mb-2">Eksplorasi Sentra Kawasan Wisata</h3>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Eksplorasi Pusat Kawasan Wisata</h3>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Simulasikan algoritma spasial DBSCAN untuk mengidentifikasi kelompok sentra usaha wisata terpadat secara otomatis melalui poligon kawasan resmi.
+                    Simulasikan algoritma spasial DBSCAN untuk mengidentifikasi kelompok pusat usaha wisata terpadat secara otomatis melalui poligon kawasan resmi.
                 </p>
             </div>
             <div class="mt-6 pt-4 border-t border-slate-100">
@@ -513,12 +524,12 @@
                 </h2>
 
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                    Kanal partisipasi publik bagi masyarakat dan pelaku usaha untuk melaporkan perubahan kondisi faktual di lapangan—termasuk status <strong class="text-rose-700 font-semibold">tutup permanen</strong>, <strong class="text-amber-700 font-semibold">pergantian nama merek</strong>, maupun <strong class="text-emerald-700 font-semibold">perpindahan lokasi</strong>—guna menjaga keabsahan direktori resmi dan keakuratan analisis sentra pariwisata Kota Palembang.
+                    Kanal partisipasi publik bagi masyarakat dan pelaku usaha untuk melaporkan perubahan kondisi faktual di lapangan—termasuk status <strong class="text-rose-700 font-semibold">tutup permanen</strong>, <strong class="text-amber-700 font-semibold">pergantian nama merek</strong>, maupun <strong class="text-emerald-700 font-semibold">perpindahan lokasi</strong>—guna menjaga keabsahan direktori resmi dan keakuratan analisis pusat pariwisata Kota Palembang.
                 </p>
             </div>
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-                <a href="#tabel-usaha-body" 
+                <a href="#direktori-usaha" 
                    class="inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition duration-150 border border-slate-200 cursor-pointer shadow-xs">
                     <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -619,7 +630,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 2. Data untuk Grafik Donat Sektor Usaha
+    // 2. Data untuk Grafik Donat Sektor Usaha (11 KBLI Riil)
     const ctxSektor = document.getElementById('chartSektor');
     if (ctxSektor) {
         const labelsSektor = JSON.parse(ctxSektor.dataset.labels || '[]');
@@ -632,10 +643,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     data: dataSektor,
                     backgroundColor: [
-                        '#8B1E2D', // Kuliner
-                        '#1E40AF', // Jasa Perjalanan
-                        '#047857', // Akomodasi/Hotel
-                        '#64748B'  // Lainnya
+                        '#8B1E2D', '#C2410C', '#1D4ED8', '#0284C7', '#047857', 
+                        '#059669', '#D97706', '#7C3AED', '#6366F1', '#0D9488', '#E11D48'
                     ],
                     borderWidth: 2,
                     borderColor: '#ffffff',
@@ -742,6 +751,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 4. Interaksi Pencarian, Filter & Paginasi Tabel Ringkas Tempat Usaha
     const searchInput = document.getElementById('filter-search-input');
+    const kbliSelect = document.getElementById('filter-kbli-select');
     const kecamatanSelect = document.getElementById('filter-kecamatan-select');
     const statusSelect = document.getElementById('filter-status-select');
     const tableBody = document.getElementById('tabel-usaha-body');
@@ -752,9 +762,10 @@ document.addEventListener('DOMContentLoaded', function () {
     let debounceTimer = null;
     let stateCurrentPage = 1;
 
-    async function loadTableData(page = 1) {
+    async function loadTableData(page = 1, scrollToHeader = false) {
         stateCurrentPage = page;
         const query = (searchInput?.value || '').trim();
+        const selectedKbli = (kbliSelect?.value || '').trim();
         const selectedKec = (kecamatanSelect?.value || '').trim();
         const selectedStatus = (statusSelect?.value || 'buka').trim();
 
@@ -774,6 +785,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const params = new URLSearchParams();
             if (query) params.append('q', query);
+            if (selectedKbli) params.append('id_kbli', selectedKbli);
             if (selectedKec) params.append('id_kecamatan', selectedKec);
             if (selectedStatus) params.append('status_operasional', selectedStatus);
             params.append('page', page);
@@ -792,7 +804,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     </svg>
                                 </div>
                                 <div class="text-xs font-bold text-slate-800">Tidak ada tempat usaha ditemukan</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">Coba gunakan kata kunci pencarian lain atau pilih kecamatan/status yang berbeda.</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">Coba gunakan kata kunci pencarian lain atau pilih kecamatan/status/KBLI yang berbeda.</div>
                             </td>
                         </tr>
                     `;
@@ -829,7 +841,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                 <td class="py-3.5 px-4 text-center">
                                     <div class="flex items-center justify-center space-x-1.5">
                                         <a href="{{ route('peta.sebaran') }}?q=${encodeURIComponent(u.nama_usaha)}" 
-                                           class="inline-flex items-center space-x-1.5 bg-cluster-1/10 hover:bg-cluster-1 text-cluster-1 hover:text-white px-3 py-1.5 rounded-lg font-bold text-xs transition duration-150"
+                                           class="inline-flex items-center space-x-1.5 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 px-3 py-1.5 rounded-lg font-bold text-xs transition duration-150 shadow-xs"
                                            title="Lihat di Peta">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -862,6 +874,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 // Render tombol paginasi
                 renderPagination(json.current_page, json.last_page);
+
+                // Smooth scroll ke atas header direktori saat paginasi diklik
+                if (scrollToHeader) {
+                    const direktoriEl = document.getElementById('direktori-usaha');
+                    if (direktoriEl) {
+                        direktoriEl.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
             }
         } catch (err) {
             console.error('Gagal mengambil data tabel:', err);
@@ -936,7 +956,7 @@ document.addEventListener('DOMContentLoaded', function () {
             btn.addEventListener('click', function () {
                 const targetPage = parseInt(this.getAttribute('data-page'), 10);
                 if (targetPage && targetPage !== current) {
-                    loadTableData(targetPage);
+                    loadTableData(targetPage, true);
                 }
             });
         });
@@ -947,6 +967,10 @@ document.addEventListener('DOMContentLoaded', function () {
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => loadTableData(1), 250);
         });
+    }
+
+    if (kbliSelect) {
+        kbliSelect.addEventListener('change', () => loadTableData(1));
     }
 
     if (kecamatanSelect) {

@@ -38,39 +38,18 @@ class BerandaController extends Controller
         $chartKecamatanLabels = $kecamatanList->pluck('nama_kecamatan')->toArray();
         $chartKecamatanData = $kecamatanList->pluck('total_usaha')->toArray();
 
-        // 3. Komposisi Sektor Usaha Pariwisata (untuk Grafik Donat)
-        $sektorKuliner = UsahaPariwisata::verified()
-            ->whereHas('kbli', function ($q) {
-                $q->where('judul_kbli', 'like', '%Restoran%')
-                  ->orWhere('judul_kbli', 'like', '%Kafe%')
-                  ->orWhere('judul_kbli', 'like', '%Rumah Minum%')
-                  ->orWhere('judul_kbli', 'like', '%Kedai%')
-                  ->orWhere('judul_kbli', 'like', '%Makanan%')
-                  ->orWhere('judul_kbli', 'like', '%Jasaboga%')
-                  ->orWhere('judul_kbli', 'like', '%Bar%');
-            })->count();
-
-        $sektorPerjalanan = UsahaPariwisata::verified()
-            ->whereHas('kbli', function ($q) {
-                $q->where('judul_kbli', 'like', '%Perjalanan%')
-                  ->orWhere('judul_kbli', 'like', '%Wisata%')
-                  ->orWhere('judul_kbli', 'like', '%Umroh%');
-            })->count();
-
-        $sektorAkomodasi = UsahaPariwisata::verified()
-            ->whereHas('kbli', function ($q) {
-                $q->where('judul_kbli', 'like', '%Hotel%')
-                  ->orWhere('judul_kbli', 'like', '%Penginapan%')
-                  ->orWhere('judul_kbli', 'like', '%Wisma%')
-                  ->orWhere('judul_kbli', 'like', '%Losmen%')
-                  ->orWhere('judul_kbli', 'like', '%Motel%');
-            })->count();
-
-        $sektorLainnya = max(0, $totalVerified - ($sektorKuliner + $sektorPerjalanan + $sektorAkomodasi));
+        // 3. Komposisi Sektor Usaha Pariwisata Berdasarkan 11 KBLI Riil (untuk Grafik Donat)
+        $komposisiKbli = DB::table('usaha_pariwisata')
+            ->where('status_spasial', 'verified')
+            ->join('kbli', 'usaha_pariwisata.id_kbli', '=', 'kbli.id_kbli')
+            ->select('kbli.id_kbli', 'kbli.kode_kbli', 'kbli.judul_kbli', DB::raw('count(*) as total'))
+            ->groupBy('kbli.id_kbli', 'kbli.kode_kbli', 'kbli.judul_kbli')
+            ->orderByDesc('total')
+            ->get();
 
         $chartSektor = [
-            'labels' => ['Kuliner (Makanan & Minuman)', 'Biro & Jasa Perjalanan Wisata', 'Hotel & Akomodasi', 'Hiburan, Rekreasi & Lainnya'],
-            'data' => [$sektorKuliner, $sektorPerjalanan, $sektorAkomodasi, $sektorLainnya],
+            'labels' => $komposisiKbli->map(fn($item) => $item->kode_kbli . ' - ' . $item->judul_kbli)->toArray(),
+            'data'   => $komposisiKbli->pluck('total')->toArray(),
         ];
 
         // 4. Tren Pertumbuhan Izin Usaha Pariwisata Tahunan (Grafik Garis / Area Chart)
@@ -93,6 +72,7 @@ class BerandaController extends Controller
             ->paginate(15);
 
         $daftarKecamatan = Kecamatan::orderBy('nama_kecamatan', 'asc')->get();
+        $daftarKbli = Kbli::orderBy('kode_kbli', 'asc')->get();
 
         return view('beranda', compact(
             'totalVerified',
@@ -108,7 +88,8 @@ class BerandaController extends Controller
             'chartTahunLabels',
             'chartTahunData',
             'tabelUsaha',
-            'daftarKecamatan'
+            'daftarKecamatan',
+            'daftarKbli'
         ));
     }
 
@@ -143,6 +124,11 @@ class BerandaController extends Controller
         // Filter kecamatan berdasarkan ID
         if ($request->filled('id_kecamatan')) {
             $query->where('id_kecamatan', $request->input('id_kecamatan'));
+        }
+
+        // Filter bidang usaha KBLI berdasarkan ID
+        if ($request->filled('id_kbli')) {
+            $query->where('id_kbli', $request->input('id_kbli'));
         }
 
         $perPage = 15;

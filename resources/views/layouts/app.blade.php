@@ -210,7 +210,7 @@
                         <div class="text-[11px] text-white/70 leading-tight mt-0.5">Dinas Pariwisata Kota Palembang</div>
                     </div>
                     <p class="text-xs text-white/80 leading-relaxed">
-                        Sistem informasi geospasial resmi untuk pemetaan persebaran dan kawasan sentra usaha pariwisata di 18 kecamatan Kota Palembang.
+                        Sistem informasi geospasial resmi untuk pemetaan persebaran dan kawasan pusat usaha pariwisata di 18 kecamatan Kota Palembang.
                     </p>
                 </div>
 
