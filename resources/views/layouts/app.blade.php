@@ -287,8 +287,8 @@
                 <!-- Header Modal (Sederhana, Bersih, Tanpa Simbol) -->
                 <div class="bg-ampera-800 px-4 sm:px-5 py-3 flex items-center justify-between text-white">
                     <div>
-                        <h3 id="modal-lapor-title" class="text-sm font-bold text-white leading-tight">Lapor Pemutakhiran Usaha</h3>
-                        <p class="text-[11px] text-white/80 mt-0.5">Partisipasi publik verifikasi kondisi lapangan (VGI)</p>
+                        <h3 id="modal-lapor-title" class="text-sm font-bold text-white leading-tight">Pembaruan Data Usaha Pariwisata</h3>
+                        <p class="text-[11px] text-white/80 mt-0.5">Partisipasi publik verifikasi kondisi faktual lapangan</p>
                     </div>
                     <button type="button" onclick="tutupModalLaporUsaha()" class="text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -346,7 +346,7 @@
                     <div class="pt-2 flex items-center justify-end space-x-2 border-t border-slate-100">
                         <button type="button" onclick="tutupModalLaporUsaha()" class="px-3.5 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">Batal</button>
                         <button type="submit" id="btn-submit-lapor" class="px-4 py-1.5 text-xs font-bold text-white bg-ampera-800 hover:bg-ampera-900 rounded-lg shadow-sm transition flex items-center space-x-1.5 cursor-pointer">
-                            <span id="btn-submit-lapor-text">Kirim Laporan ke Dinas</span>
+                            <span id="btn-submit-lapor-text">Kirim Laporan Pembaruan</span>
                             <svg id="btn-submit-lapor-spinner" class="hidden w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
@@ -479,7 +479,7 @@
                 alertBox.classList.remove('hidden');
             } finally {
                 btnSubmit.disabled = false;
-                btnText.textContent = 'Kirim Laporan ke Dinas';
+                btnText.textContent = 'Kirim Laporan Pembaruan';
                 btnSpinner.classList.add('hidden');
             }
         }

@@ -357,11 +357,14 @@
                                             <span>Peta</span>
                                         </a>
                                         <button type="button" 
-                                                class="btn-trigger-lapor inline-flex items-center px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-ampera-900 transition cursor-pointer text-xs font-semibold"
+                                                class="btn-trigger-lapor inline-flex items-center space-x-1 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 px-3 py-1.5 rounded-lg font-bold text-xs transition duration-150 shadow-xs cursor-pointer"
                                                 data-id="{{ $usaha->id_usaha }}"
                                                 data-nama="{{ $usaha->nama_usaha }}"
                                                 data-alamat="{{ $usaha->alamat ?? '' }}"
-                                                title="Lapor Perubahan Data Usaha">
+                                                title="Lapor Pembaruan Data Usaha">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
                                             <span>Lapor</span>
                                         </button>
                                     </div>
@@ -493,38 +496,37 @@
     </div>
 </section>
 
-<!-- Section 6: Partisipasi Publik: Lapor Pemutakhiran Data Usaha (VGI) -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-    <div class="bg-white rounded-2xl p-6 sm:p-8 text-slate-800 shadow-sm relative overflow-hidden border border-slate-200">
-        <!-- Aksen Garis Ampera di Sisi Kiri -->
-        <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-ampera-800"></div>
+<!-- Section 6: Pembaruan Data Usaha Pariwisata (Full Width 1 Layar) -->
+<section class="w-full bg-white border-t border-slate-200 py-12 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-ampera-900 bg-ampera-50 px-3 py-1 rounded-full border border-ampera-200 mb-3">
+                    <svg class="w-3.5 h-3.5 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Partisipasi Publik • Pemutakhiran Data</span>
+                </div>
 
-        <div class="relative z-10 max-w-3xl pl-1 sm:pl-2">
-            <div class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-ampera-900 bg-ampera-50 px-3 py-1 rounded-full border border-ampera-200 mb-3">
-                <svg class="w-3.5 h-3.5 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>Partisipasi Publik • Pengawasan Faktual</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-3">
+                    Pembaruan Data Usaha Pariwisata
+                </h2>
+
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                    Kanal partisipasi publik bagi masyarakat dan pelaku usaha untuk melaporkan perubahan kondisi faktual di lapangan—termasuk status <strong class="text-rose-700 font-semibold">tutup permanen</strong>, <strong class="text-amber-700 font-semibold">pergantian nama merek</strong>, maupun <strong class="text-emerald-700 font-semibold">perpindahan lokasi</strong>—guna menjaga keabsahan direktori resmi dan keakuratan analisis sentra pariwisata Kota Palembang.
+                </p>
             </div>
 
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 mb-2">
-                Bantu Dinas Pariwisata Memutakhirkan Data Lapangan
-            </h2>
-
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6 font-normal">
-                Menemukan restoran, hotel, atau biro wisata yang sudah <strong class="text-rose-700 font-semibold">tutup permanen</strong>, <strong class="text-amber-700 font-semibold">berganti nama merek</strong>, atau <strong class="text-emerald-700 font-semibold">pindah lokasi</strong>? Salurkan laporan pemutakhiran Anda untuk menjaga keabsahan direktori dan akurasi sentra pariwisata Kota Palembang.
-            </p>
-
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
                 <a href="#tabel-usaha-body" 
-                   class="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition duration-150 border border-slate-200 cursor-pointer">
+                   class="inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition duration-150 border border-slate-200 cursor-pointer shadow-xs">
                     <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                     </svg>
-                    <span>Cari Tempat di Tabel Direktori</span>
+                    <span>Cari Tempat di Direktori</span>
                 </a>
                 <a href="{{ route('peta.sebaran') }}" 
-                   class="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-ampera-800 hover:bg-ampera-900 text-white font-bold text-xs transition duration-150 shadow-sm cursor-pointer">
+                   class="inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-xl bg-ampera-800 hover:bg-ampera-900 text-white font-bold text-xs transition duration-150 shadow-sm cursor-pointer">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -836,14 +838,15 @@ document.addEventListener('DOMContentLoaded', function () {
                                             <span>Peta</span>
                                         </a>
                                         <button type="button" 
-                                                class="btn-trigger-lapor inline-flex items-center space-x-1 p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 hover:text-rose-700 transition cursor-pointer"
+                                                class="btn-trigger-lapor inline-flex items-center space-x-1 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 px-3 py-1.5 rounded-lg font-bold text-xs transition duration-150 shadow-xs cursor-pointer"
                                                 data-id="${u.id_usaha}"
                                                 data-nama="${(u.nama_usaha || '').replace(/"/g, '&quot;')}"
                                                 data-alamat="${(u.alamat || '').replace(/"/g, '&quot;')}"
-                                                title="Lapor Perubahan / Usaha Tutup">
-                                            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                title="Lapor Pembaruan Data Usaha">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
+                                            <span>Lapor</span>
                                         </button>
                                     </div>
                                 </td>
