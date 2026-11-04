@@ -23,14 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Jika pengguna sudah dalam kondisi login dan mencoba mengakses rute login,
-        // alihkan sesuai peran masing-masing
+        // alihkan langsung ke Dashboard Eksekutif
         $middleware->redirectUsersTo(function () {
-            /** @var \App\Models\User|null $user */
-            $user = Auth::user();
-            if ($user && $user->role === 'pimpinan') {
-                return route('admin.dashboard');
-            }
-            return route('admin.usaha.index');
+            return route('admin.dashboard');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

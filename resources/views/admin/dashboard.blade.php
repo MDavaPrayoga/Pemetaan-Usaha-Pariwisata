@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Dashboard Mutu & Analisis Geospasial — Dinas Pariwisata Kota Palembang')
 
@@ -47,65 +47,35 @@
     <div class="text-[11px] text-slate-500">Tanggal Cetak: {{ date('d F Y, H:i') }} WIB</div>
 </div>
 
-<!-- Subheader Toolbar Administrator & Pimpinan (No-Print) -->
-<header class="bg-ampera-900 text-white shadow-md z-20 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        
-        <!-- Identitas Halaman & Badge Peran -->
-        <div class="flex items-center space-x-3.5">
-            <div class="p-2.5 bg-white/10 rounded-xl shrink-0">
-                <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
+<!-- Area Konten Utama Dashboard (Bersih Tanpa Double Header) -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Header Toolbar Halaman & Tombol Cetak (No-Print) -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 no-print">
+        <div>
+            <div class="flex items-center space-x-2.5">
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Dashboard Mutu &amp; Analisis Geospasial</h1>
+                @if(auth()->user()->isPimpinan())
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 uppercase tracking-wider">Akses Pimpinan</span>
+                @else
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase tracking-wider">Akses Administrator</span>
+                @endif
             </div>
-            <div>
-                <div class="flex items-center space-x-2">
-                    <h1 class="text-base sm:text-lg font-bold leading-tight">Dashboard Eksekutif &amp; Statistik Mutu Data</h1>
-                    @if(auth()->user()->isPimpinan())
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-ampera-950 uppercase tracking-wider">Akses Pimpinan</span>
-                    @else
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white uppercase tracking-wider">Akses Administrator</span>
-                    @endif
-                </div>
-                <p class="text-xs text-white/80 mt-0.5">Pemantauan Mutu Geospasial, Ketahanan Usaha, &amp; Acuan Resmi Zonasi Pariwisata</p>
-            </div>
+            <p class="text-xs text-slate-500 mt-1">Pemantauan Mutu Geospasial, Ketahanan Usaha, &amp; Acuan Resmi Zonasi Pariwisata Kota Palembang</p>
         </div>
 
-        <!-- Tombol Aksi Cepat -->
-        <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
-            @if(auth()->user()->isAdmin())
-                <a href="{{ route('admin.usaha.index') }}" 
-                   class="inline-flex items-center space-x-1.5 bg-white/15 hover:bg-white/25 border border-white/20 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition duration-150">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                    </svg>
-                    <span>Meja Kerja Data (2.809)</span>
-                </a>
-            @endif
-
-            <a href="{{ route('peta.zonasi') }}" 
-               class="inline-flex items-center space-x-1.5 bg-white/15 hover:bg-white/25 border border-white/20 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition duration-150">
-                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-                <span>Pusat Usaha Wisata</span>
-            </a>
-
+        <div class="flex items-center space-x-2.5">
             <!-- Tombol Cetak / Ekspor Laporan Resmi -->
             <button type="button" 
                     onclick="window.print()" 
-                    class="inline-flex items-center space-x-1.5 bg-white text-ampera-900 hover:bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-bold shadow-xs transition duration-150 cursor-pointer">
-                <svg class="w-4 h-4 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="inline-flex items-center space-x-2 bg-ampera-800 hover:bg-ampera-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs transition duration-150 cursor-pointer">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
                 <span>Cetak Rekapitulasi</span>
             </button>
         </div>
     </div>
-</header>
-
-<!-- Area Konten Utama Dashboard -->
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- 1. Empat Kartu Metrik Kunci Mutu Basis Data -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
@@ -429,7 +399,7 @@
         </div>
     </div>
 
-</main>
+</div>
 @endsection
 
 @section('scripts')

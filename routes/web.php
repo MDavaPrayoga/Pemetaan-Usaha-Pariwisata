@@ -43,6 +43,16 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
     // Halaman 5: Menampilkan halaman kelola 2.809 data usaha pariwisata (Khusus Admin Operator)
     Route::get('/usaha', [AdminUsahaController::class, 'index'])->name('usaha.index')->middleware('role:admin');
+
+    // Halaman 6: Kanal Partisipasi Pemutakhiran Data & Notifikasi Verifikasi Warga (VGI)
+    Route::get('/notifikasi', function () {
+        return redirect()->route('admin.dashboard')->with('info', 'Halaman Notifikasi & Validasi Warga akan dibuka pada tahapan berikutnya.');
+    })->name('notifikasi.index');
+
+    // Halaman 7: Kelola Akun Pimpinan & Staf Administrator (Khusus Admin)
+    Route::get('/pengguna', function () {
+        return redirect()->route('admin.dashboard')->with('info', 'Halaman Kelola Akun Pimpinan akan dibuka pada tahapan berikutnya.');
+    })->name('pengguna.index')->middleware('role:admin');
     
     // Kunci parameter konfigurasi sentra resmi dinas ke database (Wewenang Eksklusif Pimpinan)
     Route::post('/kunci-konfigurasi', [PetaController::class, 'kunciKonfigurasi'])->name('kunci-konfigurasi')->middleware('role:pimpinan');
