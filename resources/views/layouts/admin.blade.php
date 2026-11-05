@@ -126,7 +126,7 @@
         </div>
 
         <!-- Bagian Bawah Sidebar: Profil Pengguna & Keluar -->
-        <div class="p-4 border-t border-white/10 space-y-2.5">
+        <div class="p-4 border-t border-white/10 space-y-3">
             <div class="flex items-center justify-between text-xs px-1">
                 <span class="font-bold text-white truncate max-w-32">{{ auth()->user()->nama_lengkap ?? auth()->user()->username }}</span>
                 @if(auth()->user()->isPimpinan())
@@ -135,17 +135,6 @@
                     <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/20 text-white uppercase">Admin</span>
                 @endif
             </div>
-
-            <!-- Tautan Web Publik -->
-            <a href="{{ route('beranda') }}" 
-               target="_blank" 
-               class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-white/80 hover:text-white hover:bg-white/10 transition duration-150"
-               title="Buka tampilan web masyarakat di tab baru">
-                <span>Lihat Web Publik</span>
-                <svg class="w-3.5 h-3.5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-            </a>
 
             <!-- Tombol Keluar -->
             <form method="POST" action="{{ route('logout') }}" class="w-full">

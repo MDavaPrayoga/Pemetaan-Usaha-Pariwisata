@@ -176,7 +176,7 @@
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-sm font-bold text-slate-900">Profil Skala Usaha Pariwisata</h2>
-                <span class="text-[11px] bg-sky-50 text-sky-800 font-semibold px-2 py-0.5 rounded border border-sky-200">
+                <span class="text-[11px] bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded">
                     Kapasitas Modal
                 </span>
             </div>
@@ -184,41 +184,35 @@
                 Distribusi kapasitas usaha pariwisata Kota Palembang berdasarkan skala perizinan (2.809 entitas izin).
             </p>
 
-            <!-- Segmented Distribution Bar (Skala Usaha) -->
-            <div class="h-3 w-full rounded-full overflow-hidden flex bg-slate-100">
-                <div class="bg-sky-600 h-full" style="width: 59.9%" title="Usaha Mikro: 1.682 (59,9%)"></div>
-                <div class="bg-teal-600 h-full" style="width: 25.4%" title="Usaha Kecil: 714 (25,4%)"></div>
-                <div class="bg-indigo-600 h-full" style="width: 10.2%" title="Usaha Besar: 286 (10,2%)"></div>
-                <div class="bg-amber-600 h-full" style="width: 4.5%" title="Usaha Menengah: 127 (4,5%)"></div>
-            </div>
-
-            <!-- Grid 4 Status Skala Usaha -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
+            <!-- Daftar Distribusi Proporsional Skala Usaha -->
+            <div class="space-y-3 mt-4">
                 @php
-                    $skalaColors = [
-                        'Usaha Mikro' => ['dot' => 'bg-sky-600', 'bg' => 'bg-sky-50', 'border' => 'border-sky-100', 'text' => 'text-sky-950'],
-                        'Usaha Kecil' => ['dot' => 'bg-teal-600', 'bg' => 'bg-teal-50', 'border' => 'border-teal-100', 'text' => 'text-teal-950'],
-                        'Usaha Menengah' => ['dot' => 'bg-amber-600', 'bg' => 'bg-amber-50', 'border' => 'border-amber-100', 'text' => 'text-amber-950'],
-                        'Usaha Besar' => ['dot' => 'bg-indigo-600', 'bg' => 'bg-indigo-50', 'border' => 'border-indigo-100', 'text' => 'text-indigo-950'],
+                    $skalaBarColors = [
+                        'Usaha Mikro' => 'bg-ampera-800',
+                        'Usaha Kecil' => 'bg-sky-700',
+                        'Usaha Menengah' => 'bg-amber-600',
+                        'Usaha Besar' => 'bg-slate-700',
                     ];
                 @endphp
                 @foreach($skalaUsahaData as $skala)
-                    @php $cfg = $skalaColors[$skala['nama']] ?? ['dot' => 'bg-slate-500', 'bg' => 'bg-slate-50', 'border' => 'border-slate-100', 'text' => 'text-slate-800']; @endphp
-                    <div class="p-3 rounded-lg {{ $cfg['bg'] }} border {{ $cfg['border'] }} flex flex-col justify-between">
-                        <div class="flex items-center space-x-1.5 mb-1.5">
-                            <span class="w-2 h-2 rounded-full {{ $cfg['dot'] }} shrink-0"></span>
-                            <span class="font-bold text-[11px] {{ $cfg['text'] }} truncate">{{ $skala['nama'] }}</span>
+                    @php $barColor = $skalaBarColors[$skala['nama']] ?? 'bg-slate-600'; @endphp
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-slate-800">{{ $skala['nama'] }}</span>
+                            <div class="flex items-center space-x-1.5 font-mono">
+                                <span class="font-bold text-slate-900">{{ number_format($skala['total'], 0, ',', '.') }}</span>
+                                <span class="text-slate-500 text-[11px]">({{ $skala['persen'] }}%)</span>
+                            </div>
                         </div>
-                        <div>
-                            <span class="text-base font-extrabold font-mono text-slate-900 block leading-tight">{{ number_format($skala['total'], 0, ',', '.') }}</span>
-                            <span class="text-[11px] text-slate-500 font-medium">{{ $skala['persen'] }}%</span>
+                        <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                            <div class="{{ $barColor }} h-full rounded-full" style="width: {{ $skala['persen'] }}%"></div>
                         </div>
                     </div>
                 @endforeach
             </div>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
             <span class="text-[11px] text-slate-700 font-medium">Dominasi UMKM: <strong>85,3% (2.396 usaha)</strong> berskala Mikro & Kecil</span>
             <span class="text-[10px] text-slate-400">Total: 2.809 Izin</span>
         </div>
@@ -229,50 +223,44 @@
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-sm font-bold text-slate-900">Tingkat Risiko Proyek (OSS-RBA)</h2>
-                <span class="text-[11px] bg-emerald-50 text-emerald-800 font-semibold px-2 py-0.5 rounded border border-emerald-200">
+                <span class="text-[11px] bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded">
                     Standar BKPM
                 </span>
             </div>
             <p class="text-xs text-slate-500 mb-4">
-                Klasifikasi risiko perizinan berbasis risiko operasional (PP Nomor 5 Tahun 2021).
+                Klasifikasi perizinan berbasis risiko operasional (PP Nomor 5 Tahun 2021).
             </p>
 
-            <!-- Segmented Distribution Bar (Tingkat Risiko OSS) -->
-            <div class="h-3 w-full rounded-full overflow-hidden flex bg-slate-100">
-                <div class="bg-emerald-600 h-full" style="width: 47.6%" title="Risiko Rendah: 1.337 (47,6%)"></div>
-                <div class="bg-cyan-600 h-full" style="width: 38.1%" title="Risiko Menengah Rendah: 1.071 (38,1%)"></div>
-                <div class="bg-rose-600 h-full" style="width: 9.0%" title="Risiko Tinggi: 254 (9,0%)"></div>
-                <div class="bg-amber-500 h-full" style="width: 5.2%" title="Risiko Menengah Tinggi: 147 (5,2%)"></div>
-            </div>
-
-            <!-- Grid 4 Status Risiko Proyek -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
+            <!-- Daftar Distribusi Proporsional Risiko OSS -->
+            <div class="space-y-3 mt-4">
                 @php
-                    $risikoColors = [
-                        'Rendah' => ['dot' => 'bg-emerald-600', 'bg' => 'bg-emerald-50', 'border' => 'border-emerald-100', 'text' => 'text-emerald-950'],
-                        'Menengah Rendah' => ['dot' => 'bg-cyan-600', 'bg' => 'bg-cyan-50', 'border' => 'border-cyan-100', 'text' => 'text-cyan-950'],
-                        'Menengah Tinggi' => ['dot' => 'bg-amber-500', 'bg' => 'bg-amber-50', 'border' => 'border-amber-100', 'text' => 'text-amber-950'],
-                        'Tinggi' => ['dot' => 'bg-rose-600', 'bg' => 'bg-rose-50', 'border' => 'border-rose-100', 'text' => 'text-rose-950'],
+                    $risikoBarColors = [
+                        'Rendah' => 'bg-emerald-600',
+                        'Menengah Rendah' => 'bg-sky-600',
+                        'Menengah Tinggi' => 'bg-amber-500',
+                        'Tinggi' => 'bg-rose-600',
                     ];
                 @endphp
                 @foreach($risikoOssData as $risiko)
-                    @php $cfg = $risikoColors[$risiko['nama']] ?? ['dot' => 'bg-slate-500', 'bg' => 'bg-slate-50', 'border' => 'border-slate-100', 'text' => 'text-slate-800']; @endphp
-                    <div class="p-3 rounded-lg {{ $cfg['bg'] }} border {{ $cfg['border'] }} flex flex-col justify-between">
-                        <div class="flex items-center space-x-1.5 mb-1.5">
-                            <span class="w-2 h-2 rounded-full {{ $cfg['dot'] }} shrink-0"></span>
-                            <span class="font-bold text-[11px] {{ $cfg['text'] }} truncate">{{ $risiko['nama'] }}</span>
+                    @php $barColor = $risikoBarColors[$risiko['nama']] ?? 'bg-slate-600'; @endphp
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-slate-800">{{ $risiko['nama'] }}</span>
+                            <div class="flex items-center space-x-1.5 font-mono">
+                                <span class="font-bold text-slate-900">{{ number_format($risiko['total'], 0, ',', '.') }}</span>
+                                <span class="text-slate-500 text-[11px]">({{ $risiko['persen'] }}%)</span>
+                            </div>
                         </div>
-                        <div>
-                            <span class="text-base font-extrabold font-mono text-slate-900 block leading-tight">{{ number_format($risiko['total'], 0, ',', '.') }}</span>
-                            <span class="text-[11px] text-slate-500 font-medium">{{ $risiko['persen'] }}%</span>
+                        <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                            <div class="{{ $barColor }} h-full rounded-full" style="width: {{ $risiko['persen'] }}%"></div>
                         </div>
                     </div>
                 @endforeach
             </div>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-            <span class="text-[11px] text-slate-700 font-medium">Beban Pengawasan: <strong>85,7% (2.408 proyek)</strong> berisiko Rendah & Menengah Rendah</span>
+        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+            <span class="text-[11px] text-slate-700 font-medium">Beban Pengawasan: <strong>85,7% (2.408 proyek)</strong> Risiko Rendah & Menengah Rendah</span>
             <span class="text-[10px] text-slate-400">Total: 2.809 Proyek</span>
         </div>
     </div>
@@ -360,7 +348,7 @@
             </div>
 
             <!-- Kontainer Grafik Batang Horizontal dengan Tinggi Cukup untuk 18 Kecamatan -->
-            <div class="relative h-[460px] w-full mt-3 min-w-0">
+            <div class="relative w-full mt-3 min-w-0" style="height: 460px;">
                 <canvas id="chartTopKecamatan"
                         class="w-full h-full block"
                         data-labels='{!! json_encode($chartTopKecamatanLabels) !!}'
