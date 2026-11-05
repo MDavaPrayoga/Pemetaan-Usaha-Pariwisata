@@ -205,7 +205,7 @@
                             </div>
                         </div>
                         <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                            <div class="{{ $barColor }} h-full rounded-full" {!! 'style="width: ' . $skala['persen'] . '%;"' !!}></div>
+                            <div class="{{ $barColor }} h-full rounded-full js-progress-bar" data-width="{{ $skala['persen'] }}"></div>
                         </div>
                     </div>
                 @endforeach
@@ -252,7 +252,7 @@
                             </div>
                         </div>
                         <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                            <div class="{{ $barColor }} h-full rounded-full" {!! 'style="width: ' . $risiko['persen'] . '%;"' !!}></div>
+                            <div class="{{ $barColor }} h-full rounded-full js-progress-bar" data-width="{{ $risiko['persen'] }}"></div>
                         </div>
                     </div>
                 @endforeach
@@ -503,6 +503,13 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    // 0. Penyetelan Lebar Bilah Progres Skala & Risiko OSS
+    document.querySelectorAll('.js-progress-bar').forEach(function (bar) {
+        if (bar.dataset.width) {
+            bar.style.width = bar.dataset.width + '%';
+        }
+    });
 
     // 1. Grafik Donat: Situasi Kesiapan Titik Koordinat
     const ctxKesiapan = document.getElementById('chartKesiapan');
