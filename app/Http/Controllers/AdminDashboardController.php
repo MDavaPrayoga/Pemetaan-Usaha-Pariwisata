@@ -13,12 +13,12 @@ use Illuminate\Database\Eloquent\Builder;
 class AdminDashboardController extends Controller
 {
     /**
-     * Menampilkan Dashboard Eksekutif & Statistik Mutu Data.
-     * Mengacu pada PRD Modul 1 (FR-01) & Matriks Hak Akses.
+     * Menampilkan Dashboard Pemetaan Usaha Pariwisata.
+     * Fokus murni pada situasi perizinan, titik spasial, pesebaran wilayah, dan sentra wisata.
      */
     public function index(): View
     {
-        // 1. Empat Metrik Kunci Sesuai PRD
+        // 1. Empat Status Utama Perizinan Usaha Pariwisata
         $totalSemua = UsahaPariwisata::count();
         $totalVerified = UsahaPariwisata::verified()->count();
         $totalUnverified = UsahaPariwisata::unverified()->count();
@@ -31,46 +31,52 @@ class AdminDashboardController extends Controller
         $totalTutupSementara = UsahaPariwisata::verified()->tutupSementara()->count();
         $persenBuka = $totalVerified > 0 ? round(($totalBuka / $totalVerified) * 100, 1) : 0;
 
-        // 2. Grafik 1: Mutu Kesiapan Data Geospasial (Donut Chart)
+        // 2. Grafik 1: Situasi Kesiapan Titik Koordinat (Donut Chart)
         $chartKesiapan = [
-            'labels' => ['Terverifikasi (Ada Titik)', 'Antrean (Belum Ada Titik)'],
+            'labels' => ['Terverifikasi (Ada Titik GPS)', 'Belum Ada Titik (Antrean)'],
             'data' => [$totalVerified, $totalUnverified],
         ];
 
-        // 3. Grafik 2: Ketahanan Usaha per Sektor KBLI / Survival Rate (Grouped Bar Chart)
-        $kbliSurvival = Kbli::withCount([
-            'usahaPariwisata as total_buka' => fn(Builder $q) => $q->verified()->buka(),
-            'usahaPariwisata as total_tutup' => fn(Builder $q) => $q->verified()->tutupPermanen(),
-            'usahaPariwisata as total_verified' => fn(Builder $q) => $q->verified(),
-        ])
-        ->orderBy('total_verified', 'desc')
-        ->get();
-
-        $chartKbliLabels = $kbliSurvival->pluck('judul_kbli')->toArray();
-        $chartKbliBuka = $kbliSurvival->pluck('total_buka')->toArray();
-        $chartKbliTutup = $kbliSurvival->pluck('total_tutup')->toArray();
-
-        // 4. Grafik 3: Kesiapan Spasial & Beban Verifikasi 18 Kecamatan (Stacked Bar Chart)
-        $kecamatanList = Kecamatan::withCount([
+        // 3. Grafik 2: Peringkat 10 Kecamatan dengan Antrean Belum Berkoordinat Terbanyak (Horizontal Bar)
+        $topKecamatanUnverified = Kecamatan::withCount([
             'usahaPariwisata as unverified_count' => fn(Builder $q) => $q->unverified(),
-            'usahaPariwisata as verified_count' => fn(Builder $q) => $q->verified(),
             'usahaPariwisata as total_count'
         ])
         ->orderBy('unverified_count', 'desc')
+        ->take(10)
         ->get();
 
-        $chartKecamatanLabels = $kecamatanList->pluck('nama_kecamatan')->toArray();
-        $chartKecamatanUnverified = $kecamatanList->pluck('unverified_count')->toArray();
-        $chartKecamatanVerified = $kecamatanList->pluck('verified_count')->toArray();
-        $chartKecamatanTotal = $kecamatanList->pluck('total_count')->toArray();
+        $chartTopKecamatanLabels = $topKecamatanUnverified->pluck('nama_kecamatan')->toArray();
+        $chartTopKecamatanUnverified = $topKecamatanUnverified->pluck('unverified_count')->toArray();
+        $chartTopKecamatanTotal = $topKecamatanUnverified->pluck('total_count')->toArray();
 
-        // 5. Standar Acuan Resmi Kawasan Klaster DBSCAN yang Sedang Aktif
+        // 4. Data 11 Subsektor KBLI untuk Grafik 3 (Kesiapan Koordinat) dan Grafik 4 (Ketahanan Lapangan)
+        $kbliList = Kbli::withCount([
+            'usahaPariwisata as verified_count' => fn(Builder $q) => $q->verified(),
+            'usahaPariwisata as unverified_count' => fn(Builder $q) => $q->unverified(),
+            'usahaPariwisata as buka_count' => fn(Builder $q) => $q->verified()->buka(),
+            'usahaPariwisata as tutup_count' => fn(Builder $q) => $q->verified()->tutupPermanen(),
+            'usahaPariwisata as total_count'
+        ])
+        ->orderBy('total_count', 'desc')
+        ->get();
+
+        // Grafik 3: Kesiapan Koordinat per 11 KBLI (Stacked Bar)
+        $chartKbliLabels = $kbliList->pluck('judul_kbli')->toArray();
+        $chartKbliVerified = $kbliList->pluck('verified_count')->toArray();
+        $chartKbliUnverified = $kbliList->pluck('unverified_count')->toArray();
+
+        // Grafik 4: Ketahanan Usaha Lapangan (Buka vs Tutup per Sektor) (Grouped Bar)
+        $chartKbliBuka = $kbliList->pluck('buka_count')->toArray();
+        $chartKbliTutup = $kbliList->pluck('tutup_count')->toArray();
+
+        // 5. Standar Acuan Resmi Kawasan Sentra Wisata (DBSCAN Palembang)
         $konfigurasiAktif = KonfigurasiKlaster::with('user')
             ->where('is_active', true)
             ->latest('id_konfigurasi')
             ->first();
 
-        // 6. Notifikasi Laporan Masyarakat (VGI)
+        // 6. Laporan Masuk dari Masyarakat (Tanpa istilah VGI)
         $totalLaporanMenunggu = LaporanUsaha::menunggu()->count();
         $laporanTerbaru = LaporanUsaha::with('usahaPariwisata')
             ->latest('id_laporan')
@@ -88,13 +94,14 @@ class AdminDashboardController extends Controller
             'totalTutupSementara',
             'persenBuka',
             'chartKesiapan',
+            'chartTopKecamatanLabels',
+            'chartTopKecamatanUnverified',
+            'chartTopKecamatanTotal',
             'chartKbliLabels',
+            'chartKbliVerified',
+            'chartKbliUnverified',
             'chartKbliBuka',
             'chartKbliTutup',
-            'chartKecamatanLabels',
-            'chartKecamatanUnverified',
-            'chartKecamatanVerified',
-            'chartKecamatanTotal',
             'konfigurasiAktif',
             'totalLaporanMenunggu',
             'laporanTerbaru'

@@ -49,98 +49,108 @@
         }
     </style>
 
-    <!-- Ruang style tambahan -->
     @yield('styles')
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex">
 
-    <!-- 1. Sidebar Kiri Tetap (Desktop) & Drawer (Mobile) -->
+    <!-- 1. Sidebar Kiri Minimalis & Bersih (Desktop & Mobile Drawer) -->
     <aside id="admin-sidebar" 
-           class="fixed inset-y-0 left-0 z-50 w-64 bg-ampera-950 text-white flex flex-col justify-between border-r border-ampera-900/60 shadow-xl transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out no-print">
+           class="fixed inset-y-0 left-0 z-50 w-64 bg-ampera-950 text-white flex flex-col justify-between border-r border-white/10 shadow-lg transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out no-print">
         
-        <!-- Bagian Atas: Identitas Lembaga & Logo -->
         <div>
-            <!-- Header Brand -->
+            <!-- Header Brand Instansi -->
             <div class="p-5 border-b border-white/10 flex items-center space-x-3">
                 <img src="{{ asset('images/palembang.png') }}" 
                      alt="Logo Kota Palembang" 
-                     class="h-10 w-auto object-contain drop-shadow-sm">
-                <img src="{{ asset('images/charmingputih.png') }}" 
-                     alt="Logo Dinas Pariwisata" 
-                     class="h-9 w-auto object-contain drop-shadow-sm">
-                <div class="border-l border-white/20 pl-3">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-white block leading-tight">Pemkot Palembang</span>
-                    <span class="text-[10px] text-ampera-200 block leading-tight mt-0.5">Dinas Pariwisata</span>
+                     class="h-9 w-auto object-contain">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-white block leading-tight">Pemerintah Kota Palembang</span>
+                    <span class="text-xs text-ampera-200 block font-medium leading-tight mt-0.5">Dinas Pariwisata</span>
                 </div>
             </div>
 
-            <!-- Sub-Badge Ruang Kerja Internal -->
-            <div class="px-5 py-3 bg-white/5 border-b border-white/10 flex items-center justify-between text-xs">
-                <span class="text-white/70 font-medium">Panel Pengendali</span>
-                @if(auth()->user()->isPimpinan())
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-ampera-950 uppercase tracking-wider">Pimpinan</span>
-                @else
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white uppercase tracking-wider">Admin</span>
-                @endif
-            </div>
-
-            <!-- Menu Navigasi Samping Kiri -->
-            <nav class="p-4 space-y-1.5">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-white/40 px-3 pt-2 pb-1">
-                    Menu Utama
-                </div>
-
-                <!-- 1. Dashboard Eksekutif -->
+            <!-- Menu Navigasi Utama (Minimalis & Natural) -->
+            <nav class="p-3.5 space-y-1">
+                
+                <!-- 1. Dashboard -->
                 <a href="{{ route('admin.dashboard') }}" 
-                   class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.dashboard') ? 'bg-ampera-800 text-white shadow-xs border border-white/15' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.dashboard') ? 'bg-ampera-800 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('admin.dashboard') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
-                    <span>Dashboard Mutu &amp; Analisis</span>
+                    <span>Dashboard</span>
                 </a>
 
-                <!-- 2. Kelola Pengguna (Hanya Akses Administrator) -->
+                <!-- 2. Data Usaha -->
+                <a href="{{ route('admin.usaha.index') }}" 
+                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.usaha.*') ? 'bg-ampera-800 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin.usaha.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                    <span>Data Usaha</span>
+                </a>
+
+                <!-- 3. Laporan Masuk -->
+                <a href="{{ route('admin.notifikasi.index') }}" 
+                   class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.notifikasi.*') ? 'bg-ampera-800 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.notifikasi.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Laporan Masuk</span>
+                    </div>
+                    @if(isset($totalLaporanMenunggu) && $totalLaporanMenunggu > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-ampera-950">
+                            {{ $totalLaporanMenunggu }}
+                        </span>
+                    @endif
+                </a>
+
+                <!-- 4. Kelola Pengguna (Hanya Akses Administrator) -->
                 @if(auth()->user()->isAdmin())
                     <a href="{{ route('admin.pengguna.index') }}" 
-                       class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.pengguna.*') ? 'bg-ampera-800 text-white shadow-xs border border-white/15' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                       class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.pengguna.*') ? 'bg-ampera-800 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('admin.pengguna.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                         </svg>
                         <span>Kelola Pengguna</span>
                     </a>
                 @endif
+
             </nav>
         </div>
 
-        <!-- Bagian Bawah Sidebar: Profil Pengguna & Aksi Keluar -->
-        <div class="p-4 border-t border-white/10 bg-black/20 space-y-3">
-            
-            <!-- Identitas Akun Login -->
-            <div class="px-2 py-1">
-                <span class="text-xs font-bold text-white block truncate">{{ auth()->user()->nama_lengkap ?? auth()->user()->username }}</span>
-                <span class="text-[11px] text-white/60 block truncate">{{ auth()->user()->username }}</span>
+        <!-- Bagian Bawah Sidebar: Profil Pengguna & Keluar -->
+        <div class="p-4 border-t border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between text-xs px-1">
+                <span class="font-bold text-white truncate max-w-32">{{ auth()->user()->nama_lengkap ?? auth()->user()->username }}</span>
+                @if(auth()->user()->isPimpinan())
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-400 text-ampera-950 uppercase">Pimpinan</span>
+                @else
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/20 text-white uppercase">Admin</span>
+                @endif
             </div>
 
-            <!-- Tautan ke Portal Web Publik -->
+            <!-- Tautan Web Publik -->
             <a href="{{ route('beranda') }}" 
                target="_blank" 
-               class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white/90 hover:text-white border border-white/10 transition duration-150"
+               class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-white/80 hover:text-white hover:bg-white/10 transition duration-150"
                title="Buka tampilan web masyarakat di tab baru">
                 <span>Lihat Web Publik</span>
-                <svg class="w-3.5 h-3.5 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
             </a>
 
-            <!-- Tombol Keluar (Logout) -->
+            <!-- Tombol Keluar -->
             <form method="POST" action="{{ route('logout') }}" class="w-full">
                 @csrf
                 <button type="submit" 
-                        class="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-xl text-xs font-bold bg-rose-900/60 hover:bg-rose-800 text-rose-100 border border-rose-700/40 transition duration-150 cursor-pointer">
+                        class="w-full flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-200 hover:text-white hover:bg-rose-900/40 transition duration-150 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                     </svg>
-                    <span>Keluar Sistem</span>
+                    <span>Keluar</span>
                 </button>
             </form>
         </div>
@@ -150,18 +160,17 @@
     <!-- Backdrop Mobile untuk Menutup Sidebar -->
     <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden no-print"></div>
 
-    <!-- 2. Area Konten Utama Sebelah Kanan (Bergeser ke Kanan pada Desktop) -->
+    <!-- 2. Area Kerja Sebelah Kanan -->
     <div class="flex-1 md:pl-64 flex flex-col min-h-screen">
         
-        <!-- Topbar Atas: Breadcrumb, Lonceng Notifikasi Ber-badge, & Identitas Singkat -->
-        <header class="sticky top-0 z-30 bg-white border-b border-slate-200 h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 no-print shadow-2xs">
+        <!-- Topbar Atas: Breadcrumb & Lonceng Notifikasi Laporan Masyarakat -->
+        <header class="sticky top-0 z-30 bg-white border-b border-slate-200 h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 no-print">
             
-            <!-- Sisi Kiri: Tombol Hamburger Mobile & Breadcrumb Judul -->
+            <!-- Sisi Kiri: Tombol Hamburger Mobile & Breadcrumb -->
             <div class="flex items-center space-x-3">
-                <!-- Tombol Buka Sidebar Mobile -->
                 <button id="sidebar-toggle-btn" 
                         type="button" 
-                        class="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none md:hidden" 
+                        class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none md:hidden" 
                         aria-label="Buka Menu Samping">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -169,25 +178,24 @@
                 </button>
 
                 <div>
-                    <span class="text-[11px] font-semibold text-slate-400 block leading-tight uppercase tracking-wider">Panel Internal Dinas Pariwisata</span>
-                    <h2 class="text-sm sm:text-base font-extrabold text-slate-800 leading-tight">@yield('topbar-title', 'Dashboard Mutu & Statistik Data')</h2>
+                    <span class="text-[11px] font-semibold text-slate-400 block leading-tight">Dinas Pariwisata Kota Palembang</span>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">@yield('topbar-title', 'Dashboard Pemetaan Usaha')</h2>
                 </div>
             </div>
 
-            <!-- Sisi Kanan: Lonceng Notifikasi & Profil Singkat -->
+            <!-- Sisi Kanan: Lonceng Notifikasi Laporan Masyarakat -->
             <div class="flex items-center space-x-3">
                 
-                <!-- Lonceng Notifikasi dengan Dropdown & Badge Angka -->
                 <div class="relative">
                     <button id="notif-bell-btn" 
                             type="button" 
-                            class="relative p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition duration-150 focus:outline-none cursor-pointer"
-                            aria-label="Notifikasi Sistem">
+                            class="relative p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition duration-150 focus:outline-none cursor-pointer"
+                            aria-label="Laporan Masyarakat">
                         <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                         </svg>
 
-                        <!-- Badge Angka Notifikasi Merah -->
+                        <!-- Badge Angka Merah jika Ada Laporan Masuk -->
                         @php
                             $badgeCount = $totalLaporanMenunggu ?? 0;
                         @endphp
@@ -198,23 +206,20 @@
                         @endif
                     </button>
 
-                    <!-- Dropdown Box Panel Notifikasi -->
+                    <!-- Dropdown Box Panel Laporan Masyarakat -->
                     <div id="notif-dropdown" 
-                         class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white border border-slate-200 shadow-xl z-50 overflow-hidden">
-                        <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold">Notifikasi &amp; Laporan Warga</span>
-                                @if($badgeCount > 0)
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">{{ $badgeCount }} Baru</span>
-                                @endif
-                            </div>
-                            <span class="text-[11px] text-slate-400">VGI Crowdsourcing</span>
+                         class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white border border-slate-200 shadow-lg z-50 overflow-hidden">
+                        <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between">
+                            <span class="text-xs font-bold">Laporan Masyarakat</span>
+                            @if($badgeCount > 0)
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-900">{{ $badgeCount }} Menunggu Verifikasi</span>
+                            @endif
                         </div>
 
                         <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs">
                             @if(isset($laporanTerbaru) && count($laporanTerbaru) > 0)
                                 @foreach($laporanTerbaru as $lap)
-                                    <div class="p-3.5 hover:bg-slate-50 transition duration-150">
+                                    <div class="p-3 hover:bg-slate-50 transition duration-150">
                                         <div class="flex items-center justify-between mb-1">
                                             <span class="font-bold text-slate-800">{{ $lap->nama_pelapor ?? 'Masyarakat' }}</span>
                                             <span class="text-[10px] text-slate-400">{{ date('d M Y, H:i', strtotime($lap->created_at)) }}</span>
@@ -230,10 +235,7 @@
                                 @endforeach
                             @else
                                 <div class="p-6 text-center text-slate-400">
-                                    <svg class="w-8 h-8 mx-auto mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-                                    </svg>
-                                    <p class="font-semibold text-slate-600">Belum Ada Laporan Baru</p>
+                                    <p class="font-semibold text-slate-600 text-xs">Belum Ada Laporan Baru</p>
                                     <p class="text-[11px] mt-0.5">Semua masukan dari masyarakat telah diverifikasi.</p>
                                 </div>
                             @endif
@@ -241,37 +243,32 @@
                     </div>
                 </div>
 
-                <div class="h-6 w-px bg-slate-200"></div>
+                <div class="h-5 w-px bg-slate-200"></div>
 
-                <!-- Avatar Pengguna & Peran -->
-                <div class="flex items-center space-x-2.5 pl-1">
-                    <div class="w-8 h-8 rounded-xl bg-ampera-900 text-white flex items-center justify-center font-bold text-xs uppercase shadow-xs">
+                <!-- Avatar Akun -->
+                <div class="flex items-center space-x-2 pl-1">
+                    <div class="w-8 h-8 rounded-lg bg-ampera-900 text-white flex items-center justify-center font-bold text-xs uppercase">
                         {{ substr(auth()->user()->username ?? 'A', 0, 1) }}
                     </div>
-                    <div class="hidden sm:block text-left leading-tight">
-                        <span class="text-xs font-bold text-slate-800 block truncate max-w-32">{{ auth()->user()->nama_lengkap ?? auth()->user()->username }}</span>
-                        <span class="text-[10px] text-slate-500 block uppercase font-semibold">{{ auth()->user()->role }}</span>
-                    </div>
+                    <span class="hidden sm:inline text-xs font-bold text-slate-800 truncate max-w-32">{{ auth()->user()->nama_lengkap ?? auth()->user()->username }}</span>
                 </div>
 
             </div>
         </header>
 
-        <!-- Area Konten Halaman yang Luas & Fokus -->
+        <!-- Area Konten Utama Halaman -->
         <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
             @yield('content')
         </main>
 
         <!-- Footer Panel Admin -->
-        <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 no-print">
+        <footer class="bg-white border-t border-slate-200 py-3.5 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 no-print">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
                 <div>
                     <span class="font-bold text-slate-700">Pemerintah Kota Palembang &mdash; Dinas Pariwisata</span>
-                    <span class="hidden sm:inline text-slate-300 mx-2">|</span>
-                    <span class="block sm:inline text-slate-500">Panel Pemantauan Geospasial &amp; Klasterisasi Wisata</span>
                 </div>
                 <div class="text-[11px] text-slate-400">
-                    Skripsi D4 Manajemen Informatika Polsri &mdash; M. Dava Prayoga
+                    Sistem Pemetaan &amp; Klasterisasi Usaha Pariwisata
                 </div>
             </div>
         </footer>
@@ -281,7 +278,6 @@
     <!-- Skrip Interaktivitas Sidebar & Lonceng Notifikasi -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // 1. Toggle Sidebar Mobile
             const sidebar = document.getElementById('admin-sidebar');
             const toggleBtn = document.getElementById('sidebar-toggle-btn');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -296,7 +292,6 @@
             if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
             if (backdrop) backdrop.addEventListener('click', toggleSidebar);
 
-            // 2. Toggle Dropdown Notifikasi
             const notifBtn = document.getElementById('notif-bell-btn');
             const notifDropdown = document.getElementById('notif-dropdown');
 
@@ -315,7 +310,6 @@
         });
     </script>
 
-    <!-- Ruang skrip tambahan halaman -->
     @yield('scripts')
 </body>
 </html>
