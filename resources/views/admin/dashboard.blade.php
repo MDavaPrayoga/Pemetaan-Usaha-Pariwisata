@@ -205,7 +205,7 @@
                             </div>
                         </div>
                         <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                            <div class="{{ $barColor }} h-full rounded-full" style="width: {{ $skala['persen'] }}%"></div>
+                            <div class="{{ $barColor }} h-full rounded-full" {!! 'style="width: ' . $skala['persen'] . '%;"' !!}></div>
                         </div>
                     </div>
                 @endforeach
@@ -252,7 +252,7 @@
                             </div>
                         </div>
                         <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                            <div class="{{ $barColor }} h-full rounded-full" style="width: {{ $risiko['persen'] }}%"></div>
+                            <div class="{{ $barColor }} h-full rounded-full" {!! 'style="width: ' . $risiko['persen'] . '%;"' !!}></div>
                         </div>
                     </div>
                 @endforeach
