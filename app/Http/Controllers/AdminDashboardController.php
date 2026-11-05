@@ -37,13 +37,41 @@ class AdminDashboardController extends Controller
             'data' => [$totalVerified, $totalUnverified],
         ];
 
-        // 3. Grafik 2: Peringkat 10 Kecamatan dengan Antrean Belum Berkoordinat Terbanyak (Horizontal Bar)
+        // 2b. Profil Skala Usaha & Tingkat Risiko Proyek OSS-RBA (Seluruh 2.809 Data Master)
+        $skalaUrutan = ['Usaha Mikro', 'Usaha Kecil', 'Usaha Menengah', 'Usaha Besar'];
+        $skalaRaw = UsahaPariwisata::selectRaw('skala_usaha, count(*) as total')
+            ->groupBy('skala_usaha')
+            ->pluck('total', 'skala_usaha');
+
+        $skalaUsahaData = collect($skalaUrutan)->map(function ($nama) use ($skalaRaw, $totalSemua) {
+            $total = (int) $skalaRaw->get($nama, 0);
+            return [
+                'nama' => $nama,
+                'total' => $total,
+                'persen' => $totalSemua > 0 ? round(($total / $totalSemua) * 100, 1) : 0,
+            ];
+        });
+
+        $risikoUrutan = ['Rendah', 'Menengah Rendah', 'Menengah Tinggi', 'Tinggi'];
+        $risikoRaw = UsahaPariwisata::selectRaw('uraian_risiko, count(*) as total')
+            ->groupBy('uraian_risiko')
+            ->pluck('total', 'uraian_risiko');
+
+        $risikoOssData = collect($risikoUrutan)->map(function ($nama) use ($risikoRaw, $totalSemua) {
+            $total = (int) $risikoRaw->get($nama, 0);
+            return [
+                'nama' => $nama,
+                'total' => $total,
+                'persen' => $totalSemua > 0 ? round(($total / $totalSemua) * 100, 1) : 0,
+            ];
+        });
+
+        // 3. Grafik 2: Antrean Belum Berkoordinat Seluruh 18 Kecamatan Kota Palembang (Total 1.388)
         $topKecamatanUnverified = Kecamatan::withCount([
             'usahaPariwisata as unverified_count' => fn(Builder $q) => $q->unverified(),
             'usahaPariwisata as total_count'
         ])
         ->orderBy('unverified_count', 'desc')
-        ->take(10)
         ->get();
 
         $chartTopKecamatanLabels = $topKecamatanUnverified->pluck('nama_kecamatan')->toArray();
@@ -93,6 +121,8 @@ class AdminDashboardController extends Controller
             'totalTutupPermanen',
             'totalTutupSementara',
             'persenBuka',
+            'skalaUsahaData',
+            'risikoOssData',
             'chartKesiapan',
             'chartTopKecamatanLabels',
             'chartTopKecamatanUnverified',

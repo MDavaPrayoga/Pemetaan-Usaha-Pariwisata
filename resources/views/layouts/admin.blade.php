@@ -59,13 +59,18 @@
         
         <div>
             <!-- Header Brand Instansi -->
-            <div class="p-5 border-b border-white/10 flex items-center space-x-3">
-                <img src="{{ asset('images/palembang.png') }}" 
-                     alt="Logo Kota Palembang" 
-                     class="h-9 w-auto object-contain">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-white block leading-tight">Pemerintah Kota Palembang</span>
-                    <span class="text-xs text-ampera-200 block font-medium leading-tight mt-0.5">Dinas Pariwisata</span>
+            <div class="p-4 border-b border-white/10">
+                <div class="flex items-center space-x-2.5">
+                    <img src="{{ asset('images/palembang.png') }}" 
+                         alt="Logo Kota Palembang" 
+                         class="h-9 w-auto object-contain">
+                    <img src="{{ asset('images/charmingputih.png') }}" 
+                         alt="Logo Dinas Pariwisata Kota Palembang" 
+                         class="h-7 w-auto object-contain">
+                </div>
+                <div class="mt-2.5 pt-2 border-t border-white/10">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-white/90 block leading-tight">Pemerintah Kota Palembang</span>
+                    <span class="text-xs text-amber-300 font-semibold block leading-tight mt-0.5">Dinas Pariwisata</span>
                 </div>
             </div>
 
@@ -183,9 +188,23 @@
                 </div>
             </div>
 
-            <!-- Sisi Kanan: Lonceng Notifikasi Laporan Masyarakat -->
-            <div class="flex items-center space-x-3">
+            <!-- Sisi Kanan: Akses Portal Publik, Lonceng Notifikasi & Profil Akun -->
+            <div class="flex items-center space-x-2.5 sm:space-x-3">
                 
+                <!-- Tombol Lihat Web Publik (Akses Cepat ke Portal Masyarakat) -->
+                <a href="{{ route('beranda') }}" 
+                   target="_blank" 
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 border border-slate-200 transition duration-150"
+                   title="Buka Website Publik (Tab Baru)">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    <span class="hidden sm:inline">Lihat Web Publik</span>
+                </a>
+
+                <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+                <!-- Lonceng Notifikasi Laporan Masyarakat -->
                 <div class="relative">
                     <button id="notif-bell-btn" 
                             type="button" 

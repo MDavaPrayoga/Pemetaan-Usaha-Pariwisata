@@ -168,7 +168,118 @@
 
 </div>
 
-<!-- 2. Baris 1: SITUASI MUTU SPASIAL & PESEBARAN ANTREAN KECAMATAN -->
+<!-- 2. Profil Skala Usaha & Tingkat Risiko OSS-RBA (Seluruh 2.809 Izin Usaha) -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Panel 1: Profil Skala Usaha (KBLI) -->
+    <div class="bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-sm font-bold text-slate-900">Profil Skala Usaha Pariwisata</h2>
+                <span class="text-[11px] bg-sky-50 text-sky-800 font-semibold px-2 py-0.5 rounded border border-sky-200">
+                    Kapasitas Modal
+                </span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">
+                Distribusi kapasitas usaha pariwisata Kota Palembang berdasarkan skala perizinan (2.809 entitas izin).
+            </p>
+
+            <!-- Segmented Distribution Bar (Skala Usaha) -->
+            <div class="h-3 w-full rounded-full overflow-hidden flex bg-slate-100">
+                <div class="bg-sky-600 h-full" style="width: 59.9%" title="Usaha Mikro: 1.682 (59,9%)"></div>
+                <div class="bg-teal-600 h-full" style="width: 25.4%" title="Usaha Kecil: 714 (25,4%)"></div>
+                <div class="bg-indigo-600 h-full" style="width: 10.2%" title="Usaha Besar: 286 (10,2%)"></div>
+                <div class="bg-amber-600 h-full" style="width: 4.5%" title="Usaha Menengah: 127 (4,5%)"></div>
+            </div>
+
+            <!-- Grid 4 Status Skala Usaha -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
+                @php
+                    $skalaColors = [
+                        'Usaha Mikro' => ['dot' => 'bg-sky-600', 'bg' => 'bg-sky-50', 'border' => 'border-sky-100', 'text' => 'text-sky-950'],
+                        'Usaha Kecil' => ['dot' => 'bg-teal-600', 'bg' => 'bg-teal-50', 'border' => 'border-teal-100', 'text' => 'text-teal-950'],
+                        'Usaha Menengah' => ['dot' => 'bg-amber-600', 'bg' => 'bg-amber-50', 'border' => 'border-amber-100', 'text' => 'text-amber-950'],
+                        'Usaha Besar' => ['dot' => 'bg-indigo-600', 'bg' => 'bg-indigo-50', 'border' => 'border-indigo-100', 'text' => 'text-indigo-950'],
+                    ];
+                @endphp
+                @foreach($skalaUsahaData as $skala)
+                    @php $cfg = $skalaColors[$skala['nama']] ?? ['dot' => 'bg-slate-500', 'bg' => 'bg-slate-50', 'border' => 'border-slate-100', 'text' => 'text-slate-800']; @endphp
+                    <div class="p-3 rounded-lg {{ $cfg['bg'] }} border {{ $cfg['border'] }} flex flex-col justify-between">
+                        <div class="flex items-center space-x-1.5 mb-1.5">
+                            <span class="w-2 h-2 rounded-full {{ $cfg['dot'] }} shrink-0"></span>
+                            <span class="font-bold text-[11px] {{ $cfg['text'] }} truncate">{{ $skala['nama'] }}</span>
+                        </div>
+                        <div>
+                            <span class="text-base font-extrabold font-mono text-slate-900 block leading-tight">{{ number_format($skala['total'], 0, ',', '.') }}</span>
+                            <span class="text-[11px] text-slate-500 font-medium">{{ $skala['persen'] }}%</span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+            <span class="text-[11px] text-slate-700 font-medium">Dominasi UMKM: <strong>85,3% (2.396 usaha)</strong> berskala Mikro & Kecil</span>
+            <span class="text-[10px] text-slate-400">Total: 2.809 Izin</span>
+        </div>
+    </div>
+
+    <!-- Panel 2: Tingkat Risiko Proyek (OSS-RBA) -->
+    <div class="bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-sm font-bold text-slate-900">Tingkat Risiko Proyek (OSS-RBA)</h2>
+                <span class="text-[11px] bg-emerald-50 text-emerald-800 font-semibold px-2 py-0.5 rounded border border-emerald-200">
+                    Standar BKPM
+                </span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">
+                Klasifikasi risiko perizinan berbasis risiko operasional (PP Nomor 5 Tahun 2021).
+            </p>
+
+            <!-- Segmented Distribution Bar (Tingkat Risiko OSS) -->
+            <div class="h-3 w-full rounded-full overflow-hidden flex bg-slate-100">
+                <div class="bg-emerald-600 h-full" style="width: 47.6%" title="Risiko Rendah: 1.337 (47,6%)"></div>
+                <div class="bg-cyan-600 h-full" style="width: 38.1%" title="Risiko Menengah Rendah: 1.071 (38,1%)"></div>
+                <div class="bg-rose-600 h-full" style="width: 9.0%" title="Risiko Tinggi: 254 (9,0%)"></div>
+                <div class="bg-amber-500 h-full" style="width: 5.2%" title="Risiko Menengah Tinggi: 147 (5,2%)"></div>
+            </div>
+
+            <!-- Grid 4 Status Risiko Proyek -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
+                @php
+                    $risikoColors = [
+                        'Rendah' => ['dot' => 'bg-emerald-600', 'bg' => 'bg-emerald-50', 'border' => 'border-emerald-100', 'text' => 'text-emerald-950'],
+                        'Menengah Rendah' => ['dot' => 'bg-cyan-600', 'bg' => 'bg-cyan-50', 'border' => 'border-cyan-100', 'text' => 'text-cyan-950'],
+                        'Menengah Tinggi' => ['dot' => 'bg-amber-500', 'bg' => 'bg-amber-50', 'border' => 'border-amber-100', 'text' => 'text-amber-950'],
+                        'Tinggi' => ['dot' => 'bg-rose-600', 'bg' => 'bg-rose-50', 'border' => 'border-rose-100', 'text' => 'text-rose-950'],
+                    ];
+                @endphp
+                @foreach($risikoOssData as $risiko)
+                    @php $cfg = $risikoColors[$risiko['nama']] ?? ['dot' => 'bg-slate-500', 'bg' => 'bg-slate-50', 'border' => 'border-slate-100', 'text' => 'text-slate-800']; @endphp
+                    <div class="p-3 rounded-lg {{ $cfg['bg'] }} border {{ $cfg['border'] }} flex flex-col justify-between">
+                        <div class="flex items-center space-x-1.5 mb-1.5">
+                            <span class="w-2 h-2 rounded-full {{ $cfg['dot'] }} shrink-0"></span>
+                            <span class="font-bold text-[11px] {{ $cfg['text'] }} truncate">{{ $risiko['nama'] }}</span>
+                        </div>
+                        <div>
+                            <span class="text-base font-extrabold font-mono text-slate-900 block leading-tight">{{ number_format($risiko['total'], 0, ',', '.') }}</span>
+                            <span class="text-[11px] text-slate-500 font-medium">{{ $risiko['persen'] }}%</span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+            <span class="text-[11px] text-slate-700 font-medium">Beban Pengawasan: <strong>85,7% (2.408 proyek)</strong> berisiko Rendah & Menengah Rendah</span>
+            <span class="text-[10px] text-slate-400">Total: 2.809 Proyek</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- 3. Baris 1: SITUASI MUTU SPASIAL & PESEBARAN ANTREAN KECAMATAN -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
     <!-- Grafik 1 (5 Kolom): Situasi Kesiapan Titik Koordinat (Donut Chart) -->
@@ -214,6 +325,18 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Ringkasan Rasio Antrean -->
+            <div class="mt-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-slate-500">Cakupan Wilayah:</span>
+                    <strong class="text-slate-800">18 dari 18 Kecamatan</strong>
+                </div>
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-slate-500">Rata-rata Antrean per Kecamatan:</span>
+                    <strong class="text-slate-800">~77 Izin Usaha</strong>
+                </div>
+            </div>
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center">
@@ -221,23 +344,23 @@
         </div>
     </div>
 
-    <!-- Grafik 2 (7 Kolom): Peringkat 10 Kecamatan Antrean Terbanyak (Horizontal Bar) -->
+    <!-- Grafik 2 (7 Kolom): Antrean Seluruh 18 Kecamatan Kota Palembang (Horizontal Bar) -->
     <div class="lg:col-span-7 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
         <div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-2">
                 <div>
-                    <h2 class="text-sm font-bold text-slate-900">Peringkat Antrean Belum Berkoordinat per Kecamatan</h2>
+                    <h2 class="text-sm font-bold text-slate-900">Sebaran Antrean Belum Berkoordinat (18 Kecamatan)</h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Sepuluh wilayah kecamatan dengan jumlah izin yang belum memiliki titik koordinat terbanyak.
+                        Rincian lengkap izin yang belum memiliki titik koordinat di seluruh 18 kecamatan se-Kota Palembang.
                     </p>
                 </div>
                 <span class="text-[11px] bg-amber-50 text-amber-800 font-semibold px-2 py-0.5 rounded border border-amber-200 shrink-0">
-                    Prioritas Pemetaan
+                    Seluruh 18 Kecamatan
                 </span>
             </div>
 
-            <!-- Kontainer Grafik Batang Horizontal -->
-            <div class="relative h-72 w-full mt-3 min-w-0">
+            <!-- Kontainer Grafik Batang Horizontal dengan Tinggi Cukup untuk 18 Kecamatan -->
+            <div class="relative h-[460px] w-full mt-3 min-w-0">
                 <canvas id="chartTopKecamatan"
                         class="w-full h-full block"
                         data-labels='{!! json_encode($chartTopKecamatanLabels) !!}'
@@ -251,7 +374,7 @@
                 Kecamatan tertinggi antrean: <strong>Ilir Barat I (220)</strong> dan <strong>Sukarami (185)</strong>
             </div>
             <div class="text-[11px] text-slate-500">
-                Total Antrean 10 Wilayah Ini: <strong>{{ number_format(array_sum($chartTopKecamatanUnverified), 0, ',', '.') }} Izin</strong>
+                Total Antrean Seluruh 18 Kecamatan: <strong>{{ number_format(array_sum($chartTopKecamatanUnverified), 0, ',', '.') }} Izin (100%)</strong>
             </div>
         </div>
     </div>
@@ -433,7 +556,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 2. Grafik Batang Horizontal: Peringkat 10 Kecamatan Antrean Terbanyak
+    // 2. Grafik Batang Horizontal: Sebaran Antrean Belum Berkoordinat (18 Kecamatan Kota Palembang)
     const ctxTopKecamatan = document.getElementById('chartTopKecamatan');
     if (ctxTopKecamatan) {
         const labelsTopKec = JSON.parse(ctxTopKecamatan.dataset.labels || '[]');
@@ -478,7 +601,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     },
                     y: {
                         grid: { display: false },
-                        ticks: { font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '600' } }
+                        ticks: {
+                            autoSkip: false,
+                            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '600' }
+                        }
                     }
                 }
             }
