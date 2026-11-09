@@ -218,7 +218,7 @@
                                     <span class="font-mono font-bold text-slate-900">{{ number_format($skala['total'], 0, ',', '.') }} <span class="text-slate-400 font-normal">({{ $skala['persen'] }}%)</span></span>
                                 </div>
                                 <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                                    <div class="{{ $skalaColors[$skala['nama']] ?? 'bg-slate-600' }} h-full rounded-full" style="width: {{ $skala['persen'] }}%;"></div>
+                                    <div class="{{ $skalaColors[$skala['nama']] ?? 'bg-slate-600' }} h-full rounded-full js-progress-bar" data-width="{{ $skala['persen'] }}"></div>
                                 </div>
                             </div>
                         @endforeach
@@ -251,7 +251,7 @@
                                     <span class="font-mono font-bold text-slate-900">{{ number_format($risiko['total'], 0, ',', '.') }} <span class="text-slate-400 font-normal">({{ $risiko['persen'] }}%)</span></span>
                                 </div>
                                 <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                                    <div class="{{ $risikoColors[$risiko['nama']] ?? 'bg-slate-600' }} h-full rounded-full" style="width: {{ $risiko['persen'] }}%;"></div>
+                                    <div class="{{ $risikoColors[$risiko['nama']] ?? 'bg-slate-600' }} h-full rounded-full js-progress-bar" data-width="{{ $risiko['persen'] }}"></div>
                                 </div>
                             </div>
                         @endforeach
@@ -328,7 +328,7 @@
                         <div class="space-y-1">
                             @foreach($col1 as $index => $kec)
                                 <div class="flex items-center justify-between py-0.5 px-1 rounded bg-slate-50 border border-slate-100">
-                                    <div class="flex items-center space-x-1 truncate max-w-[125px]">
+                                    <div class="flex items-center space-x-1 truncate max-w-32">
                                         <span class="text-[9px] font-mono text-slate-400 w-3 shrink-0">{{ $index + 1 }}.</span>
                                         <span class="font-medium text-slate-800 truncate">{{ $kec->nama_kecamatan }}</span>
                                     </div>
@@ -341,7 +341,7 @@
                         <div class="space-y-1">
                             @foreach($col2 as $index => $kec)
                                 <div class="flex items-center justify-between py-0.5 px-1 rounded bg-slate-50 border border-slate-100">
-                                    <div class="flex items-center space-x-1 truncate max-w-[125px]">
+                                    <div class="flex items-center space-x-1 truncate max-w-32">
                                         <span class="text-[9px] font-mono text-slate-400 w-3.5 shrink-0">{{ $half + $index + 1 }}.</span>
                                         <span class="font-medium text-slate-800 truncate">{{ $kec->nama_kecamatan }}</span>
                                     </div>
@@ -538,6 +538,13 @@
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         
+        // 0. Penyetelan Lebar Bilah Progres Skala & Risiko OSS
+        document.querySelectorAll('.js-progress-bar').forEach(function (bar) {
+            if (bar.dataset.width) {
+                bar.style.width = bar.dataset.width + '%';
+            }
+        });
+
         // 1. Donut Chart: Audit Spasial Kesiapan Titik
         const ctxKesiapan = document.getElementById('chartPrintKesiapan');
         if (ctxKesiapan) {
@@ -684,3 +691,4 @@
     </script>
 </body>
 </html>
+
