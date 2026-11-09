@@ -22,7 +22,7 @@ class AdminUsahaController extends Controller
     /**
      * Menampilkan tabel kelola 2.809 data usaha pariwisata dengan filter terpadu dan pencarian cerdas.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
         // 1. Menyiapkan query dasar dengan memuat relasi tabel KBLI dan Kecamatan
         $query = UsahaPariwisata::with(['kbli', 'kecamatan']);
@@ -60,6 +60,47 @@ class AdminUsahaController extends Controller
 
         // 7. Mengambil data dengan paginasi 20 baris per halaman dan mempertahankan parameter URL
         $daftarUsaha = $query->orderBy('id_usaha', 'desc')->paginate(20)->withQueryString();
+
+        // Dukungan AJAX: Mengembalikan data JSON jika diminta via Fetch API latar belakang
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'data' => $daftarUsaha->map(function ($usaha, $index) use ($daftarUsaha) {
+                    return [
+                        'no' => $daftarUsaha->firstItem() + $index,
+                        'id_usaha' => $usaha->id_usaha,
+                        'nib' => $usaha->nib,
+                        'nama_proyek' => $usaha->nama_proyek,
+                        'nama_perusahaan' => $usaha->nama_perusahaan,
+                        'jenis_perusahaan' => $usaha->jenis_perusahaan ?: 'Perorangan',
+                        'status_penanaman_modal' => $usaha->status_penanaman_modal ?: 'PMDN',
+                        'jenis_proyek' => $usaha->jenis_proyek ?: 'Utama',
+                        'id_kbli' => $usaha->id_kbli,
+                        'judul_kbli' => $usaha->kbli?->judul_kbli ?? '-',
+                        'kode_kbli' => $usaha->kbli?->kode_kbli ?? '-',
+                        'sektor_kbli' => $usaha->kbli?->sektor_pembina ?? 'Kementerian Pariwisata',
+                        'id_kecamatan' => $usaha->id_kecamatan,
+                        'nama_kecamatan' => $usaha->kecamatan?->nama_kecamatan ?? '-',
+                        'kelurahan' => $usaha->kelurahan ?: '-',
+                        'alamat' => $usaha->alamat ?: 'Alamat belum tercatat lengkap',
+                        'skala_usaha' => $usaha->skala_usaha ?: 'Usaha Mikro',
+                        'uraian_risiko' => $usaha->uraian_risiko ?: 'Rendah',
+                        'tki' => $usaha->tki ?: 0,
+                        'tanggal_pengajuan' => $usaha->tanggal_pengajuan ?: '-',
+                        'latitude' => $usaha->latitude,
+                        'longitude' => $usaha->longitude,
+                        'status_spasial' => $usaha->status_spasial,
+                        'status_operasional' => $usaha->status_operasional ?: 'Buka',
+                        'sumber_data' => $usaha->sumber_data ?: 'DPMPTSP Kota Palembang',
+                    ];
+                }),
+                'current_page' => $daftarUsaha->currentPage(),
+                'last_page' => $daftarUsaha->lastPage(),
+                'from' => $daftarUsaha->firstItem() ?? 0,
+                'to' => $daftarUsaha->lastItem() ?? 0,
+                'total' => $daftarUsaha->total(),
+            ]);
+        }
 
         // 8. Menghitung ringkasan statistik untuk kartu metrik atas
         $totalSemua = UsahaPariwisata::count();

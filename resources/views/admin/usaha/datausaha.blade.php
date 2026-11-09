@@ -173,7 +173,7 @@
 
 <!-- 4. Bilah Filter & Pencarian Multidimensi -->
 <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-    <form action="{{ route('admin.usaha.index') }}" method="GET" class="space-y-3">
+    <form id="form-filter" action="{{ route('admin.usaha.index') }}" method="GET" class="space-y-3">
         
         <!-- Baris 1: Kolom Pencarian Cerdas & Tombol Aksi -->
         <div class="flex flex-col sm:flex-row gap-3">
@@ -200,6 +200,7 @@
                     <span>Terapkan Filter</span>
                 </button>
                 <a href="{{ route('admin.usaha.index') }}" 
+                   id="btn-reset-filter"
                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3.5 rounded-xl border border-slate-200 transition"
                    title="Reset Filter ke Awal">
                     Reset
@@ -271,10 +272,10 @@
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">Daftar Tempat Usaha Pariwisata</h2>
             <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
             <span class="text-xs text-slate-500">
-                Menampilkan <strong>{{ $daftarUsaha->firstItem() ?? 0 }}</strong> - <strong>{{ $daftarUsaha->lastItem() ?? 0 }}</strong> dari <strong>{{ number_format($daftarUsaha->total(), 0, ',', '.') }}</strong> entitas
+                Menampilkan <strong id="header-from">{{ $daftarUsaha->firstItem() ?? 0 }}</strong> - <strong id="header-to">{{ $daftarUsaha->lastItem() ?? 0 }}</strong> dari <strong id="header-total">{{ number_format($daftarUsaha->total(), 0, ',', '.') }}</strong> entitas
             </span>
         </div>
-        <div class="text-[11px] text-slate-400 font-mono">
+        <div class="text-[11px] text-slate-400 font-mono" id="header-page-info">
             Halaman {{ $daftarUsaha->currentPage() }} dari {{ $daftarUsaha->lastPage() }}
         </div>
     </div>
@@ -293,7 +294,7 @@
                     <th class="py-3 px-3 text-center w-36">Aksi Operasional</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody id="tabel-usaha-body" class="divide-y divide-slate-100 transition-opacity duration-150">
                 @forelse($daftarUsaha as $usaha)
                     <tr class="hover:bg-slate-50/80 transition duration-100">
                         
@@ -506,9 +507,19 @@
         </table>
     </div>
 
-    <!-- Tautan Paginasi Data -->
-    <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/50">
-        {{ $daftarUsaha->links() }}
+    <!-- Footer Paginasi Nomor Halaman -->
+    <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-xs text-slate-500">
+            Menampilkan <span id="pag-from" class="font-bold text-slate-800">{{ $daftarUsaha->firstItem() ?? 0 }}</span>–<span id="pag-to" class="font-bold text-slate-800">{{ $daftarUsaha->lastItem() ?? 0 }}</span> dari <span id="pag-total" class="font-bold text-slate-800">{{ number_format($daftarUsaha->total(), 0, ',', '.') }}</span> data perizinan
+        </div>
+
+        <!-- Kontrol Navigasi Halaman -->
+        <div id="pagination-controls" 
+             data-current="{{ $daftarUsaha->currentPage() }}" 
+             data-last="{{ $daftarUsaha->lastPage() }}" 
+             class="flex items-center space-x-1 text-xs">
+            <!-- Tombol Halaman digenerate secara dinamis oleh JavaScript -->
+        </div>
     </div>
 
 </div>
@@ -1998,6 +2009,419 @@
             tutupModalHapus();
             tutupModalSimpan();
         }
+    });
+
+    // =========================================================================
+    // SISTEM PAGINASI & FILTER ASINKRONUS (AJAX) - PERSIS BERANDA MASYARAKAT
+    // =========================================================================
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function renderPagination(current, last) {
+        const pagControls = document.getElementById('pagination-controls');
+        if (!pagControls) return;
+        if (last <= 1) {
+            pagControls.innerHTML = '';
+            return;
+        }
+
+        let html = '';
+
+        // Tombol Sebelumnya (Panah Kiri)
+        const prevDisabled = current <= 1;
+        html += `
+            <button type="button" 
+                    data-page="${current - 1}" 
+                    class="btn-page px-2.5 py-1.5 rounded-lg border border-slate-200 ${prevDisabled ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400' : 'bg-white text-slate-700 hover:bg-slate-100 cursor-pointer'} transition duration-150" 
+                    ${prevDisabled ? 'disabled' : ''}>
+                &larr;
+            </button>
+        `;
+
+        // Kalkulasi nomor-nomor halaman yang ditampilkan
+        const pages = [];
+        if (last <= 7) {
+            for (let i = 1; i <= last; i++) pages.push(i);
+        } else {
+            pages.push(1);
+            if (current > 3) pages.push('...');
+            const start = Math.max(2, current - 1);
+            const end = Math.min(last - 1, current + 1);
+            for (let i = start; i <= end; i++) pages.push(i);
+            if (current < last - 2) pages.push('...');
+            pages.push(last);
+        }
+
+        // Render tombol nomor halaman
+        pages.forEach(p => {
+            if (p === '...') {
+                html += `<span class="px-2 py-1 text-slate-400 font-bold">...</span>`;
+            } else {
+                const isActive = p === current;
+                html += `
+                    <button type="button" 
+                            data-page="${p}" 
+                            class="btn-page px-3 py-1.5 rounded-lg font-bold transition duration-150 cursor-pointer ${isActive ? 'bg-ampera-800 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}">
+                        ${p}
+                    </button>
+                `;
+            }
+        });
+
+        // Tombol Selanjutnya (Panah Kanan)
+        const nextDisabled = current >= last;
+        html += `
+            <button type="button" 
+                    data-page="${current + 1}" 
+                    class="btn-page px-2.5 py-1.5 rounded-lg border border-slate-200 ${nextDisabled ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400' : 'bg-white text-slate-700 hover:bg-slate-100 cursor-pointer'} transition duration-150" 
+                    ${nextDisabled ? 'disabled' : ''}>
+                &rarr;
+            </button>
+        `;
+
+        pagControls.innerHTML = html;
+
+        // Pasang event listener ke tombol paginasi
+        pagControls.querySelectorAll('.btn-page:not([disabled])').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const targetPage = parseInt(this.getAttribute('data-page'), 10);
+                if (targetPage && targetPage !== current) {
+                    loadTableData(targetPage);
+                }
+            });
+        });
+    }
+
+    let isTableLoading = false;
+    async function loadTableData(page = 1) {
+        if (isTableLoading) return;
+        isTableLoading = true;
+        const tableBody = document.getElementById('tabel-usaha-body');
+        if (tableBody) {
+            tableBody.classList.add('opacity-40', 'pointer-events-none');
+        }
+
+        try {
+            const cariVal = document.getElementById('cari') ? document.getElementById('cari').value.trim() : '';
+            const spasialVal = document.getElementById('status_spasial') ? document.getElementById('status_spasial').value : '';
+            const operasionalVal = document.getElementById('status_operasional') ? document.getElementById('status_operasional').value : '';
+            const kbliVal = document.getElementById('id_kbli') ? document.getElementById('id_kbli').value : '';
+            const kecVal = document.getElementById('id_kecamatan') ? document.getElementById('id_kecamatan').value : '';
+
+            const params = new URLSearchParams();
+            if (cariVal) params.append('cari', cariVal);
+            if (spasialVal) params.append('status_spasial', spasialVal);
+            if (operasionalVal) params.append('status_operasional', operasionalVal);
+            if (kbliVal) params.append('id_kbli', kbliVal);
+            if (kecVal) params.append('id_kecamatan', kecVal);
+            params.append('page', page);
+
+            const res = await fetch(`{{ route('admin.usaha.index') }}?${params.toString()}`, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            });
+            const json = await res.json();
+
+            if (json.success && tableBody) {
+                if (!json.data || json.data.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="py-12 text-center text-slate-400">
+                                <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <p class="font-medium text-slate-600 text-xs">Tidak ditemukan data usaha pariwisata yang sesuai kriteria filter.</p>
+                                <p class="text-[11px] text-slate-400 mt-1">Coba sesuaikan kata kunci pencarian atau bersihkan filter.</p>
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tableBody.innerHTML = json.data.map(u => {
+                        let perusahaanHtml = '';
+                        if (u.nama_perusahaan && u.nama_perusahaan !== u.nama_proyek) {
+                            perusahaanHtml = `<span class="text-slate-300">&bull;</span><span class="truncate text-slate-600" title="${escapeHtml(u.nama_perusahaan)}">${escapeHtml(u.nama_perusahaan)}</span>`;
+                        }
+
+                        let gpsHtml = '';
+                        if (u.status_spasial === 'verified' && u.latitude && u.longitude) {
+                            const latFmt = parseFloat(u.latitude).toFixed(6);
+                            const lngFmt = parseFloat(u.longitude).toFixed(6);
+                            gpsHtml = `
+                                <div class="flex items-center space-x-1.5 font-mono text-[11px] text-emerald-800">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+                                    <span>${latFmt}, ${lngFmt}</span>
+                                </div>
+                                <span class="text-[9.5px] text-emerald-600 font-semibold block mt-0.5">Terverifikasi GPS</span>
+                            `;
+                        } else {
+                            gpsHtml = `
+                                <div class="flex items-center space-x-1.5 text-amber-700 text-[11px]">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                                    <span class="italic font-medium">Belum Berkoordinat</span>
+                                </div>
+                                <span class="text-[9.5px] text-amber-600 font-semibold block mt-0.5">Antrean Verifikasi</span>
+                            `;
+                        }
+
+                        let statusBadge = '';
+                        if (u.status_operasional === 'Tutup Permanen') {
+                            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Tutup Permanen</span>`;
+                        } else if (u.status_operasional === 'Tutup Sementara') {
+                            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Tutup Sementara</span>`;
+                        } else {
+                            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Buka</span>`;
+                        }
+
+                        let mapPickerBtn = '';
+                        if (u.status_spasial === 'unverified') {
+                            mapPickerBtn = `
+                                <button type="button" 
+                                        onclick="openMapPicker(this)"
+                                        data-id="${u.id_usaha}"
+                                        data-nama="${escapeHtml(u.nama_proyek)}"
+                                        data-perusahaan="${escapeHtml(u.nama_perusahaan || '')}"
+                                        data-alamat="${escapeHtml(u.alamat)}"
+                                        data-kecamatan="${escapeHtml(u.nama_kecamatan)}"
+                                        data-lat="${u.latitude ?? ''}"
+                                        data-lng="${u.longitude ?? ''}"
+                                        data-status="${escapeHtml(u.status_operasional)}"
+                                        class="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-ampera-800 hover:bg-ampera-700 text-white text-[11px] font-bold rounded-lg transition shadow-xs cursor-pointer"
+                                        title="Tentukan titik fisik koordinat di peta">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>Pasang Titik</span>
+                                </button>
+                            `;
+                        } else {
+                            mapPickerBtn = `
+                                <button type="button" 
+                                        onclick="openMapPicker(this)"
+                                        data-id="${u.id_usaha}"
+                                        data-nama="${escapeHtml(u.nama_proyek)}"
+                                        data-perusahaan="${escapeHtml(u.nama_perusahaan || '')}"
+                                        data-alamat="${escapeHtml(u.alamat)}"
+                                        data-kecamatan="${escapeHtml(u.nama_kecamatan)}"
+                                        data-lat="${u.latitude ?? ''}"
+                                        data-lng="${u.longitude ?? ''}"
+                                        data-status="${escapeHtml(u.status_operasional)}"
+                                        class="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold rounded-lg transition cursor-pointer"
+                                        title="Sesuaikan titik lokasi di peta">
+                                    <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    <span>Ubah Titik</span>
+                                </button>
+                            `;
+                        }
+
+                        return `
+                            <tr class="hover:bg-slate-50/80 transition duration-100">
+                                <td class="py-3 px-3 text-center font-mono text-slate-400">${u.no}</td>
+                                <td class="py-3 px-4 max-w-xs">
+                                    <div class="font-bold text-slate-900 leading-snug">${escapeHtml(u.nama_proyek)}</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 flex items-center space-x-1.5 truncate">
+                                        <span class="font-mono text-slate-600">NIB: ${escapeHtml(u.nib)}</span>
+                                        ${perusahaanHtml}
+                                    </div>
+                                </td>
+                                <td class="py-3 px-3 text-slate-700 whitespace-nowrap">
+                                    <div class="font-semibold text-slate-800 text-[11.5px]">${escapeHtml(u.judul_kbli)}</div>
+                                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">KBLI ${escapeHtml(u.kode_kbli)}</div>
+                                </td>
+                                <td class="py-3 px-3 text-slate-600 max-w-xs">
+                                    <div class="font-semibold text-slate-800 text-[11.5px]">${escapeHtml(u.nama_kecamatan)}</div>
+                                    <div class="text-[11px] text-slate-500 truncate mt-0.5" title="${escapeHtml(u.alamat)}">${escapeHtml(u.alamat)}</div>
+                                </td>
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    ${gpsHtml}
+                                </td>
+                                <td class="py-3 px-3 text-center whitespace-nowrap">
+                                    ${statusBadge}
+                                </td>
+                                <td class="py-3 px-3 text-center whitespace-nowrap">
+                                    <div class="flex items-center justify-center space-x-1.5">
+                                        <button type="button" 
+                                                onclick="openModalDetail(this)"
+                                                data-id="${u.id_usaha}"
+                                                data-nib="${escapeHtml(u.nib)}"
+                                                data-proyek="${escapeHtml(u.nama_proyek)}"
+                                                data-perusahaan="${escapeHtml(u.nama_perusahaan || '')}"
+                                                data-jenis-perusahaan="${escapeHtml(u.jenis_perusahaan)}"
+                                                data-status-modal="${escapeHtml(u.status_penanaman_modal)}"
+                                                data-jenis-proyek="${escapeHtml(u.jenis_proyek)}"
+                                                data-kbli-judul="${escapeHtml(u.judul_kbli)}"
+                                                data-kbli-kode="${escapeHtml(u.kode_kbli)}"
+                                                data-kbli-sektor="${escapeHtml(u.sektor_kbli)}"
+                                                data-kecamatan="${escapeHtml(u.nama_kecamatan)}"
+                                                data-kelurahan="${escapeHtml(u.kelurahan)}"
+                                                data-skala="${escapeHtml(u.skala_usaha)}"
+                                                data-risiko="${escapeHtml(u.uraian_risiko)}"
+                                                data-alamat="${escapeHtml(u.alamat)}"
+                                                data-tki="${escapeHtml(u.tki)}"
+                                                data-tanggal="${escapeHtml(u.tanggal_pengajuan)}"
+                                                data-lat="${u.latitude ?? ''}"
+                                                data-lng="${u.longitude ?? ''}"
+                                                data-status-spasial="${u.status_spasial}"
+                                                data-status="${escapeHtml(u.status_operasional)}"
+                                                data-sumber="${escapeHtml(u.sumber_data)}"
+                                                class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+                                                title="Lihat Detail Profil Usaha">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                        </button>
+                                        ${mapPickerBtn}
+                                        <button type="button" 
+                                                onclick="openModalEdit(this)"
+                                                data-id="${u.id_usaha}"
+                                                data-nib="${escapeHtml(u.nib)}"
+                                                data-proyek="${escapeHtml(u.nama_proyek)}"
+                                                data-perusahaan="${escapeHtml(u.nama_perusahaan || '')}"
+                                                data-jenis-perusahaan="${escapeHtml(u.jenis_perusahaan)}"
+                                                data-status-modal="${escapeHtml(u.status_penanaman_modal)}"
+                                                data-jenis-proyek="${escapeHtml(u.jenis_proyek)}"
+                                                data-kbli="${u.id_kbli}"
+                                                data-kecamatan="${u.id_kecamatan}"
+                                                data-kelurahan="${escapeHtml(u.kelurahan)}"
+                                                data-skala="${escapeHtml(u.skala_usaha)}"
+                                                data-risiko="${escapeHtml(u.uraian_risiko)}"
+                                                data-alamat="${escapeHtml(u.alamat)}"
+                                                data-tki="${escapeHtml(u.tki)}"
+                                                data-tanggal="${escapeHtml(u.tanggal_pengajuan)}"
+                                                data-lat="${u.latitude ?? ''}"
+                                                data-lng="${u.longitude ?? ''}"
+                                                data-status="${escapeHtml(u.status_operasional)}"
+                                                class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+                                                title="Ubah Rincian Lengkap Usaha">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                            </svg>
+                                        </button>
+                                        <button type="button" 
+                                                onclick="bukaModalHapus(this)"
+                                                data-id="${u.id_usaha}"
+                                                data-nama="${escapeHtml(u.nama_proyek)}"
+                                                class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-500 border border-slate-200 transition cursor-pointer"
+                                                title="Hapus Usaha">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                // Perbarui Teks Counter Info di Header & Footer
+                const hFrom = document.getElementById('header-from');
+                const hTo = document.getElementById('header-to');
+                const hTotal = document.getElementById('header-total');
+                const hPage = document.getElementById('header-page-info');
+                const pFrom = document.getElementById('pag-from');
+                const pTo = document.getElementById('pag-to');
+                const pTotal = document.getElementById('pag-total');
+
+                const totalFmt = Number(json.total).toLocaleString('id-ID');
+                if (hFrom) hFrom.textContent = json.from;
+                if (hTo) hTo.textContent = json.to;
+                if (hTotal) hTotal.textContent = totalFmt;
+                if (hPage) hPage.textContent = `Halaman ${json.current_page} dari ${json.last_page}`;
+                if (pFrom) pFrom.textContent = json.from;
+                if (pTo) pTo.textContent = json.to;
+                if (pTotal) pTotal.textContent = totalFmt;
+
+                // Render Tombol Paginasi Angka
+                renderPagination(json.current_page, json.last_page);
+
+                // Perbarui URL browser di Address Bar secara halus tanpa refresh
+                const newUrl = `${window.location.pathname}?${params.toString()}`;
+                window.history.pushState({ path: newUrl }, '', newUrl);
+            }
+        } catch (err) {
+            console.error('Gagal mengambil data tabel usaha:', err);
+        } finally {
+            if (tableBody) {
+                tableBody.classList.remove('opacity-40', 'pointer-events-none');
+            }
+            isTableLoading = false;
+        }
+    }
+
+    // Inisialisasi pendengar event filter & paginasi
+    document.addEventListener('DOMContentLoaded', function () {
+        const pagControls = document.getElementById('pagination-controls');
+        if (pagControls) {
+            const cur = parseInt(pagControls.dataset.current || '1', 10);
+            const last = parseInt(pagControls.dataset.last || '1', 10);
+            renderPagination(cur, last);
+        }
+
+        const filterForm = document.getElementById('form-filter');
+        if (filterForm) {
+            filterForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                loadTableData(1);
+            });
+        }
+
+        const filterCari = document.getElementById('cari');
+        let searchDebounce = null;
+        if (filterCari) {
+            filterCari.addEventListener('input', function () {
+                clearTimeout(searchDebounce);
+                searchDebounce = setTimeout(() => {
+                    loadTableData(1);
+                }, 300);
+            });
+        }
+
+        const filterDropdowns = ['status_spasial', 'status_operasional', 'id_kbli', 'id_kecamatan'];
+        filterDropdowns.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('change', () => loadTableData(1));
+            }
+        });
+
+        const btnReset = document.getElementById('btn-reset-filter');
+        if (btnReset) {
+            btnReset.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (filterCari) filterCari.value = '';
+                filterDropdowns.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                loadTableData(1);
+            });
+        }
+    });
+
+    window.addEventListener('popstate', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const p = parseInt(urlParams.get('page') || '1', 10);
+        const filterCari = document.getElementById('cari');
+        if (filterCari) filterCari.value = urlParams.get('cari') || '';
+        ['status_spasial', 'status_operasional', 'id_kbli', 'id_kecamatan'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = urlParams.get(id) || '';
+        });
+        loadTableData(p);
     });
 </script>
 @endsection
