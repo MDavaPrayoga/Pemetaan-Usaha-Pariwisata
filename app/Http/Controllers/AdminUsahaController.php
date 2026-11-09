@@ -54,7 +54,7 @@ class AdminUsahaController extends Controller
         $daftarKecamatan = Kecamatan::orderBy('nama_kecamatan', 'asc')->get();
 
         // 9. Mengembalikan tampilan view admin usaha
-        return view('admin.usaha.index', compact(
+        return view('admin.usaha.datausaha', compact(
             'daftarUsaha',
             'totalSemua',
             'totalVerified',
