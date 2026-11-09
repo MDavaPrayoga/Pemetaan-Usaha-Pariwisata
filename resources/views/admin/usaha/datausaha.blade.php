@@ -178,7 +178,7 @@
         <!-- Baris 1: Kolom Pencarian Cerdas & Tombol Aksi -->
         <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <div class="absolute inset-y-0 left-0 w-11 flex items-center justify-center pointer-events-none text-slate-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -188,7 +188,8 @@
                        name="cari" 
                        value="{{ request('cari') }}" 
                        placeholder="Cari berdasarkan nama usaha, nama perusahaan (PT/CV), NIB, atau nama jalan..." 
-                       class="w-full text-xs rounded-xl border border-slate-300 pl-10 pr-4 py-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-slate-50/50">
+                       style="padding-left: 2.85rem;"
+                       class="w-full text-xs rounded-xl border border-slate-300 pr-4 py-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-slate-50/50">
             </div>
             <div class="flex items-center space-x-2 shrink-0">
                 <button type="submit" 
@@ -653,7 +654,8 @@
                                 class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition cursor-pointer">
                             Batal
                         </button>
-                        <button type="submit" 
+                        <button type="button" 
+                                onclick="konfirmasiSimpan('map-picker')"
                                 class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">
                             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -729,7 +731,7 @@
                 </button>
             </div>
 
-            <form action="{{ route('admin.usaha.store') }}" method="POST" class="p-6 max-h-[75vh] overflow-y-auto">
+            <form id="form-tambah-usaha" action="{{ route('admin.usaha.store') }}" method="POST" class="p-6 max-h-[75vh] overflow-y-auto">
                 @csrf
 
                 <!-- ================= TAB PANE 1: LEGALITAS PERIZINAN ================= -->
@@ -933,7 +935,9 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
                             <span>Kembali: Profil Usaha</span>
                         </button>
-                        <button type="submit" class="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">
+                        <button type="button" 
+                                onclick="konfirmasiSimpan('tambah')" 
+                                class="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">
                             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
@@ -1211,7 +1215,9 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
                             <span>Kembali: Profil Usaha</span>
                         </button>
-                        <button type="submit" class="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">
+                        <button type="button" 
+                                onclick="konfirmasiSimpan('edit')" 
+                                class="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">
                             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
@@ -1516,38 +1522,21 @@
     <div class="flex min-h-screen items-center justify-center p-4">
         <div class="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden p-6 text-center transform transition-all">
             
-            <!-- Tombol Tutup X di Pojok Kanan Atas -->
-            <button type="button" 
-                    onclick="tutupModalHapus()" 
-                    class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer" 
-                    title="Tutup dialog">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-
-            <!-- Ikon Peringatan Hapus -->
-            <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto mb-4 shadow-xs">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-            </div>
-
-            <!-- Judul & Keterangan -->
-            <h3 id="modal-hapus-title" class="text-base font-bold text-slate-900 mb-1.5">
+            <!-- Judul & Keterangan (Langsung Teks, Tanpa Ikon) -->
+            <h3 id="modal-hapus-title" class="text-base font-bold text-slate-900 mb-2">
                 Konfirmasi Hapus Usaha
             </h3>
-            <p class="text-xs text-slate-600 mb-2 leading-relaxed">
+            <p class="text-xs text-slate-600 mb-3 leading-relaxed">
                 Apakah Anda yakin ingin menghapus data tempat usaha pariwisata berikut dari basis data?
             </p>
             
             <!-- Nama Usaha Target -->
-            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 mb-4 text-left">
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 mb-3 text-left">
                 <span class="text-[10px] text-slate-400 font-semibold uppercase block">Nama Proyek / Usaha:</span>
                 <span id="hapus-usaha-nama" class="text-xs font-bold text-slate-900 block truncate"></span>
             </div>
 
-            <p class="text-[11px] text-rose-600 mb-6 font-medium">
+            <p class="text-[11px] text-rose-600 mb-5 font-medium">
                 Tindakan ini bersifat permanen dan data perizinan tidak dapat dipulihkan.
             </p>
 
@@ -1566,6 +1555,42 @@
                         Ya, Hapus
                     </button>
                 </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- 12. MODAL UI KONFIRMASI SIMPAN / PERBARUI DATA USAHA (TANPA IKON)          -->
+<!-- ========================================================================= -->
+<div id="modal-confirm-simpan" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-simpan-title" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="tutupModalSimpan()"></div>
+
+    <div class="flex min-h-screen items-center justify-center p-4">
+        <div class="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden p-6 text-center transform transition-all">
+            
+            <!-- Judul & Keterangan (Langsung Teks, Tanpa Ikon) -->
+            <h3 id="modal-simpan-title" class="text-base font-bold text-slate-900 mb-2">
+                Konfirmasi Simpan Data
+            </h3>
+            <p id="modal-simpan-desc" class="text-xs text-slate-600 mb-6 leading-relaxed">
+                Apakah Anda yakin ingin menyimpan perubahan data tempat usaha pariwisata ini ke dalam basis data?
+            </p>
+
+            <!-- Tombol Aksi Kustom -->
+            <div class="flex items-center justify-center space-x-3">
+                <button type="button" 
+                        onclick="tutupModalSimpan()" 
+                        class="w-1/2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" 
+                        id="btn-eksekusi-simpan"
+                        onclick="eksekusiSimpanForm()"
+                        class="w-1/2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-800 hover:bg-ampera-700 transition shadow-xs cursor-pointer">
+                    Ya, Simpan
+                </button>
             </div>
 
         </div>
@@ -1915,6 +1940,53 @@
         document.getElementById('modal-confirm-hapus').classList.add('hidden');
     }
 
+    // Modal UI Konfirmasi Simpan & Perbarui Usaha Kustom
+    let targetFormToSubmit = null;
+
+    function konfirmasiSimpan(tipe) {
+        const modal = document.getElementById('modal-confirm-simpan');
+        const title = document.getElementById('modal-simpan-title');
+        const desc = document.getElementById('modal-simpan-desc');
+        const btnSubmit = document.getElementById('btn-eksekusi-simpan');
+
+        if (tipe === 'edit') {
+            const form = document.getElementById('form-edit-usaha');
+            if (!form.reportValidity()) return;
+            targetFormToSubmit = form;
+            title.textContent = 'Konfirmasi Perbarui Usaha';
+            desc.textContent = 'Apakah Anda yakin ingin menyimpan perubahan data tempat usaha ini ke basis data?';
+            btnSubmit.textContent = 'Ya, Perbarui';
+        } else if (tipe === 'tambah') {
+            const form = document.getElementById('form-tambah-usaha');
+            if (!form.reportValidity()) return;
+            targetFormToSubmit = form;
+            title.textContent = 'Konfirmasi Simpan Usaha Baru';
+            desc.textContent = 'Apakah Anda yakin data tempat usaha baru yang dimasukkan sudah benar dan ingin menyimpannya?';
+            btnSubmit.textContent = 'Ya, Simpan';
+        } else if (tipe === 'map-picker') {
+            const form = document.getElementById('form-map-picker');
+            if (!form.reportValidity()) return;
+            targetFormToSubmit = form;
+            title.textContent = 'Konfirmasi Koordinat Spasial';
+            desc.textContent = 'Simpan pembaruan titik koordinat fisik untuk usaha ini? Status spasial akan otomatis ditingkatkan menjadi Terverifikasi.';
+            btnSubmit.textContent = 'Ya, Simpan Titik';
+        }
+
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function tutupModalSimpan() {
+        const modal = document.getElementById('modal-confirm-simpan');
+        if (modal) modal.classList.add('hidden');
+        targetFormToSubmit = null;
+    }
+
+    function eksekusiSimpanForm() {
+        if (targetFormToSubmit) {
+            targetFormToSubmit.submit();
+        }
+    }
+
     // Menutup modal dengan tombol ESC
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
@@ -1924,6 +1996,7 @@
             closeModalImport();
             closeModalDetail();
             tutupModalHapus();
+            tutupModalSimpan();
         }
     });
 </script>

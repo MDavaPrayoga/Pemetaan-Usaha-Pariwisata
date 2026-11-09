@@ -482,25 +482,8 @@
         <div class="flex min-h-screen items-center justify-center p-4">
             <div class="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden p-6 text-center transform transition-all">
                 
-                <!-- Tombol Tutup X di Pojok Kanan Atas -->
-                <button type="button" 
-                        onclick="closeModalLogout()" 
-                        class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer" 
-                        title="Tutup dialog">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-
-                <!-- Ikon Peringatan -->
-                <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto mb-4 shadow-xs">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                    </svg>
-                </div>
-
-                <!-- Judul & Keterangan -->
-                <h3 id="modal-logout-title" class="text-base font-bold text-slate-900 mb-1.5">
+                <!-- Judul & Keterangan (Langsung Teks, Tanpa Ikon) -->
+                <h3 id="modal-logout-title" class="text-base font-bold text-slate-900 mb-2">
                     Konfirmasi Keluar Sistem
                 </h3>
                 <p class="text-xs text-slate-600 mb-6 leading-relaxed">
