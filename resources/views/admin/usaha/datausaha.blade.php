@@ -102,14 +102,14 @@
                         name="cari" 
                         value="{{ request('cari') }}" 
                         placeholder="Contoh: Hotel Duta, Rumah Makan, Kafe..." 
-                        class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D]"
+                        class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800"
                     >
                 </div>
 
                 <!-- Filter Status Spasial -->
                 <div>
                     <label for="status_spasial" class="block text-xs font-semibold text-slate-600 mb-1">Status Koordinat</label>
-                    <select id="status_spasial" name="status_spasial" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-2 outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D]">
+                    <select id="status_spasial" name="status_spasial" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
                         <option value="">Semua Status</option>
                         <option value="verified" {{ request('status_spasial') === 'verified' ? 'selected' : '' }}>Terverifikasi (Ada Titik)</option>
                         <option value="unverified" {{ request('status_spasial') === 'unverified' ? 'selected' : '' }}>Belum Terverifikasi (Kosong)</option>
@@ -119,7 +119,7 @@
                 <!-- Filter Kategori KBLI -->
                 <div>
                     <label for="id_kbli" class="block text-xs font-semibold text-slate-600 mb-1">Kategori KBLI</label>
-                    <select id="id_kbli" name="id_kbli" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-2 outline-none focus:border-[#8B1E2D] focus:ring-1 focus:ring-[#8B1E2D]">
+                    <select id="id_kbli" name="id_kbli" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
                         <option value="">Semua Kategori</option>
                         @foreach($daftarKbli as $k)
                             <option value="{{ $k->id_kbli }}" {{ request('id_kbli') == $k->id_kbli ? 'selected' : '' }}>{{ $k->judul_kbli }}</option>
@@ -129,7 +129,7 @@
 
                 <!-- Filter Kecamatan & Tombol Aksi -->
                 <div class="flex items-end space-x-2">
-                    <button type="submit" class="flex-1 bg-[#8B1E2D] hover:bg-[#741D29] text-white text-xs font-semibold py-2 px-3 rounded-lg transition duration-150">
+                    <button type="submit" class="flex-1 bg-ampera-800 hover:bg-ampera-900 text-white text-xs font-semibold py-2 px-3 rounded-lg transition duration-150">
                         Filter
                     </button>
                     <a href="{{ route('admin.usaha.index') }}" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium py-2 px-3 rounded-lg transition duration-150">
@@ -201,7 +201,7 @@
                                 </td>
                                 <td class="py-3 px-3 text-center whitespace-nowrap">
                                     @if($usaha->status_spasial === 'unverified')
-                                        <button type="button" class="inline-flex items-center space-x-1 px-2.5 py-1 bg-[#8B1E2D] hover:bg-[#741D29] text-white text-[11px] font-medium rounded transition">
+                                        <button type="button" class="inline-flex items-center space-x-1 px-2.5 py-1 bg-ampera-800 hover:bg-ampera-900 text-white text-[11px] font-medium rounded transition">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
