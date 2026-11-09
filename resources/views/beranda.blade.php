@@ -517,7 +517,7 @@
                 </div>
                 <h3 class="text-lg font-bold text-slate-900 mb-2">Eksplorasi Pusat Kawasan Wisata</h3>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Simulasikan algoritma spasial DBSCAN untuk mengidentifikasi kelompok pusat usaha wisata terpadat secara otomatis melalui poligon kawasan resmi.
+                    Simulasikan analisis pemetaan untuk mengidentifikasi kelompok pusat usaha wisata terpadat secara otomatis melalui poligon kawasan resmi.
                 </p>
             </div>
             <div class="mt-6 pt-4 border-t border-slate-100">

@@ -228,7 +228,7 @@
                 </span>
             </div>
             <p class="text-xs text-slate-500 mb-4">
-                Klasifikasi perizinan berbasis risiko operasional (PP Nomor 5 Tahun 2021).
+                Klasifikasi tingkat risiko perizinan usaha berdasarkan data OSS.
             </p>
 
             <!-- Daftar Distribusi Proporsional Risiko OSS -->
@@ -403,11 +403,11 @@
         </div>
     </div>
 
-    <!-- Grafik 4 (6 Kolom): Ketahanan Usaha Lapangan (Buka vs Tutup per Sektor) (Grouped Bar) -->
+    <!-- Grafik 4 (6 Kolom): Status Operasional Usaha (Buka vs Tutup per Sektor) (Grouped Bar) -->
     <div class="lg:col-span-6 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between mb-2">
-                <h2 class="text-sm font-bold text-slate-900">Ketahanan Usaha Lapangan per Sektor</h2>
+                <h2 class="text-sm font-bold text-slate-900">Status Operasional Usaha per Sektor</h2>
                 <span class="text-[11px] bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded">
                     Buka vs Tutup
                 </span>
@@ -436,11 +436,11 @@
 
 </div>
 
-<!-- 4. Baris 3: REKAPITULASI ZONASI SENTRA WISATA RESMI (DBSCAN PALEMBANG) -->
+<!-- 4. Baris 3: REKAPITULASI PUSAT USAHA WISATA RESMI KOTA PALEMBANG -->
 <div class="bg-white rounded-xl p-5 shadow-xs border border-slate-200">
     <div class="flex items-center justify-between mb-3">
         <div class="flex items-center space-x-2">
-            <h2 class="text-sm font-bold text-slate-900">Zonasi Kawasan Sentra Wisata Resmi Kota Palembang</h2>
+            <h2 class="text-sm font-bold text-slate-900">Pusat Usaha Wisata Resmi Kota Palembang</h2>
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
         </div>
         <span class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">
@@ -487,8 +487,8 @@
                 <span class="mx-1">&bull;</span>
                 <strong class="text-slate-700 font-mono">{{ $konfigurasiAktif->total_noise }} Usaha Mandiri di Luar Sentra (14,2%)</strong>
             </div>
-            <a href="{{ route('peta.zonasi') }}" target="_blank" class="text-ampera-800 hover:text-ampera-900 font-semibold text-[11px] inline-flex items-center space-x-1 no-print">
-                <span>Buka Peta Zonasi Sentra Wisata &rarr;</span>
+            <a href="{{ route('beranda') }}" target="_blank" class="text-ampera-800 hover:text-ampera-900 font-semibold text-[11px] inline-flex items-center space-x-1 no-print">
+                <span>Lihat Beranda Publik &rarr;</span>
             </a>
         </div>
     @else

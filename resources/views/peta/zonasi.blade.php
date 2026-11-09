@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pusat Usaha Wisata (Klasterisasi Spasial DBSCAN) — Kota Palembang')
+@section('title', 'Pusat Usaha Wisata — Kota Palembang')
 
 @section('no-footer', true)
 
@@ -138,7 +138,7 @@
             </div>
         @else
             <div id="bar-status-acuan" class="inline-flex items-center space-x-1.5 bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full text-xs font-semibold">
-                <span id="teks-status-acuan">Simulasi Eksploratif DBSCAN</span>
+                <span id="teks-status-acuan">Simulasi Pusat Usaha Wisata</span>
             </div>
         @endif
     </div>
@@ -184,7 +184,7 @@
         <div class="px-4 py-3 border-b border-slate-200/90 bg-white flex items-center justify-between shrink-0">
             <div>
                 <h2 class="text-xs font-bold text-slate-900 tracking-wider uppercase flex items-center space-x-1.5">
-                    <span>Pusat Usaha Wisata (DBSCAN)</span>
+                    <span>Pusat Usaha Wisata</span>
                 </h2>
                 <p class="text-[11px] text-slate-500">Delineasi Kawasan Pusat Usaha & Analisis Aglomerasi</p>
             </div>
@@ -377,9 +377,8 @@
         <!-- Widget Legenda Spasial Peta (Kanan Bawah) -->
         <div id="widget-legenda-zonasi" 
              class="hidden sm:block absolute bottom-4 right-4 z-20 bg-white/95 backdrop-blur-md shadow-md rounded-xl border border-slate-200/90 p-3 text-xs w-64">
-            <div class="flex items-center justify-between mb-2 pb-1 border-b border-slate-100">
+            <div class="mb-2 pb-1 border-b border-slate-100">
                 <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Legenda Kawasan Pusat</span>
-                <span class="text-[10px] text-slate-400 font-mono">DBSCAN</span>
             </div>
             <div class="space-y-1.5 text-slate-600 text-[11px]">
                 <div class="flex items-center space-x-2">
