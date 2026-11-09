@@ -52,9 +52,19 @@
             <span>Template Excel (.xlsx)</span>
         </a>
 
-        <!-- Tombol Buka Modal Impor Berkas -->
+        <!-- Form Tersembunyi Khusus Impor Langsung File Picker -->
+        <form id="form-import-langsung" action="{{ route('admin.usaha.import') }}" method="POST" enctype="multipart/form-data" class="hidden">
+            @csrf
+            <input type="file" 
+                   id="input-file-import-langsung" 
+                   name="file_import" 
+                   accept=".xlsx,.xls,.csv,.txt"
+                   onchange="if(this.files && this.files.length > 0) document.getElementById('form-import-langsung').submit();">
+        </form>
+
+        <!-- Tombol Impor Data: Langsung Membuka File Picker Sistem Operasi -->
         <button type="button" 
-                onclick="openModalImport()" 
+                onclick="document.getElementById('input-file-import-langsung').click()" 
                 class="inline-flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 transition duration-150 cursor-pointer"
                 title="Impor data perizinan baru dari berkas Excel (.xlsx) atau CSV">
             <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1245,68 +1255,7 @@
 
 </div>
 
-<!-- ========================================================================= -->
-<!-- 9. MODAL IMPOR BERKAS DATA BARU (CSV / EXCEL TEMPLATE)                    -->
-<!-- ========================================================================= -->
-<div id="modal-import-usaha" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-import-title" role="dialog" aria-modal="true">
-    
-    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalImport()"></div>
 
-    <div class="flex min-h-screen items-center justify-center p-4">
-        
-        <div class="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-            
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-                <div class="flex items-center space-x-2.5">
-                    <div class="p-2 rounded-xl bg-ampera-50 text-ampera-800 border border-ampera-200">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 id="modal-import-title" class="text-sm font-bold text-slate-900">
-                            Impor Data Usaha Pariwisata
-                        </h3>
-                        <p class="text-[11px] text-slate-500">Unggah berkas spreadsheet Excel (.xlsx / .xls) atau CSV</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeModalImport()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-            </div>
-
-            <form action="{{ route('admin.usaha.import') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
-                @csrf
-
-                <!-- Input Unggah Berkas -->
-                <div>
-                    <label for="file_import" class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Berkas Spreadsheet <span class="text-rose-500">*</span></label>
-                    <input type="file" 
-                           id="file_import" 
-                           name="file_import" 
-                           required 
-                           accept=".xlsx,.xls,.csv,.txt"
-                           class="w-full text-xs file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-ampera-50 file:text-ampera-800 hover:file:bg-ampera-100 border border-slate-300 rounded-xl p-1 bg-white cursor-pointer">
-                    <p class="text-[11px] text-slate-500 mt-1.5">Pastikan susunan kolom berkas sesuai dengan format template resmi.</p>
-                </div>
-
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
-                    <button type="button" onclick="closeModalImport()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">Batal</button>
-                    <button type="submit" class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                        </svg>
-                        <span>Mulai Impor Data</span>
-                    </button>
-                </div>
-
-            </form>
-
-        </div>
-
-    </div>
-
-</div>
 
 <!-- ========================================================================= -->
 <!-- 10. MODAL DETAIL INFORMASI LENGKAP USAHA PARIWISATA                       -->
@@ -1920,14 +1869,6 @@
         document.getElementById('modal-detail-usaha').classList.add('hidden');
     }
 
-    // Modal Impor Usaha
-    function openModalImport() {
-        document.getElementById('modal-import-usaha').classList.remove('hidden');
-    }
-    function closeModalImport() {
-        document.getElementById('modal-import-usaha').classList.add('hidden');
-    }
-
     // Modal UI Konfirmasi Hapus Usaha Kustom
     function bukaModalHapus(btn) {
         const id = btn.dataset.id;
@@ -1993,7 +1934,6 @@
             closeMapPicker();
             closeModalTambah();
             closeModalEdit();
-            closeModalImport();
             closeModalDetail();
             tutupModalHapus();
             tutupModalSimpan();
