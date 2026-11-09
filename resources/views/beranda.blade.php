@@ -312,10 +312,10 @@
             <div class="lg:col-span-2">
                 <select id="filter-status-select" 
                         class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700">
-                    <option value="buka" selected>Status: Buka (1.281)</option>
-                    <option value="semua">Semua Status (1.421)</option>
-                    <option value="tutup_sementara">Tutup Sementara (31)</option>
-                    <option value="tutup_permanen">Tutup Permanen (109)</option>
+                    <option value="buka" selected>Status: Buka ({{ number_format($totalBuka, 0, ',', '.') }})</option>
+                    <option value="semua">Semua Status ({{ number_format($totalVerified, 0, ',', '.') }})</option>
+                    <option value="tutup_sementara">Tutup Sementara ({{ number_format($totalTutupSementara, 0, ',', '.') }})</option>
+                    <option value="tutup_permanen">Tutup Permanen ({{ number_format($totalTutupPermanen, 0, ',', '.') }})</option>
                 </select>
             </div>
         </div>
@@ -490,7 +490,7 @@
                 </div>
                 <h3 class="text-lg font-bold text-slate-900 mb-2">Cek Sebaran Spasial di Peta</h3>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Eksplorasi peta digital interaktif 1.421 titik koordinat terverifikasi dengan rute langsung Google Maps dan peta tematik choropleth per kecamatan.
+                    Eksplorasi peta digital interaktif {{ number_format($totalVerified, 0, ',', '.') }} titik koordinat terverifikasi dengan rute langsung Google Maps dan peta tematik choropleth per kecamatan.
                 </p>
             </div>
             <div class="mt-6 pt-4 border-t border-slate-100">

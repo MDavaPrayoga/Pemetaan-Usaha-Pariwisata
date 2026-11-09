@@ -263,7 +263,7 @@
 
 </div>
 
-<!-- 2. Profil Skala Usaha & Tingkat Risiko OSS-RBA (Seluruh 2.809 Izin Usaha) -->
+<!-- 2. Profil Skala Usaha & Tingkat Risiko OSS-RBA (Seluruh {{ number_format($totalSemua, 0, ',', '.') }} Izin Usaha) -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 print-grid-2">
 
     <!-- Panel 1: Profil Skala Usaha (KBLI) -->
@@ -276,7 +276,7 @@
                 </span>
             </div>
             <p class="text-xs text-slate-500 mb-4">
-                Distribusi kapasitas usaha pariwisata Kota Palembang berdasarkan skala perizinan (2.809 entitas izin).
+                Distribusi kapasitas usaha pariwisata Kota Palembang berdasarkan skala perizinan ({{ number_format($totalSemua, 0, ',', '.') }} entitas izin).
             </p>
 
             <!-- Daftar Distribusi Proporsional Skala Usaha -->
@@ -307,9 +307,13 @@
             </div>
         </div>
 
+        @php
+            $mikroKecilTotal = $skalaUsahaData->whereIn('nama', ['Usaha Mikro', 'Usaha Kecil'])->sum('total');
+            $mikroKecilPersen = $totalSemua > 0 ? round(($mikroKecilTotal / $totalSemua) * 100, 1) : 0;
+        @endphp
         <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-            <span class="text-[11px] text-slate-700 font-medium">Dominasi UMKM: <strong>85,3% (2.396 usaha)</strong> berskala Mikro & Kecil</span>
-            <span class="text-[10px] text-slate-400">Total: 2.809 Izin</span>
+            <span class="text-[11px] text-slate-700 font-medium">Dominasi UMKM: <strong>{{ number_format($mikroKecilPersen, 1, ',', '.') }}% ({{ number_format($mikroKecilTotal, 0, ',', '.') }} usaha)</strong> berskala Mikro &amp; Kecil</span>
+            <span class="text-[10px] text-slate-400">Total: {{ number_format($totalSemua, 0, ',', '.') }} Izin</span>
         </div>
     </div>
 
@@ -354,9 +358,13 @@
             </div>
         </div>
 
+        @php
+            $rendahTotal = $risikoOssData->whereIn('nama', ['Rendah', 'Menengah Rendah'])->sum('total');
+            $rendahPersen = $totalSemua > 0 ? round(($rendahTotal / $totalSemua) * 100, 1) : 0;
+        @endphp
         <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-            <span class="text-[11px] text-slate-700 font-medium">Beban Pengawasan: <strong>85,7% (2.408 proyek)</strong> Risiko Rendah & Menengah Rendah</span>
-            <span class="text-[10px] text-slate-400">Total: 2.809 Proyek</span>
+            <span class="text-[11px] text-slate-700 font-medium">Beban Pengawasan: <strong>{{ number_format($rendahPersen, 1, ',', '.') }}% ({{ number_format($rendahTotal, 0, ',', '.') }} proyek)</strong> Risiko Rendah &amp; Menengah Rendah</span>
+            <span class="text-[10px] text-slate-400">Total: {{ number_format($totalSemua, 0, ',', '.') }} Proyek</span>
         </div>
     </div>
 
@@ -563,7 +571,7 @@
                 </span>
             </div>
             <p class="text-xs text-slate-500 mb-4">
-                Perbandingan usaha yang aktif beroperasi vs tutup permanen pada 1.421 titik terverifikasi.
+                Perbandingan usaha yang aktif beroperasi vs tutup permanen pada {{ number_format($totalVerified, 0, ',', '.') }} titik terverifikasi.
             </p>
 
             <div class="relative h-72 w-full min-w-0">
@@ -577,8 +585,8 @@
 
         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
             <div class="flex items-center space-x-3">
-                <span class="inline-flex items-center"><span class="w-2.5 h-2.5 rounded bg-emerald-600 mr-1.5"></span>Buka (1.281)</span>
-                <span class="inline-flex items-center"><span class="w-2.5 h-2.5 rounded bg-rose-600 mr-1.5"></span>Tutup Tetap (109)</span>
+                <span class="inline-flex items-center"><span class="w-2.5 h-2.5 rounded bg-emerald-600 mr-1.5"></span>Buka ({{ number_format($totalBuka, 0, ',', '.') }})</span>
+                <span class="inline-flex items-center"><span class="w-2.5 h-2.5 rounded bg-rose-600 mr-1.5"></span>Tutup Tetap ({{ number_format($totalTutupPermanen, 0, ',', '.') }})</span>
             </div>
             <span class="text-[11px] text-slate-500">Restoran (66) &amp; Kafe (27) paling rentan</span>
         </div>
@@ -702,12 +710,17 @@
 
         </div>
 
+        @php
+            $totalClustered = $konfigurasiAktif->total_points - $konfigurasiAktif->total_noise;
+            $persenClustered = $konfigurasiAktif->total_points > 0 ? round(($totalClustered / $konfigurasiAktif->total_points) * 100, 1) : 0;
+            $persenNoise = $konfigurasiAktif->total_points > 0 ? round(($konfigurasiAktif->total_noise / $konfigurasiAktif->total_points) * 100, 1) : 0;
+        @endphp
         <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
             <div>
                 <span>Pesebaran:</span>
-                <strong class="text-emerald-700 font-mono ml-1">1.219 Usaha di Dalam Sentra (85,8%)</strong>
+                <strong class="text-emerald-700 font-mono ml-1">{{ number_format($totalClustered, 0, ',', '.') }} Usaha di Dalam Sentra ({{ $persenClustered }}%)</strong>
                 <span class="mx-1">&bull;</span>
-                <strong class="text-slate-700 font-mono">{{ $konfigurasiAktif->total_noise }} Usaha Mandiri di Luar Sentra (14,2%)</strong>
+                <strong class="text-slate-700 font-mono">{{ number_format($konfigurasiAktif->total_noise, 0, ',', '.') }} Usaha Mandiri di Luar Sentra ({{ $persenNoise }}%)</strong>
             </div>
             <a href="{{ route('beranda') }}" target="_blank" class="text-ampera-800 hover:text-ampera-900 font-semibold text-[11px] inline-flex items-center space-x-1 no-print">
                 <span>Lihat Beranda Publik &rarr;</span>

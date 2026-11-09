@@ -229,7 +229,7 @@
                     </div>
                     <div class="flex items-center space-x-1.5">
                         <span class="text-[10px] bg-ampera-900/10 text-ampera-900 font-mono font-bold px-2 py-0.5 rounded-full border border-ampera-900/20">
-                            1.421 Titik
+                            {{ number_format($totalUsahaVerified, 0, ',', '.') }} Titik
                         </span>
                         <button type="button" 
                                 onclick="document.getElementById('btn-toggle-sidebar').click()" 
@@ -422,7 +422,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">Peringkat Kepadatan Usaha</h2>
-                        <p class="text-[11px] text-slate-500">Distribusi 1.421 usaha di 18 kecamatan</p>
+                        <p class="text-[11px] text-slate-500">Distribusi {{ number_format($totalUsahaVerified, 0, ',', '.') }} usaha di 18 kecamatan</p>
                     </div>
                     <div class="flex items-center space-x-1.5">
                         <span class="text-[10px] bg-ampera-900/10 text-ampera-900 font-bold px-2 py-0.5 rounded-full border border-ampera-900/20">18 Wilayah</span>

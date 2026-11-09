@@ -221,14 +221,14 @@
                             <input type="radio" name="cakupan_data" value="buka" checked class="peer sr-only">
                             <div class="text-center p-1.5 rounded-lg border border-slate-200 peer-checked:border-ampera-700 peer-checked:bg-ampera-50/70 peer-checked:text-ampera-900 transition">
                                 <span class="block text-xs font-bold leading-tight">Usaha Buka</span>
-                                <span class="block text-[10px] text-slate-500 font-mono">1.281 Titik</span>
+                                <span class="block text-[10px] text-slate-500 font-mono">{{ number_format($totalUsahaBuka, 0, ',', '.') }} Titik</span>
                             </div>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="cakupan_data" value="semua" class="peer sr-only">
                             <div class="text-center p-1.5 rounded-lg border border-slate-200 peer-checked:border-ampera-700 peer-checked:bg-ampera-50/70 peer-checked:text-ampera-900 transition">
                                 <span class="block text-xs font-bold leading-tight">Semua Usaha</span>
-                                <span class="block text-[10px] text-slate-500 font-mono">1.421 Total</span>
+                                <span class="block text-[10px] text-slate-500 font-mono">{{ number_format($totalUsahaVerified, 0, ',', '.') }} Total</span>
                             </div>
                         </label>
                     </div>

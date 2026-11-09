@@ -243,7 +243,7 @@
                 <p>© 2026 Pemerintah Kota Palembang — Dinas Pariwisata. Seluruh hak cipta dilindungi undang-undang.</p>
                 <div class="flex items-center space-x-2">
                     <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span class="text-white/90">1.421 Titik Usaha Terverifikasi Geospasial</span>
+                    <span class="text-white/90">{{ number_format($globalTotalVerified ?? 1421, 0, ',', '.') }} Titik Usaha Terverifikasi Geospasial</span>
                 </div>
             </div>
         </div>
