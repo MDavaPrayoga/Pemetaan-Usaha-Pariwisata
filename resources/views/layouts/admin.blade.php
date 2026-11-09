@@ -53,13 +53,13 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex">
 
-    <!-- 1. Sidebar Kiri Minimalis & Bersih (Desktop & Mobile Drawer) -->
+    <!-- 1. Sidebar Kiri Minimalis & Bersih (Desktop & Mobile Drawer - Selaras Merah Ampera 800) -->
     <aside id="admin-sidebar" 
-           class="fixed inset-y-0 left-0 z-50 w-64 bg-ampera-950 text-white flex flex-col justify-between border-r border-white/10 shadow-lg transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out no-print">
+           class="fixed inset-y-0 left-0 z-50 w-64 bg-ampera-800 text-white flex flex-col justify-between border-r border-white/15 shadow-xl transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out no-print">
         
         <div>
             <!-- Header Brand Instansi -->
-            <div class="p-4 border-b border-white/10">
+            <div class="p-4 border-b border-white/15 bg-ampera-900/40">
                 <div class="flex items-center space-x-2.5">
                     <img src="{{ asset('images/palembang.png') }}" 
                          alt="Logo Kota Palembang" 
@@ -68,7 +68,7 @@
                          alt="Logo Dinas Pariwisata Kota Palembang" 
                          class="h-7 w-auto object-contain">
                 </div>
-                <div class="mt-2.5 pt-2 border-t border-white/10">
+                <div class="mt-2.5 pt-2 border-t border-white/15">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-white/90 block leading-tight">Pemerintah Kota Palembang</span>
                     <span class="text-xs text-amber-300 font-semibold block leading-tight mt-0.5">Dinas Pariwisata</span>
                 </div>
@@ -79,7 +79,7 @@
                 
                 <!-- 1. Dashboard -->
                 <a href="{{ route('admin.dashboard') }}" 
-                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.dashboard') ? 'bg-ampera-800 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.dashboard') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('admin.dashboard') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
@@ -88,7 +88,7 @@
 
                 <!-- 2. Data Usaha -->
                 <a href="{{ route('admin.usaha.index') }}" 
-                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.usaha.*') ? 'bg-ampera-800 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.usaha.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('admin.usaha.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                     </svg>
@@ -97,7 +97,7 @@
 
                 <!-- 3. Laporan Masuk -->
                 <a href="{{ route('admin.notifikasi.index') }}" 
-                   class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.notifikasi.*') ? 'bg-ampera-800 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                   class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.notifikasi.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     <div class="flex items-center space-x-3">
                         <svg class="w-4 h-4 {{ request()->routeIs('admin.notifikasi.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -114,7 +114,7 @@
                 <!-- 4. Kelola Pengguna (Hanya Akses Administrator) -->
                 @if(auth()->user()->isAdmin())
                     <a href="{{ route('admin.pengguna.index') }}" 
-                       class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.pengguna.*') ? 'bg-ampera-800 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                       class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.pengguna.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('admin.pengguna.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                         </svg>
@@ -126,7 +126,7 @@
         </div>
 
         <!-- Bagian Bawah Sidebar: Profil Pengguna & Keluar -->
-        <div class="p-4 border-t border-white/10 space-y-3">
+        <div class="p-4 border-t border-white/15 bg-ampera-900/30 space-y-3">
             <div class="flex items-center justify-between text-xs px-1">
                 <span class="font-bold text-white truncate max-w-32">{{ auth()->user()->nama_lengkap ?? auth()->user()->username }}</span>
                 @if(auth()->user()->isPimpinan())
@@ -139,7 +139,7 @@
             <!-- Tombol Keluar dengan Modal UI Kustom -->
             <button type="button" 
                     onclick="openModalLogout()"
-                    class="w-full flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-200 hover:text-white hover:bg-rose-900/40 transition duration-150 cursor-pointer">
+                    class="w-full flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-100 hover:text-white hover:bg-black/20 transition duration-150 cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
@@ -226,10 +226,10 @@
                     <!-- Dropdown Box Panel Laporan Masyarakat -->
                     <div id="notif-dropdown" 
                          class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white border border-slate-200 shadow-lg z-50 overflow-hidden">
-                        <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between">
+                        <div class="p-3.5 bg-ampera-800 text-white flex items-center justify-between">
                             <span class="text-xs font-bold">Laporan Masyarakat</span>
                             @if($badgeCount > 0)
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-900">{{ $badgeCount }} Menunggu Verifikasi</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-ampera-950">{{ $badgeCount }} Menunggu Verifikasi</span>
                             @endif
                         </div>
 

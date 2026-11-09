@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
+use Illuminate\Pagination\Paginator;
 use App\Models\UsahaPariwisata;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +22,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Standar paginasi Tailwind kustom
+        Paginator::useTailwind();
+
         // Berbagi metrik global jumlah usaha terverifikasi ke seluruh layout
         View::composer('layouts.app', function ($view) {
             $view->with('globalTotalVerified', UsahaPariwisata::verified()->count());
