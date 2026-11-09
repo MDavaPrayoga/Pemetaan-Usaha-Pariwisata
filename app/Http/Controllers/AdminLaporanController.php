@@ -56,7 +56,7 @@ class AdminLaporanController extends Controller
         $totalDisetujui = LaporanUsaha::disetujui()->count();
         $totalDitolak = LaporanUsaha::where('status_laporan', 'ditolak')->count();
 
-        return view('admin.laporan.index', compact(
+        return view('admin.laporan.laporan', compact(
             'daftarLaporan',
             'totalSemua',
             'totalMenunggu',
@@ -129,3 +129,4 @@ class AdminLaporanController extends Controller
             ->with('success', "Laporan dari {$nama} berhasil dihapus dari sistem.");
     }
 }
+

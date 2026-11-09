@@ -55,5 +55,63 @@ class LaporanUsaha extends Model
     {
         return $query->where('status_laporan', 'disetujui');
     }
+
+    /**
+     * Memformat nomor kontak pelapor menjadi format internasional WhatsApp jika berupa nomor telepon.
+     */
+    public function getNomorWaAttribute(): ?string
+    {
+        if (empty($this->kontak_pelapor)) {
+            return null;
+        }
+
+        // Hapus karakter non-digit kecuali tanda plus
+        $clean = preg_replace('/[^\d+]/', '', $this->kontak_pelapor);
+
+        if (empty($clean)) {
+            return null;
+        }
+
+        // Jika diawali '+62', buang '+'
+        if (str_starts_with($clean, '+62')) {
+            $clean = substr($clean, 1);
+        } elseif (str_starts_with($clean, '62')) {
+            // Sudah format 62
+        } elseif (str_starts_with($clean, '08')) {
+            // Ubah '08' menjadi '628'
+            $clean = '62' . substr($clean, 1);
+        } elseif (str_starts_with($clean, '8')) {
+            // Ubah '8' menjadi '628'
+            $clean = '62' . $clean;
+        } else {
+            // Bukan format nomor HP Indonesia yang umum
+            return null;
+        }
+
+        // Nomor ponsel Indonesia umumnya 10 - 15 digit angka (setelah diawali 62)
+        if (strlen($clean) >= 10 && strlen($clean) <= 15) {
+            return $clean;
+        }
+
+        return null;
+    }
+
+    /**
+     * Menghasilkan tautan resmi WhatsApp Click-to-Chat dengan draf pesan konfirmasi otomatis.
+     */
+    public function getWaLinkAttribute(): ?string
+    {
+        $nomor = $this->nomor_wa;
+        if (!$nomor) {
+            return null;
+        }
+
+        $namaPelapor = trim($this->nama_pelapor);
+        $namaUsaha = $this->usahaPariwisata?->nama_proyek ?? 'Usaha Pariwisata';
+
+        $pesan = "Halo Bapak/Ibu {$namaPelapor},\n\nKami dari Dinas Kebudayaan dan Pariwisata Kota Palembang ingin mengonfirmasi terkait laporan pemutakhiran data usaha '{$namaUsaha}' yang Anda kirimkan melalui portal WebGIS Pariwisata Palembang.\n\nApakah kami dapat meminta konfirmasi tambahan mengenai kondisi faktual lokasi tersebut?\n\nTerima kasih atas partisipasi Anda.";
+
+        return "https://wa.me/{$nomor}?text=" . rawurlencode($pesan);
+    }
 }
 
