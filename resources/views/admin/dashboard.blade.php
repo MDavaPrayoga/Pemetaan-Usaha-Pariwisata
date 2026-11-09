@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard Pemetaan Usaha Pariwisata — Dinas Pariwisata Kota Palembang')
-@section('topbar-title', 'Dashboard Pemetaan Usaha')
+@section('topbar-title', 'Dashboard Eksekutif')
 
 @section('styles')
 <style>
@@ -155,7 +155,7 @@
             @endif
         </div>
         <p class="text-xs text-slate-500 mt-1">
-            Dinas Pariwisata Kota Palembang &mdash; Pemantauan Status Perizinan, Titik Koordinat, &amp; Sentra Wisata
+            Pemantauan status perizinan, verifikasi titik koordinat spasial, &amp; sentra wisata resmi Kota Palembang
         </p>
     </div>
 

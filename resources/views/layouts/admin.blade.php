@@ -171,10 +171,21 @@
                     </svg>
                 </button>
 
-                <div>
-                    <span class="text-[11px] font-semibold text-slate-400 block leading-tight">Dinas Pariwisata Kota Palembang</span>
-                    <h2 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">@yield('topbar-title', 'Dashboard Pemetaan Usaha')</h2>
-                </div>
+                <nav class="flex items-center text-xs text-slate-500" aria-label="Breadcrumb">
+                    <ol class="inline-flex items-center space-x-1.5 sm:space-x-2">
+                        <li class="inline-flex items-center text-slate-400 font-medium">
+                            <span>Panel Dinas</span>
+                        </li>
+                        <li>
+                            <div class="flex items-center">
+                                <svg class="w-3.5 h-3.5 text-slate-300 mx-1" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="font-semibold text-slate-800 text-xs sm:text-sm">@yield('topbar-title', 'Dashboard Eksekutif')</span>
+                            </div>
+                        </li>
+                    </ol>
+                </nav>
             </div>
 
             <!-- Sisi Kanan: Akses Portal Publik, Lonceng Notifikasi & Profil Akun -->
