@@ -97,7 +97,7 @@ class LaporanUsaha extends Model
     }
 
     /**
-     * Menghasilkan tautan resmi WhatsApp Click-to-Chat dengan draf pesan konfirmasi otomatis.
+     * Menghasilkan tautan langsung WhatsApp Web (tanpa layar perantara wa.me) dengan nomor dan draf pesan resmi.
      */
     public function getWaLinkAttribute(): ?string
     {
@@ -111,7 +111,7 @@ class LaporanUsaha extends Model
 
         $pesan = "Halo Bapak/Ibu {$namaPelapor},\n\nKami dari Dinas Kebudayaan dan Pariwisata Kota Palembang ingin mengonfirmasi terkait laporan pemutakhiran data usaha '{$namaUsaha}' yang Anda kirimkan melalui portal WebGIS Pariwisata Palembang.\n\nApakah kami dapat meminta konfirmasi tambahan mengenai kondisi faktual lokasi tersebut?\n\nTerima kasih atas partisipasi Anda.";
 
-        return "https://wa.me/{$nomor}?text=" . rawurlencode($pesan);
+        return "https://web.whatsapp.com/send/?phone={$nomor}&text=" . rawurlencode($pesan);
     }
 
     /**
