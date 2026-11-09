@@ -215,10 +215,10 @@
             <thead>
                 <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[10px]">
                     <th class="py-3 px-3 w-10 text-center">No</th>
-                    <th class="py-3 px-4 min-w-[180px]">Warga Pelapor &amp; Kontak</th>
-                    <th class="py-3 px-4 min-w-[200px]">Tempat Usaha Dilaporkan</th>
+                    <th class="py-3 px-4" style="min-width: 180px;">Warga Pelapor &amp; Kontak</th>
+                    <th class="py-3 px-4" style="min-width: 200px;">Tempat Usaha Dilaporkan</th>
                     <th class="py-3 px-3 whitespace-nowrap">Kategori Laporan</th>
-                    <th class="py-3 px-4 min-w-[320px] max-w-md">Keterangan &amp; Catatan Verifikasi</th>
+                    <th class="py-3 px-4" style="min-width: 360px;">Keterangan &amp; Catatan Verifikasi</th>
                     <th class="py-3 px-3 text-center whitespace-nowrap">Status Verifikasi</th>
                     <th class="py-3 px-3 text-center w-36 whitespace-nowrap">Tindakan</th>
                 </tr>
@@ -313,12 +313,12 @@
                         </td>
 
                         <!-- Keterangan & Catatan Verifikasi -->
-                        <td class="py-3 px-4 min-w-[320px] max-w-md">
+                        <td class="py-3 px-4" style="min-width: 360px;">
                             <p class="text-slate-700 text-[11.5px] line-clamp-2" title="{{ $laporan->deskripsi_laporan }}">
                                 "{{ $laporan->deskripsi_laporan }}"
                             </p>
                             @if($laporan->catatan_admin)
-                                <div class="mt-1.5 text-[10.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2 leading-relaxed">
+                                <div class="mt-1.5 text-[10.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2.5 leading-relaxed">
                                     <span class="font-bold text-slate-700">Catatan Admin:</span> {{ $laporan->catatan_admin }}
                                 </div>
                             @endif
