@@ -23,16 +23,6 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Menampilkan Halaman Cetak Laporan Eksekutif Resmi (2 Lembar A4 Portrait).
-     * Terpisah dari dashboard operasional untuk menjamin kesesuaian format naskah dinas.
-     */
-    public function cetakLaporan(): View
-    {
-        $data = $this->getDashboardStats();
-        return view('admin.laporan.eksekutif', $data);
-    }
-
-    /**
      * Mengambil dan mengagregasi data statistik perizinan, spasial, dan sentra wisata.
      */
     private function getDashboardStats(): array

@@ -3,10 +3,137 @@
 @section('title', 'Dashboard Pemetaan Usaha Pariwisata — Dinas Pariwisata Kota Palembang')
 @section('topbar-title', 'Dashboard Pemetaan Usaha')
 
+@section('styles')
+<style>
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 8mm 10mm 10mm 10mm;
+        }
+        aside, header, nav, footer, .no-print {
+            display: none !important;
+        }
+        .md\:pl-64 {
+            padding-left: 0 !important;
+        }
+        main {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+        }
+        main > * + * {
+            margin-top: 8px !important;
+        }
+        body {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            font-size: 8.5pt !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        .print-only {
+            display: block !important;
+        }
+        .print-flex {
+            display: flex !important;
+        }
+        .print-page-break {
+            page-break-before: always !important;
+            break-before: page !important;
+            display: block !important;
+            height: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+        }
+        .shadow-sm, .shadow-md, .shadow-lg, .shadow-xs {
+            box-shadow: none !important;
+        }
+        .border {
+            border-color: #cbd5e1 !important;
+        }
+        .print-avoid-break {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+        .p-5, .p-6 {
+            padding: 7px 10px !important;
+        }
+        .gap-6 {
+            gap: 8px !important;
+        }
+        .gap-4 {
+            gap: 6px !important;
+        }
+        .print-donut-container {
+            height: 120px !important;
+        }
+        .print-chart-sektor {
+            height: 195px !important;
+        }
+        .print-grid-4 {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 6px !important;
+        }
+        .print-grid-2 {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+        }
+        .print-row-1 {
+            display: grid !important;
+            grid-template-columns: 5fr 7fr !important;
+            gap: 8px !important;
+        }
+        .print-row-2 {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px !important;
+        }
+    }
+    .print-only, .print-flex, .print-page-break {
+        display: none;
+    }
+</style>
+@endsection
+
 @section('content')
 
-<!-- Header Toolbar Halaman -->
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+<!-- Header Surat Resmi Kedinasan (Hanya Muncul Saat Print / PDF) -->
+<div class="print-only mb-3">
+    <div class="flex items-center justify-between pb-2">
+        <!-- Logo Kiri: Pemkot Palembang (Dimensi Dikunci Agar Tidak Membesar) -->
+        <img src="{{ asset('images/palembang.png') }}" alt="Logo Pemkot Palembang" style="height: 52px; width: auto;" class="object-contain shrink-0">
+        
+        <!-- Identitas Instansi (Tengah) -->
+        <div class="text-center px-4 flex-1">
+            <h1 class="text-[11px] font-bold uppercase tracking-widest text-slate-800 leading-tight">Pemerintah Kota Palembang</h1>
+            <h2 class="text-sm font-extrabold uppercase text-slate-900 tracking-wide mt-0.5 leading-tight">Dinas Pariwisata</h2>
+            <p class="text-[9.5px] text-slate-600 leading-tight mt-0.5">Jl. Gubernur H. A Bastari, 15 Ulu, Kecamatan Seberang Ulu I, Kota Palembang, Sumatera Selatan 30252</p>
+            <p class="text-[8.5px] text-slate-500 mt-0.5">Laman Resmi: pariwisata.palembang.go.id &bull; Pos-el: dinaspariwisatapalembang@gmail.com</p>
+        </div>
+
+        <!-- Logo Kanan: Charming Palembang (Dimensi Dikunci) -->
+        <img src="{{ asset('images/charmingwarna.png') }}" alt="Logo Charming Palembang" style="height: 38px; width: auto;" class="object-contain shrink-0">
+    </div>
+    
+    <!-- Garis Ganda Kop Surat Kedinasan -->
+    <div class="border-t-2 border-slate-900 mt-0.5"></div>
+    <div class="border-t border-slate-900 mt-0.5 mb-2"></div>
+
+    <!-- Judul Dokumen Laporan & Metadata Resmi -->
+    <div class="text-center mb-1">
+        <h3 class="text-xs font-black uppercase tracking-wider text-slate-900 underline inline-block">Laporan Eksekutif Pemetaan &amp; Situasi Perizinan Usaha Pariwisata</h3>
+        <div class="flex items-center justify-between text-[9px] text-slate-600 mt-1 px-1">
+            <span>Nomor Dokumen: 556/DISPAR/SPASIAL/{{ date('Y') }}</span>
+            <span>Tanggal Cetak: {{ \Carbon\Carbon::now()->isoFormat('D MMMM Y, HH:mm') }} WIB</span>
+            <span>Sifat: Eksekutif Kedinasan</span>
+        </div>
+    </div>
+</div>
+
+<!-- Header Toolbar Halaman (No-Print) -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 no-print">
     <div>
         <div class="flex items-center space-x-2.5">
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Dashboard Pemetaan Usaha Pariwisata</h1>
@@ -22,19 +149,19 @@
     </div>
 
     <div class="flex items-center space-x-2.5">
-        <a href="{{ route('admin.laporan.eksekutif') }}" 
-           target="_blank"
-           class="inline-flex items-center space-x-2 bg-ampera-800 hover:bg-ampera-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs transition duration-150 cursor-pointer">
+        <button type="button" 
+                onclick="window.print()" 
+                class="inline-flex items-center space-x-2 bg-ampera-800 hover:bg-ampera-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs transition duration-150 cursor-pointer">
             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
             <span>Cetak Dokumen</span>
-        </a>
+        </button>
     </div>
 </div>
 
 <!-- 1. Empat Kartu Ringkasan Status Utama Usaha Pariwisata -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 print-grid-4">
     
     <!-- Kartu 1: Total Izin Terdaftar DPMPTSP -->
     <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col justify-between print-avoid-break">
@@ -126,10 +253,10 @@
 </div>
 
 <!-- 2. Profil Skala Usaha & Tingkat Risiko OSS-RBA (Seluruh 2.809 Izin Usaha) -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 print-grid-2">
 
     <!-- Panel 1: Profil Skala Usaha (KBLI) -->
-    <div class="bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+    <div class="bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between print-avoid-break">
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-sm font-bold text-slate-900">Profil Skala Usaha Pariwisata</h2>
@@ -176,7 +303,7 @@
     </div>
 
     <!-- Panel 2: Tingkat Risiko Proyek (OSS-RBA) -->
-    <div class="bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+    <div class="bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between print-avoid-break">
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-sm font-bold text-slate-900">Tingkat Risiko Proyek (OSS-RBA)</h2>
@@ -225,10 +352,10 @@
 </div>
 
 <!-- 3. Baris 1: SITUASI MUTU SPASIAL & PESEBARAN ANTREAN KECAMATAN -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-row-1">
 
     <!-- Grafik 1 (5 Kolom): Situasi Kesiapan Titik Koordinat (Donut Chart) -->
-    <div class="lg:col-span-5 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+    <div class="lg:col-span-5 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between print-avoid-break">
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-sm font-bold text-slate-900">Situasi Kesiapan Titik Koordinat</h2>
@@ -241,7 +368,7 @@
             </p>
 
             <!-- Kontainer Grafik Donat -->
-            <div class="relative h-56 w-full min-w-0">
+            <div class="relative h-56 w-full min-w-0 print-donut-container">
                 <canvas id="chartKesiapan"
                         class="w-full h-full block"
                         data-labels='{!! json_encode($chartKesiapan['labels']) !!}'
@@ -290,7 +417,7 @@
     </div>
 
     <!-- Grafik 2 (7 Kolom): Antrean Seluruh 18 Kecamatan Kota Palembang (Horizontal Bar) -->
-    <div class="lg:col-span-7 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+    <div class="lg:col-span-7 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between print-avoid-break">
         <div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-2">
                 <div>
@@ -304,13 +431,47 @@
                 </span>
             </div>
 
-            <!-- Kontainer Grafik Batang Horizontal dengan Tinggi Cukup untuk 18 Kecamatan -->
-            <div class="relative w-full mt-3 min-w-0" style="height: 460px;">
+            <!-- Kontainer Grafik Batang Horizontal dengan Tinggi Cukup untuk 18 Kecamatan (HANYA AKTIF DI LAYAR WEB MONITOR) -->
+            <div class="relative w-full mt-3 min-w-0 no-print" style="height: 460px;">
                 <canvas id="chartTopKecamatan"
                         class="w-full h-full block"
                         data-labels='{!! json_encode($chartTopKecamatanLabels) !!}'
                         data-unverified='{!! json_encode($chartTopKecamatanUnverified) !!}'
                         data-total='{!! json_encode($chartTopKecamatanTotal) !!}'></canvas>
+            </div>
+
+            <!-- TABEL 2 KOLOM KEDINASAN (HANYA AKTIF SAAT PRINT / PDF, MENGHINDARI GRAFIK MELOROT) -->
+            <div class="print-only mt-2">
+                @php
+                    $listKec = $topKecamatanUnverified;
+                    $half = ceil($listKec->count() / 2);
+                    $col1 = $listKec->slice(0, $half);
+                    $col2 = $listKec->slice($half);
+                @endphp
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                    <div class="space-y-1">
+                        @foreach($col1 as $index => $kec)
+                            <div class="flex items-center justify-between py-0.5 px-1 rounded bg-slate-50 border border-slate-100">
+                                <div class="flex items-center space-x-1 truncate max-w-32">
+                                    <span class="text-[9px] font-mono text-slate-400 w-3 shrink-0">{{ $index + 1 }}.</span>
+                                    <span class="font-medium text-slate-800 truncate">{{ $kec->nama_kecamatan }}</span>
+                                </div>
+                                <span class="font-mono font-bold text-amber-700 shrink-0 ml-1">{{ $kec->unverified_count }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="space-y-1">
+                        @foreach($col2 as $index => $kec)
+                            <div class="flex items-center justify-between py-0.5 px-1 rounded bg-slate-50 border border-slate-100">
+                                <div class="flex items-center space-x-1 truncate max-w-32">
+                                    <span class="text-[9px] font-mono text-slate-400 w-3.5 shrink-0">{{ $half + $index + 1 }}.</span>
+                                    <span class="font-medium text-slate-800 truncate">{{ $kec->nama_kecamatan }}</span>
+                                </div>
+                                <span class="font-mono font-bold text-amber-700 shrink-0 ml-1">{{ $kec->unverified_count }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -319,18 +480,36 @@
                 Kecamatan tertinggi antrean: <strong>Ilir Barat I (220)</strong> dan <strong>Sukarami (185)</strong>
             </div>
             <div class="text-[11px] text-slate-500">
-                Total Antrean Seluruh 18 Kecamatan: <strong>{{ number_format(array_sum($chartTopKecamatanUnverified), 0, ',', '.') }} Izin (100%)</strong>
+                Total Antrean: <strong>{{ number_format(array_sum($chartTopKecamatanUnverified), 0, ',', '.') }} Izin (100%)</strong>
             </div>
         </div>
     </div>
 
 </div>
 
+<!-- Footer Halaman 1 (Hanya Muncul Saat Print / PDF) -->
+<div class="print-only pt-2 mt-3 border-t border-slate-300 flex items-center justify-between text-[9px] text-slate-500">
+    <span>Sistem Informasi Geografis Pemetaan Usaha Pariwisata &mdash; Dinas Pariwisata Kota Palembang</span>
+    <span class="font-bold">Halaman 1 dari 2</span>
+</div>
+
+<!-- Pemisah Halaman Cetak Resmi (Page Break A4) -->
+<div class="print-page-break"></div>
+
+<!-- Header Lanjutan Halaman 2 (Hanya Muncul Saat Print / PDF) -->
+<div class="print-only mb-3 pb-1.5 border-b border-slate-300 flex items-center justify-between text-[9.5px] text-slate-600">
+    <div class="flex items-center space-x-2">
+        <img src="{{ asset('images/palembang.png') }}" alt="Logo Pemkot" style="height: 20px; width: auto;" class="object-contain shrink-0">
+        <span class="font-bold uppercase tracking-wider text-slate-800">Dinas Pariwisata Kota Palembang &mdash; Laporan Eksekutif Pemetaan Usaha</span>
+    </div>
+    <span class="font-bold text-slate-700">Halaman 2 dari 2</span>
+</div>
+
 <!-- 3. Baris 2: KESIAPAN PER KATEGORI USAHA & KETAHANAN LAPANGAN -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-row-2">
 
     <!-- Grafik 3 (6 Kolom): Kesiapan Titik Koordinat per 11 Jenis Usaha (Stacked Bar) -->
-    <div class="lg:col-span-6 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+    <div class="lg:col-span-6 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between print-avoid-break">
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-sm font-bold text-slate-900">Kesiapan Koordinat per 11 Jenis Usaha (KBLI)</h2>
@@ -342,7 +521,7 @@
                 Sebaran tempat usaha yang telah memiliki titik koordinat vs yang masih berupa antrean di setiap subsektor.
             </p>
 
-            <div class="relative h-72 w-full min-w-0">
+            <div class="relative h-72 w-full min-w-0 print-chart-sektor">
                 <canvas id="chartKbli"
                         class="w-full h-full block"
                         data-labels='{!! json_encode($chartKbliLabels) !!}'
@@ -361,7 +540,7 @@
     </div>
 
     <!-- Grafik 4 (6 Kolom): Status Operasional Usaha (Buka vs Tutup per Sektor) (Grouped Bar) -->
-    <div class="lg:col-span-6 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+    <div class="lg:col-span-6 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between print-avoid-break">
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-sm font-bold text-slate-900">Status Operasional Usaha per Sektor</h2>
@@ -373,7 +552,7 @@
                 Perbandingan usaha yang aktif beroperasi vs tutup permanen pada 1.421 titik terverifikasi.
             </p>
 
-            <div class="relative h-72 w-full min-w-0">
+            <div class="relative h-72 w-full min-w-0 print-chart-sektor">
                 <canvas id="chartSurvivalKbli"
                         class="w-full h-full block"
                         data-labels='{!! json_encode($chartKbliLabels) !!}'
@@ -394,7 +573,7 @@
 </div>
 
 <!-- 4. Baris 3: REKAPITULASI PUSAT USAHA WISATA RESMI KOTA PALEMBANG -->
-<div class="bg-white rounded-xl p-5 shadow-xs border border-slate-200">
+<div class="bg-white rounded-xl p-5 shadow-xs border border-slate-200 print-avoid-break">
     <div class="flex items-center justify-between mb-3">
         <div class="flex items-center space-x-2">
             <h2 class="text-sm font-bold text-slate-900">Pusat Usaha Wisata Resmi Kota Palembang</h2>
@@ -444,7 +623,7 @@
                 <span class="mx-1">&bull;</span>
                 <strong class="text-slate-700 font-mono">{{ $konfigurasiAktif->total_noise }} Usaha Mandiri di Luar Sentra (14,2%)</strong>
             </div>
-            <a href="{{ route('beranda') }}" target="_blank" class="text-ampera-800 hover:text-ampera-900 font-semibold text-[11px] inline-flex items-center space-x-1">
+            <a href="{{ route('beranda') }}" target="_blank" class="text-ampera-800 hover:text-ampera-900 font-semibold text-[11px] inline-flex items-center space-x-1 no-print">
                 <span>Lihat Beranda Publik &rarr;</span>
             </a>
         </div>
@@ -453,6 +632,33 @@
             Belum ada konfigurasi klaster resmi yang dikunci oleh Pimpinan Dinas.
         </div>
     @endif
+</div>
+
+<!-- Lembar Pengesahan Tanda Tangan Resmi (Hanya Muncul Saat Print / PDF di Halaman 2) -->
+<div class="print-only mt-4 pt-2 border-t border-slate-300 print-avoid-break">
+    <div class="flex justify-end">
+        <div class="w-72 text-center text-xs text-slate-800">
+            <p>Palembang, {{ \Carbon\Carbon::now()->isoFormat('D MMMM Y') }}</p>
+            <p class="font-bold mt-1">Kepala Dinas Pariwisata Kota Palembang</p>
+            
+            <!-- Ruang Tanda Tangan & Cap Stempel Resmi -->
+            <div class="h-16 flex items-center justify-center text-slate-300 text-[10px] italic">
+                (Ruang Cap Stempel &amp; Tanda Tangan)
+            </div>
+            
+            <!-- Garis Nama Penandatangan Dikosongkan Sesuai Instruksi Pengguna -->
+            <p class="font-bold text-slate-900 underline uppercase tracking-wide">
+                (&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)
+            </p>
+            <p class="text-[11px] text-slate-600 mt-1">NIP. ................................................................</p>
+        </div>
+    </div>
+</div>
+
+<!-- Footer Halaman 2 (Hanya Muncul Saat Print / PDF) -->
+<div class="print-only pt-2 mt-3 border-t border-slate-300 flex items-center justify-between text-[9px] text-slate-500">
+    <span>Sistem Informasi Geografis Pemetaan Usaha Pariwisata &mdash; Dinas Pariwisata Kota Palembang</span>
+    <span class="font-bold">Halaman 2 dari 2 &bull; Dokumen Sah</span>
 </div>
 
 @endsection
@@ -717,6 +923,19 @@ document.addEventListener('DOMContentLoaded', function () {
             if (window.adminChartKbli) window.adminChartKbli.resize();
             if (window.adminChartSurvival) window.adminChartSurvival.resize();
         }, 80);
+    });
+
+    // Penyesuaian instan ukuran grafik saat dialog cetak / print dipanggil
+    window.addEventListener('beforeprint', function () {
+        if (window.adminChartKesiapan) window.adminChartKesiapan.resize();
+        if (window.adminChartKbli) window.adminChartKbli.resize();
+        if (window.adminChartSurvival) window.adminChartSurvival.resize();
+    });
+    window.addEventListener('afterprint', function () {
+        if (window.adminChartKesiapan) window.adminChartKesiapan.resize();
+        if (window.adminChartTopKecamatan) window.adminChartTopKecamatan.resize();
+        if (window.adminChartKbli) window.adminChartKbli.resize();
+        if (window.adminChartSurvival) window.adminChartSurvival.resize();
     });
 
 });
