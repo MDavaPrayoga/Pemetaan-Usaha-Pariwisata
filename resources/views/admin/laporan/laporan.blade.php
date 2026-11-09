@@ -314,22 +314,12 @@
 
                         <!-- Keterangan & Catatan Verifikasi -->
                         <td class="py-3 px-4 min-w-[320px] max-w-md">
-                            <p class="text-slate-800 text-[11.5px] leading-relaxed line-clamp-2" title="{{ $laporan->deskripsi_laporan }}">
+                            <p class="text-slate-700 text-[11.5px] line-clamp-2" title="{{ $laporan->deskripsi_laporan }}">
                                 "{{ $laporan->deskripsi_laporan }}"
                             </p>
                             @if($laporan->catatan_admin)
-                                <div class="mt-2 text-[11px] rounded-lg p-2.5 border leading-relaxed {{ $laporan->status_laporan === 'disetujui' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900' : ($laporan->status_laporan === 'ditolak' ? 'bg-rose-50/80 border-rose-200 text-rose-900' : 'bg-slate-50 border-slate-200 text-slate-700') }}">
-                                    <div class="flex items-center justify-between font-bold text-[10.5px] mb-1 {{ $laporan->status_laporan === 'disetujui' ? 'text-emerald-800' : ($laporan->status_laporan === 'ditolak' ? 'text-rose-800' : 'text-slate-700') }}">
-                                        <span>Catatan Verifikasi Admin:</span>
-                                        @if($laporan->tanggal_verifikasi)
-                                            <span class="font-normal font-mono text-[9.5px] text-slate-400">
-                                                {{ $laporan->tanggal_verifikasi->format('d/m/Y H:i') }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                    <p class="text-[11px] leading-relaxed">
-                                        {{ $laporan->catatan_admin }}
-                                    </p>
+                                <div class="mt-1.5 text-[10.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2 leading-relaxed">
+                                    <span class="font-bold text-slate-700">Catatan Admin:</span> {{ $laporan->catatan_admin }}
                                 </div>
                             @endif
                         </td>
