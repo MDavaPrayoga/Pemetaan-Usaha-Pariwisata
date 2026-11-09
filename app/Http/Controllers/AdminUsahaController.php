@@ -9,6 +9,13 @@ use App\Models\Kbli;
 use App\Models\Kecamatan;
 use Illuminate\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 
 class AdminUsahaController extends Controller
 {
@@ -217,113 +224,176 @@ class AdminUsahaController extends Controller
     }
 
     /**
-     * Mengunduh berkas template CSV standar untuk import data usaha pariwisata.
+     * Mengunduh berkas template Excel (.xlsx) resmi standar dinas untuk import data usaha pariwisata.
      */
     public function unduhTemplate()
     {
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Template Usaha Pariwisata');
+
+        // Header kolom standar sistem
         $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="template_data_usaha_pariwisata.csv"',
+            'A1' => 'nib',
+            'B1' => 'nama_perusahaan',
+            'C1' => 'nama_proyek',
+            'D1' => 'kode_kbli',
+            'E1' => 'nama_kecamatan',
+            'F1' => 'kelurahan',
+            'G1' => 'alamat',
+            'H1' => 'skala_usaha',
+            'I1' => 'uraian_risiko',
+            'J1' => 'tki',
+            'K1' => 'tanggal_pengajuan',
+            'L1' => 'status_operasional',
+            'M1' => 'latitude',
+            'N1' => 'longitude',
         ];
 
-        $callback = function () {
-            $file = fopen('php://output', 'w');
-            // Menulis BOM UTF-8 agar karakter bahasa Indonesia terbaca sempurna di Microsoft Excel
-            fputs($file, "\xEF\xBB\xBF");
+        foreach ($headers as $cell => $val) {
+            $sheet->setCellValue($cell, $val);
+        }
 
-            // Header kolom
-            fputcsv($file, [
-                'nib',
-                'nama_proyek',
-                'nama_perusahaan',
-                'kode_kbli',
-                'nama_kecamatan',
-                'kelurahan',
-                'alamat',
-                'skala_usaha',
-                'uraian_risiko',
-                'tki',
-                'tanggal_pengajuan',
-                'latitude',
-                'longitude',
-                'status_operasional',
-            ]);
+        // Styling baris 1 (Header - Ampera Maroon #8B1E2D, teks putih tebal)
+        $headerRange = 'A1:N1';
+        $sheet->getStyle($headerRange)->getFont()->setBold(true)->setSize(11)->getColor()->setARGB('FFFFFFFF');
+        $sheet->getStyle($headerRange)->getFill()
+            ->setFillType(Fill::FILL_SOLID)
+            ->getStartColor()->setARGB('FF8B1E2D');
+        $sheet->getStyle($headerRange)->getAlignment()
+            ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+            ->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getRowDimension(1)->setRowHeight(28);
 
-            // Contoh baris 1 (Sudah berkoordinat / Verified)
-            fputcsv($file, [
+        // Data contoh pengisian resmi DPMPTSP Kota Palembang (Baris 2, 3, 4)
+        $sampleData = [
+            [
                 '1234567890123',
-                'Restoran Sriwijaya Rasa',
                 'PT Sriwijaya Rasa Kuliner',
+                'Restoran Sriwijaya Rasa',
                 '56101',
                 'Ilir Barat I',
                 'Lorok Pakjo',
                 'Jl. Angkatan 45 No. 12',
                 'Usaha Kecil',
                 'Rendah',
-                '15',
+                15,
                 '2026-01-15',
-                '-2.97864200',
-                '104.74312000',
                 'Buka',
-            ]);
-
-            // Contoh baris 2 (Antrean tanpa titik / Unverified)
-            fputcsv($file, [
+                -2.97864200,
+                104.74312000,
+            ],
+            [
                 '9876543210987',
-                'Kafe Kopi Ampera',
                 'CV Kopi Mandiri Palembang',
+                'Kafe Kopi Ampera',
                 '56303',
                 'Ilir Timur I',
                 '20 Ilir D. I',
                 'Jl. Jenderal Sudirman No. 88',
                 'Usaha Mikro',
                 'Rendah',
-                '5',
+                5,
                 '2026-02-10',
-                '',
-                '',
                 'Buka',
-            ]);
+                '',
+                '',
+            ],
+            [
+                '1122334455667',
+                'CV Tirta Pesona Musi',
+                'Wahana Wisata Musi Riverside',
+                '93293',
+                'Seberang Ulu I',
+                '1 Ulu',
+                'Jl. KH. Azhari No. 45',
+                'Usaha Menengah',
+                'Menengah Rendah',
+                20,
+                '2026-03-01',
+                'Tutup Sementara',
+                -2.99841200,
+                104.76123000,
+            ],
+        ];
 
-            fclose($file);
-        };
+        $rowIdx = 2;
+        foreach ($sampleData as $row) {
+            $sheet->setCellValueExplicit('A' . $rowIdx, $row[0], DataType::TYPE_STRING);
+            $sheet->setCellValue('B' . $rowIdx, $row[1]);
+            $sheet->setCellValue('C' . $rowIdx, $row[2]);
+            $sheet->setCellValueExplicit('D' . $rowIdx, $row[3], DataType::TYPE_STRING);
+            $sheet->setCellValue('E' . $rowIdx, $row[4]);
+            $sheet->setCellValue('F' . $rowIdx, $row[5]);
+            $sheet->setCellValue('G' . $rowIdx, $row[6]);
+            $sheet->setCellValue('H' . $rowIdx, $row[7]);
+            $sheet->setCellValue('I' . $rowIdx, $row[8]);
+            $sheet->setCellValue('J' . $rowIdx, $row[9]);
+            $sheet->setCellValueExplicit('K' . $rowIdx, $row[10], DataType::TYPE_STRING);
+            $sheet->setCellValue('L' . $rowIdx, $row[11]);
+            if ($row[12] !== '') {
+                $sheet->setCellValue('M' . $rowIdx, $row[12]);
+            }
+            if ($row[13] !== '') {
+                $sheet->setCellValue('N' . $rowIdx, $row[13]);
+            }
+            $sheet->getRowDimension($rowIdx)->setRowHeight(20);
+            $rowIdx++;
+        }
 
-        return response()->stream($callback, 200, $headers);
+        // Garis batas tabel tipis
+        $sheet->getStyle('A1:N' . ($rowIdx - 1))->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setARGB('FFCBD5E1');
+
+        // Penyesuaian lebar kolom otomatis
+        foreach (range('A', 'N') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, 'template_data_usaha_pariwisata.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'max-age=0',
+        ]);
     }
 
     /**
-     * Memproses berkas impor CSV data usaha baru dengan pemilahan otomatis verified vs unverified.
+     * Memproses berkas impor Excel (.xlsx/.xls) atau CSV data usaha baru dengan pemilahan otomatis verified vs unverified.
      */
     public function import(Request $request): RedirectResponse
     {
         $request->validate([
-            'file_import' => 'required|file|mimes:csv,txt|max:10240',
+            'file_import' => 'required|file|mimes:xlsx,xls,csv,txt|max:20480',
         ], [
-            'file_import.required' => 'Pilih berkas CSV template yang akan diimpor.',
-            'file_import.mimes' => 'Format berkas harus berupa CSV (.csv).',
-            'file_import.max' => 'Ukuran berkas maksimal adalah 10 MB.',
+            'file_import.required' => 'Pilih berkas Excel (.xlsx) atau CSV template yang akan diimpor.',
+            'file_import.mimes' => 'Format berkas harus berupa Excel (.xlsx, .xls) atau CSV (.csv).',
+            'file_import.max' => 'Ukuran berkas maksimal adalah 20 MB.',
         ]);
 
         $file = $request->file('file_import');
-        $handle = fopen($file->getRealPath(), 'r');
 
-        // Lewati BOM UTF-8 jika ada
-        $bom = fread($handle, 3);
-        if ($bom !== "\xEF\xBB\xBF") {
-            rewind($handle);
+        try {
+            $spreadsheet = IOFactory::load($file->getRealPath());
+            $sheet = $spreadsheet->getActiveSheet();
+            $rows = $sheet->toArray(null, true, false, false);
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal membaca berkas: ' . $e->getMessage());
         }
 
-        // Baca baris header
-        $header = fgetcsv($handle);
-        if (!$header) {
-            fclose($handle);
-            return redirect()->back()->with('error', 'Berkas CSV kosong atau tidak memiliki header.');
+        if (empty($rows) || count($rows) < 2) {
+            return redirect()->back()->with('error', 'Berkas Excel kosong atau tidak memiliki baris data.');
         }
 
-        // Normalisasi nama kolom header
-        $header = array_map(function ($col) {
-            return strtolower(trim(preg_replace('/[^a-zA-Z0-9_]/', '', str_replace(' ', '_', $col))));
-        }, $header);
+        // Normalisasi header kolom
+        $rawHeader = $rows[0];
+        $headerMap = [];
+        foreach ($rawHeader as $index => $colName) {
+            $cleaned = strtolower(trim(preg_replace('/[^a-zA-Z0-9_]/', '', str_replace(' ', '_', (string) $colName))));
+            if (!empty($cleaned)) {
+                $headerMap[$cleaned] = $index;
+            }
+        }
 
         // Cache KBLI dan Kecamatan untuk lookup cepat
         $kbliMapByCode = Kbli::pluck('id_kbli', 'kode_kbli')->toArray();
@@ -344,41 +414,62 @@ class AdminUsahaController extends Controller
         $countVerified = 0;
         $countUnverified = 0;
 
-        while (($row = fgetcsv($handle)) !== false) {
-            if (empty(array_filter($row))) {
-                continue; // Lewati baris kosong
+        // Helper pengambil nilai sel
+        $getValue = function (array $row, array $candidateKeys) use ($headerMap) {
+            foreach ($candidateKeys as $key) {
+                if (isset($headerMap[$key]) && isset($row[$headerMap[$key]])) {
+                    $val = trim((string) $row[$headerMap[$key]]);
+                    if ($val !== '') {
+                        return $val;
+                    }
+                }
+            }
+            return null;
+        };
+
+        // Mulai pembacaan dari baris 1 (setelah header)
+        for ($i = 1; $i < count($rows); $i++) {
+            $row = $rows[$i];
+
+            // Abaikan baris kosong total
+            $nonEmptyCells = array_filter($row, function ($val) {
+                return $val !== null && trim((string) $val) !== '';
+            });
+            if (empty($nonEmptyCells)) {
+                continue;
             }
 
-            $data = array_combine(array_slice($header, 0, count($row)), $row);
-
-            $nib = trim($data['nib'] ?? '0');
-            $namaProyek = trim($data['nama_proyek'] ?? ($data['nama_usaha'] ?? 'Usaha Tanpa Nama'));
-            $namaPerusahaan = trim($data['nama_perusahaan'] ?? $namaProyek);
+            $nib = $getValue($row, ['nib']) ?? '0';
+            $namaProyek = $getValue($row, ['nama_proyek', 'nama_usaha', 'proyek']) ?? 'Usaha Pariwisata Tanpa Nama';
+            $namaPerusahaan = $getValue($row, ['nama_perusahaan', 'perusahaan']) ?? $namaProyek;
 
             // Lookup KBLI
-            $kodeKbli = trim($data['kode_kbli'] ?? ($data['kbli'] ?? ''));
+            $kodeKbli = $getValue($row, ['kode_kbli', 'kbli']) ?? '';
             $idKbli = $kbliMapByCode[$kodeKbli] ?? ($kbliMapByTitle[strtolower($kodeKbli)] ?? $defaultKbliId);
 
             // Lookup Kecamatan
-            $namaKec = strtolower(trim($data['nama_kecamatan'] ?? ($data['kecamatan'] ?? '')));
+            $namaKec = strtolower($getValue($row, ['nama_kecamatan', 'kecamatan']) ?? '');
             $idKecamatan = $kecamatanMap[$namaKec] ?? $defaultKecamatanId;
 
-            $kelurahan = trim($data['kelurahan'] ?? '');
-            $alamat = trim($data['alamat'] ?? '');
-            $skalaUsaha = trim($data['skala_usaha'] ?? 'Usaha Mikro');
-            $uraianRisiko = trim($data['uraian_risiko'] ?? 'Rendah');
-            $tki = (int) ($data['tki'] ?? 0);
-            $tanggalPengajuan = trim($data['tanggal_pengajuan'] ?? date('Y-m-d'));
+            $kelurahan = $getValue($row, ['kelurahan']) ?? '';
+            $alamat = $getValue($row, ['alamat', 'alamat_lengkap']) ?? '';
+            $skalaUsaha = $getValue($row, ['skala_usaha', 'skala']) ?? 'Usaha Mikro';
+            $uraianRisiko = $getValue($row, ['uraian_risiko', 'risiko']) ?? 'Rendah';
+            $tki = (int) ($getValue($row, ['tki', 'tenaga_kerja']) ?? 0);
+            $tanggalPengajuan = $getValue($row, ['tanggal_pengajuan', 'tanggal']) ?? date('Y-m-d');
 
-            // Status operasional (hanya 3 status resmi)
-            $statusOp = trim($data['status_operasional'] ?? 'Buka');
+            // Status operasional (hanya 3 status resmi: Buka, Tutup Sementara, Tutup Permanen)
+            $statusOp = $getValue($row, ['status_operasional', 'status']) ?? 'Buka';
             if (!in_array($statusOp, ['Buka', 'Tutup Sementara', 'Tutup Permanen'])) {
                 $statusOp = 'Buka';
             }
 
             // Koordinat Spasial
-            $lat = !empty($data['latitude']) && is_numeric($data['latitude']) ? (float) $data['latitude'] : null;
-            $lng = !empty($data['longitude']) && is_numeric($data['longitude']) ? (float) $data['longitude'] : null;
+            $latRaw = $getValue($row, ['latitude', 'lat']);
+            $lngRaw = $getValue($row, ['longitude', 'long', 'lng']);
+
+            $lat = ($latRaw !== null && is_numeric($latRaw)) ? (float) $latRaw : null;
+            $lng = ($lngRaw !== null && is_numeric($lngRaw)) ? (float) $lngRaw : null;
 
             if ($lat !== null && $lng !== null && $lat != 0 && $lng != 0) {
                 $statusSpasial = 'verified';
@@ -412,8 +503,6 @@ class AdminUsahaController extends Controller
             $countTotal++;
         }
 
-        fclose($handle);
-
-        return redirect()->route('admin.usaha.index')->with('success', "Berhasil mengimpor {$countTotal} data perizinan ({$countVerified} berkoordinat GPS terverifikasi, {$countUnverified} antrean belum berkoordinat).");
+        return redirect()->route('admin.usaha.index')->with('success', "Berhasil mengimpor {$countTotal} data perizinan dari berkas Excel ({$countVerified} berkoordinat GPS terverifikasi, {$countUnverified} antrean belum berkoordinat).");
     }
 }

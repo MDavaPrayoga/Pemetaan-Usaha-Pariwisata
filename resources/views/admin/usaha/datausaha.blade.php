@@ -42,21 +42,21 @@
     <!-- Tombol Aksi Header: Template, Impor, Tambah Baru -->
     <div class="flex items-center space-x-2 flex-wrap gap-y-2">
         
-        <!-- Tombol Unduh Template CSV -->
+        <!-- Tombol Unduh Template Excel (.xlsx) -->
         <a href="{{ route('admin.usaha.template') }}" 
-           class="inline-flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 transition duration-150"
-           title="Unduh format template CSV standar untuk Microsoft Excel">
-            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+           class="inline-flex items-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-200 transition duration-150"
+           title="Unduh format template resmi Microsoft Excel (.xlsx)">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <span class="hidden sm:inline">Unduh Template</span>
+            <span class="hidden sm:inline">Template Excel (.xlsx)</span>
         </a>
 
         <!-- Tombol Buka Modal Impor Berkas -->
         <button type="button" 
                 onclick="openModalImport()" 
                 class="inline-flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 transition duration-150 cursor-pointer"
-                title="Impor data perizinan baru dari berkas CSV/Excel">
+                title="Impor data perizinan baru dari berkas Excel (.xlsx) atau CSV">
             <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
@@ -1003,27 +1003,27 @@
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
                     <p class="font-bold text-slate-800">Petunjuk Format Berkas:</p>
                     <ul class="list-disc list-inside space-y-1 text-slate-600 pl-1 text-[11px]">
-                        <li>Berkas harus berekstensi <strong>.CSV</strong> (dapat dibuat dengan *Save As CSV* di Microsoft Excel).</li>
+                        <li>Berkas dapat berupa format Microsoft Excel (<strong>.xlsx</strong> / <strong>.xls</strong>) atau <strong>.csv</strong>.</li>
                         <li>Gunakan susunan kolom sesuai template resmi yang telah disediakan.</li>
                         <li>Baris yang memiliki koordinat Latitude &amp; Longitude otomatis masuk sebagai <strong>Terverifikasi</strong>.</li>
                         <li>Baris tanpa koordinat otomatis masuk sebagai antrean <strong>Belum Berkoordinat</strong>.</li>
                     </ul>
                     <div class="pt-1">
-                        <a href="{{ route('admin.usaha.template') }}" class="text-ampera-800 hover:underline font-bold text-xs inline-flex items-center space-x-1">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                            <span>Unduh Berkas Template CSV Resmi</span>
+                        <a href="{{ route('admin.usaha.template') }}" class="text-emerald-700 hover:underline font-bold text-xs inline-flex items-center space-x-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                            <span>Unduh Berkas Template Excel (.xlsx) Resmi</span>
                         </a>
                     </div>
                 </div>
 
                 <div>
-                    <label for="file_import" class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Berkas CSV Data Perizinan <span class="text-rose-500">*</span></label>
+                    <label for="file_import" class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Berkas Excel / CSV Data Perizinan <span class="text-rose-500">*</span></label>
                     <input type="file" 
                            id="file_import" 
                            name="file_import" 
                            required 
-                           accept=".csv,.txt"
-                           class="w-full text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-ampera-50 file:text-ampera-800 hover:file:bg-ampera-100 border border-slate-300 rounded-xl p-1 bg-white cursor-pointer">
+                           accept=".xlsx,.xls,.csv,.txt"
+                           class="w-full text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100 border border-slate-300 rounded-xl p-1 bg-white cursor-pointer">
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
