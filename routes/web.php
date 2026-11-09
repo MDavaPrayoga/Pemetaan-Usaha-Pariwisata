@@ -6,6 +6,7 @@ use App\Http\Controllers\PetaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminUsahaController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminLaporanController;
 
 // Halaman 1 Publik: Beranda & Statistik Pariwisata
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
@@ -52,10 +53,11 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/usaha/{id}/koordinat', [AdminUsahaController::class, 'updateKoordinat'])->name('usaha.update-koordinat')->middleware('role:admin');
     Route::delete('/usaha/{id}', [AdminUsahaController::class, 'destroy'])->name('usaha.destroy')->middleware('role:admin');
 
-    // Halaman 6: Kanal Partisipasi Pemutakhiran Data & Notifikasi Verifikasi Warga (VGI)
-    Route::get('/notifikasi', function () {
-        return redirect()->route('admin.dashboard')->with('info', 'Halaman Notifikasi & Validasi Warga akan dibuka pada tahapan berikutnya.');
-    })->name('notifikasi.index');
+    // Halaman 6: Kanal Partisipasi Pemutakhiran Data & Notifikasi Verifikasi Warga
+    Route::get('/notifikasi', [AdminLaporanController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/{id}/setujui', [AdminLaporanController::class, 'setujui'])->name('notifikasi.setujui');
+    Route::post('/notifikasi/{id}/tolak', [AdminLaporanController::class, 'tolak'])->name('notifikasi.tolak');
+    Route::delete('/notifikasi/{id}', [AdminLaporanController::class, 'destroy'])->name('notifikasi.destroy');
 
     // Halaman 7: Kelola Akun Pimpinan & Staf Administrator (Khusus Admin)
     Route::get('/pengguna', function () {

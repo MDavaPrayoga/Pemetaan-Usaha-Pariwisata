@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use App\Models\UsahaPariwisata;
+use App\Models\LaporanUsaha;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,9 +22,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Berbagi metrik global jumlah usaha terverifikasi ke seluruh layout
+        // Berbagi metrik global jumlah usaha terverifikasi ke seluruh layout publik
         View::composer('layouts.app', function ($view) {
             $view->with('globalTotalVerified', UsahaPariwisata::verified()->count());
+        });
+
+        // Berbagi metrik jumlah laporan menunggu verifikasi ke seluruh layout admin
+        View::composer('layouts.admin', function ($view) {
+            $view->with('totalLaporanMenunggu', LaporanUsaha::menunggu()->count());
         });
     }
 }
