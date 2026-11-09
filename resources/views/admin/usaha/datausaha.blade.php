@@ -1254,7 +1254,7 @@
 
     <div class="flex min-h-screen items-center justify-center p-4">
         
-        <div class="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
             
             <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div class="flex items-center space-x-2.5">
@@ -1263,9 +1263,12 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                         </svg>
                     </div>
-                    <h3 id="modal-import-title" class="text-sm font-bold text-slate-900">
-                        Impor Data Usaha Pariwisata
-                    </h3>
+                    <div>
+                        <h3 id="modal-import-title" class="text-sm font-bold text-slate-900">
+                            Impor Data Usaha Pariwisata
+                        </h3>
+                        <p class="text-[11px] text-slate-500">Unggah berkas spreadsheet Excel atau CSV perizinan DPMPTSP</p>
+                    </div>
                 </div>
                 <button type="button" onclick="closeModalImport()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -1275,30 +1278,69 @@
             <form action="{{ route('admin.usaha.import') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
                 @csrf
 
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
-                    <p class="font-bold text-slate-800">Petunjuk Format Berkas:</p>
-                    <ul class="list-disc list-inside space-y-1 text-slate-600 pl-1 text-[11px]">
-                        <li>Berkas dapat berupa format Microsoft Excel (<strong>.xlsx</strong> / <strong>.xls</strong>) atau <strong>.csv</strong>.</li>
-                        <li>Gunakan susunan kolom sesuai template resmi yang telah disediakan.</li>
-                        <li>Baris yang memiliki koordinat Latitude &amp; Longitude otomatis masuk sebagai <strong>Terverifikasi</strong>.</li>
-                        <li>Baris tanpa koordinat otomatis masuk sebagai antrean <strong>Belum Berkoordinat</strong>.</li>
-                    </ul>
-                    <div class="pt-1">
-                        <a href="{{ route('admin.usaha.template') }}" class="text-emerald-700 hover:underline font-bold text-xs inline-flex items-center space-x-1">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                            <span>Unduh Berkas Template Excel (.xlsx) Resmi</span>
-                        </a>
+                <!-- Unduh Berkas Template Resmi -->
+                <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-bold text-emerald-900">Belum memiliki format berkas yang pas?</div>
+                        <div class="text-[11px] text-emerald-700 mt-0.5">Template hanya memuat baris header kolom resmi (baris data bersih kosong dan siap diisi langsung).</div>
                     </div>
+                    <a href="{{ route('admin.usaha.template') }}" 
+                       class="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-xs shrink-0 cursor-pointer">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Unduh Template (.xlsx)</span>
+                    </a>
                 </div>
 
+                <!-- Panduan Cara Pengisian Ringkas & Mudah Dimengerti -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-ampera-800"></span>
+                        <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Panduan Pengisian Kolom Excel</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+                        <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                            <span class="font-bold text-slate-800 block">NIB &amp; Nama Usaha</span>
+                            <span class="text-slate-500">Isikan 13 digit angka NIB resmi dan nama proyek/usaha yang tertera pada dokumen OSS.</span>
+                        </div>
+                        <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                            <span class="font-bold text-slate-800 block">Kode KBLI (5 Digit)</span>
+                            <span class="text-slate-500">Contoh: <strong>55110</strong> (Hotel Bintang), <strong>56101</strong> (Restoran), <strong>56303</strong> (Kafe), <strong>93293</strong> (Arena Permainan).</span>
+                        </div>
+                        <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                            <span class="font-bold text-slate-800 block">Kecamatan &amp; Kelurahan</span>
+                            <span class="text-slate-500">Tuliskan salah satu dari 18 kecamatan resmi Kota Palembang (contoh: <em>Ilir Barat I</em>, <em>Bukitkecil</em>).</span>
+                        </div>
+                        <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                            <span class="font-bold text-slate-800 block">Status Operasional Lapangan</span>
+                            <span class="text-slate-500">Wajib diisi salah satu dari 3 pilihan: <strong>Buka</strong>, <strong>Tutup Sementara</strong>, atau <strong>Tutup Permanen</strong>.</span>
+                        </div>
+                        <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                            <span class="font-bold text-slate-800 block">Tanggal Pengajuan</span>
+                            <span class="text-slate-500">Gunakan format tanggal standar: <strong>YYYY-MM-DD</strong> (contoh: <em>2026-01-15</em>).</span>
+                        </div>
+                        <div class="p-2.5 bg-white rounded-lg border border-slate-200">
+                            <span class="font-bold text-slate-800 block">Koordinat (Latitude &amp; Longitude)</span>
+                            <span class="text-slate-500">Angka desimal GPS (contoh: <em>-2.983642</em> dan <em>104.759410</em>). <strong>Kosongkan jika belum ada titik fisik</strong>.</span>
+                        </div>
+                    </div>
+
+                    <p class="text-[10.5px] text-slate-500 italic pt-1 border-t border-slate-200/70">
+                        Catatan: Baris yang memiliki koordinat lengkap otomatis berstatus <strong>Terverifikasi GPS</strong>. Baris tanpa koordinat otomatis masuk antrean <strong>Belum Berkoordinat</strong> untuk ditentukan titiknya di peta admin.
+                    </p>
+                </div>
+
+                <!-- Input Unggah Berkas -->
                 <div>
-                    <label for="file_import" class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Berkas Excel / CSV Data Perizinan <span class="text-rose-500">*</span></label>
+                    <label for="file_import" class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Berkas Excel / CSV yang Ingin Diimpor <span class="text-rose-500">*</span></label>
                     <input type="file" 
                            id="file_import" 
                            name="file_import" 
                            required 
                            accept=".xlsx,.xls,.csv,.txt"
-                           class="w-full text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100 border border-slate-300 rounded-xl p-1 bg-white cursor-pointer">
+                           class="w-full text-xs file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-ampera-50 file:text-ampera-800 hover:file:bg-ampera-100 border border-slate-300 rounded-xl p-1 bg-white cursor-pointer">
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">

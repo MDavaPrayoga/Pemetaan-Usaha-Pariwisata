@@ -322,100 +322,10 @@ class AdminUsahaController extends Controller
             ->setVertical(Alignment::VERTICAL_CENTER);
         $sheet->getRowDimension(1)->setRowHeight(28);
 
-        // Data contoh pengisian resmi DPMPTSP Kota Palembang (Baris 2, 3, 4)
-        $sampleData = [
-            [
-                '1234567890123',
-                'PT Sriwijaya Rasa Kuliner',
-                'Perseroan Terbatas (PT)',
-                'PMDN',
-                'Restoran Sriwijaya Rasa',
-                'Utama',
-                '56101',
-                'Restoran',
-                'Ilir Barat I',
-                'Lorok Pakjo',
-                'Jl. Angkatan 45 No. 12',
-                'Usaha Kecil',
-                'Rendah',
-                15,
-                '2026-01-15',
-                'Buka',
-                -2.97864200,
-                104.74312000,
-            ],
-            [
-                '9876543210987',
-                'CV Kopi Mandiri Palembang',
-                'Persekutuan Komanditer (CV)',
-                'PMDN',
-                'Kafe Kopi Ampera',
-                'Utama',
-                '56303',
-                'Rumah Minum / Kafe',
-                'Ilir Timur I',
-                '20 Ilir D. I',
-                'Jl. Jenderal Sudirman No. 88',
-                'Usaha Mikro',
-                'Rendah',
-                5,
-                '2026-02-10',
-                'Buka',
-                '',
-                '',
-            ],
-            [
-                '1122334455667',
-                'CV Tirta Pesona Musi',
-                'Persekutuan Komanditer (CV)',
-                'PMDN',
-                'Wahana Wisata Musi Riverside',
-                'Pendukung',
-                '93293',
-                'Daya Tarik Wisata',
-                'Seberang Ulu I',
-                '1 Ulu',
-                'Jl. KH. Azhari No. 45',
-                'Usaha Menengah',
-                'Menengah Rendah',
-                20,
-                '2026-03-01',
-                'Tutup Sementara',
-                -2.99841200,
-                104.76123000,
-            ],
-        ];
+        // Garis batas header tipis
+        $sheet->getStyle($headerRange)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setARGB('FFCBD5E1');
 
-        $rowIdx = 2;
-        foreach ($sampleData as $row) {
-            $sheet->setCellValueExplicit('A' . $rowIdx, $row[0], DataType::TYPE_STRING);
-            $sheet->setCellValue('B' . $rowIdx, $row[1]);
-            $sheet->setCellValue('C' . $rowIdx, $row[2]);
-            $sheet->setCellValue('D' . $rowIdx, $row[3]);
-            $sheet->setCellValue('E' . $rowIdx, $row[4]);
-            $sheet->setCellValue('F' . $rowIdx, $row[5]);
-            $sheet->setCellValueExplicit('G' . $rowIdx, $row[6], DataType::TYPE_STRING);
-            $sheet->setCellValue('H' . $rowIdx, $row[7]);
-            $sheet->setCellValue('I' . $rowIdx, $row[8]);
-            $sheet->setCellValue('J' . $rowIdx, $row[9]);
-            $sheet->setCellValue('K' . $rowIdx, $row[10]);
-            $sheet->setCellValue('L' . $rowIdx, $row[11]);
-            $sheet->setCellValue('M' . $rowIdx, $row[12]);
-            $sheet->setCellValue('N' . $rowIdx, $row[13]);
-            $sheet->setCellValueExplicit('O' . $rowIdx, $row[14], DataType::TYPE_STRING);
-            $sheet->setCellValue('P' . $rowIdx, $row[15]);
-            if ($row[16] !== '') {
-                $sheet->setCellValue('Q' . $rowIdx, $row[16]);
-            }
-            if ($row[17] !== '') {
-                $sheet->setCellValue('R' . $rowIdx, $row[17]);
-            }
-            $sheet->getRowDimension($rowIdx)->setRowHeight(20);
-            $rowIdx++;
-        }
-
-        // Garis batas tabel tipis
-        $sheet->getStyle('A1:R' . ($rowIdx - 1))->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setARGB('FFCBD5E1');
+        // Baris 2 ke bawah dibiarkan bersih (kosong) agar pengguna langsung mengisi data riil tanpa risiko data contoh fiktif terimpor
 
         // Penyesuaian lebar kolom otomatis
         foreach (range('A', 'R') as $col) {
@@ -448,7 +358,7 @@ class AdminUsahaController extends Controller
 
         try {
             $spreadsheet = IOFactory::load($file->getRealPath());
-            $sheet = $spreadsheet->getActiveSheet();
+            $sheet = $spreadsheet->getSheet(0); // Selalu membaca Sheet pertama (Indeks 0) secara aman
             $rows = $sheet->toArray(null, true, false, false);
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Gagal membaca berkas: ' . $e->getMessage());
@@ -514,6 +424,12 @@ class AdminUsahaController extends Controller
 
             $nib = $getValue($row, ['nib']) ?? '0';
             $namaProyek = $getValue($row, ['nama_proyek', 'nama_usaha', 'proyek']) ?? 'Usaha Pariwisata Tanpa Nama';
+
+            // Proteksi data contoh: lewati secara otomatis jika terdeteksi data dummy/contoh lama
+            if (in_array($nib, ['1234567890123', '9876543210987', '1122334455667']) || str_contains(strtolower($namaProyek), '[contoh]')) {
+                continue;
+            }
+
             $namaPerusahaan = $getValue($row, ['nama_perusahaan', 'perusahaan']) ?? $namaProyek;
             $jenisPerusahaan = $getValue($row, ['jenis_perusahaan', 'uraian_jenis_perusahaan', 'bentuk_usaha']) ?? 'Perorangan';
             $statusModal = $getValue($row, ['status_penanaman_modal', 'uraian_status_penanaman_modal', 'penanaman_modal', 'modal']) ?? 'PMDN';
