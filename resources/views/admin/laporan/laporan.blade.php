@@ -252,8 +252,10 @@
                                     </a>
                                 @elseif($laporan->email_link)
                                     <a href="{{ $laporan->email_link }}" 
+                                       target="_blank" 
+                                       rel="noopener noreferrer"
                                        class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold border border-blue-200 transition"
-                                       title="Kirim email konfirmasi ke pelapor">
+                                       title="Buka Gmail untuk kirim email konfirmasi ke pelapor">
                                         <svg class="w-3 h-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                         </svg>
@@ -511,8 +513,10 @@
                                 </a>
                                 <a id="detail-lap-email-btn" 
                                    href="#" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer"
                                    class="hidden items-center space-x-1 px-2 py-0.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-bold shadow-xs transition"
-                                   title="Kirim Email ke Pelapor">
+                                   title="Buka Gmail untuk Kirim Email ke Pelapor">
                                     <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                     </svg>

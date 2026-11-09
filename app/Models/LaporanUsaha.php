@@ -128,7 +128,7 @@ class LaporanUsaha extends Model
     }
 
     /**
-     * Menghasilkan tautan mailto dengan subjek dan draf isi pesan konfirmasi resmi dinas.
+     * Menghasilkan tautan langsung Gmail Web Compose dengan penerima, subjek, dan draf isi pesan konfirmasi resmi dinas.
      */
     public function getEmailLinkAttribute(): ?string
     {
@@ -143,7 +143,7 @@ class LaporanUsaha extends Model
         $subjek = "Konfirmasi Laporan Pemutakhiran Data Usaha '{$namaUsaha}' - Dinas Pariwisata Kota Palembang";
         $pesan = "Halo Bapak/Ibu {$namaPelapor},\n\nKami dari Dinas Kebudayaan dan Pariwisata Kota Palembang ingin mengonfirmasi terkait laporan pemutakhiran data tempat usaha '{$namaUsaha}' yang Anda kirimkan melalui portal WebGIS Pariwisata Palembang.\n\nApakah kami dapat meminta penjelasan atau dokumentasi tambahan mengenai kondisi faktual lokasi tersebut di lapangan?\n\nTerima kasih atas partisipasi dan kepedulian Anda terhadap sektor pariwisata Kota Palembang.\n\nSalam hormat,\nDinas Kebudayaan dan Pariwisata Kota Palembang";
 
-        return "mailto:{$email}?subject=" . rawurlencode($subjek) . "&body=" . rawurlencode($pesan);
+        return "https://mail.google.com/mail/?view=cm&fs=1&to=" . rawurlencode($email) . "&su=" . rawurlencode($subjek) . "&body=" . rawurlencode($pesan);
     }
 }
 
