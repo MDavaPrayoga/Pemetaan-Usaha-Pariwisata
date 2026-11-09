@@ -306,12 +306,22 @@
                             <div class="font-bold text-slate-900 leading-snug">
                                 {{ $usaha->nama_proyek }}
                             </div>
-                            <div class="text-[11px] text-slate-500 mt-0.5 flex items-center space-x-1.5 flex-wrap">
-                                <span class="font-mono text-slate-600">NIB: {{ $usaha->nib }}</span>
-                                @if($usaha->skala_usaha)
-                                    <span>&bull;</span>
-                                    <span class="px-1.5 py-0.2 rounded text-[9.5px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                                        {{ $usaha->skala_usaha }}
+                            @if($usaha->nama_perusahaan && $usaha->nama_perusahaan !== $usaha->nama_proyek)
+                                <div class="text-[11px] text-slate-600 font-medium truncate max-w-xs mt-0.5" title="{{ $usaha->nama_perusahaan }}">
+                                    {{ $usaha->nama_perusahaan }}
+                                </div>
+                            @endif
+                            <div class="text-[11px] text-slate-500 mt-1 flex items-center space-x-1.5 flex-wrap gap-y-1">
+                                <span class="font-mono text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200">NIB: {{ $usaha->nib }}</span>
+                                <span class="px-1.5 py-0.2 rounded text-[9.5px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                    {{ $usaha->jenis_perusahaan ?? 'Perorangan' }}
+                                </span>
+                                <span class="px-1.5 py-0.2 rounded text-[9.5px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                    {{ $usaha->status_penanaman_modal ?? 'PMDN' }}
+                                </span>
+                                @if($usaha->jenis_proyek && $usaha->jenis_proyek !== 'Utama')
+                                    <span class="px-1.5 py-0.2 rounded text-[9.5px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                        {{ $usaha->jenis_proyek }}
                                     </span>
                                 @endif
                             </div>
@@ -322,15 +332,28 @@
                             <span class="inline-block px-2 py-0.5 bg-slate-100 rounded-md text-[11px] font-semibold text-slate-800 border border-slate-200">
                                 {{ $usaha->kbli->judul_kbli ?? '-' }}
                             </span>
+                            <div class="text-[10px] text-slate-500 font-mono mt-0.5">
+                                Kode: {{ $usaha->kbli->kode_kbli ?? '-' }}
+                            </div>
                         </td>
 
                         <!-- Kecamatan & Alamat -->
                         <td class="py-3 px-3 text-slate-600 max-w-xs">
                             <div class="font-semibold text-slate-800 text-[11.5px]">
                                 {{ $usaha->kecamatan->nama_kecamatan ?? '-' }}
+                                @if($usaha->kelurahan)
+                                    <span class="text-slate-500 font-normal">&bull; Kel. {{ $usaha->kelurahan }}</span>
+                                @endif
                             </div>
                             <div class="text-[11px] text-slate-500 truncate mt-0.5" title="{{ $usaha->alamat }}">
                                 {{ $usaha->alamat ?: 'Alamat belum tercatat lengkap' }}
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-1 flex items-center space-x-1.5 flex-wrap">
+                                <span>{{ $usaha->skala_usaha ?: 'Usaha Mikro' }}</span>
+                                <span>&bull;</span>
+                                <span>Risiko: {{ $usaha->uraian_risiko ?: 'Rendah' }}</span>
+                                <span>&bull;</span>
+                                <span>TKI: {{ $usaha->tki ?: '0' }} org</span>
                             </div>
                         </td>
 
@@ -372,6 +395,39 @@
                         <td class="py-3 px-3 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center space-x-1.5">
                                 
+                                <!-- Tombol Lihat Detail Informasi Usaha -->
+                                <button type="button" 
+                                        onclick="openModalDetail(this)"
+                                        data-id="{{ $usaha->id_usaha }}"
+                                        data-nib="{{ $usaha->nib }}"
+                                        data-proyek="{{ $usaha->nama_proyek }}"
+                                        data-perusahaan="{{ $usaha->nama_perusahaan }}"
+                                        data-jenis-perusahaan="{{ $usaha->jenis_perusahaan ?? 'Perorangan' }}"
+                                        data-status-modal="{{ $usaha->status_penanaman_modal ?? 'PMDN' }}"
+                                        data-jenis-proyek="{{ $usaha->jenis_proyek ?? 'Utama' }}"
+                                        data-kbli-judul="{{ $usaha->kbli->judul_kbli ?? '-' }}"
+                                        data-kbli-kode="{{ $usaha->kbli->kode_kbli ?? '-' }}"
+                                        data-kbli-sektor="{{ $usaha->kbli->sektor_pembina ?? 'Kementerian Pariwisata' }}"
+                                        data-kecamatan="{{ $usaha->kecamatan->nama_kecamatan ?? '-' }}"
+                                        data-kelurahan="{{ $usaha->kelurahan ?: '-' }}"
+                                        data-skala="{{ $usaha->skala_usaha ?: 'Usaha Mikro' }}"
+                                        data-risiko="{{ $usaha->uraian_risiko ?: 'Rendah' }}"
+                                        data-alamat="{{ $usaha->alamat ?: 'Alamat belum tercatat lengkap' }}"
+                                        data-tki="{{ $usaha->tki ?: '0' }}"
+                                        data-tanggal="{{ $usaha->tanggal_pengajuan ?: '-' }}"
+                                        data-lat="{{ $usaha->latitude ?? '' }}"
+                                        data-lng="{{ $usaha->longitude ?? '' }}"
+                                        data-status-spasial="{{ $usaha->status_spasial }}"
+                                        data-status="{{ $usaha->status_operasional ?? 'Buka' }}"
+                                        data-sumber="{{ $usaha->sumber_data }}"
+                                        class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+                                        title="Lihat Detail Profil Usaha">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                </button>
+
                                 <!-- Tombol Map Picker: Pasang Titik / Ubah Titik -->
                                 @if($usaha->status_spasial === 'unverified')
                                     <button type="button" 
@@ -419,6 +475,9 @@
                                         data-nib="{{ $usaha->nib }}"
                                         data-proyek="{{ $usaha->nama_proyek }}"
                                         data-perusahaan="{{ $usaha->nama_perusahaan }}"
+                                        data-jenis-perusahaan="{{ $usaha->jenis_perusahaan ?? 'Perorangan' }}"
+                                        data-status-modal="{{ $usaha->status_penanaman_modal ?? 'PMDN' }}"
+                                        data-jenis-proyek="{{ $usaha->jenis_proyek ?? 'Utama' }}"
                                         data-kbli="{{ $usaha->id_kbli }}"
                                         data-kecamatan="{{ $usaha->id_kecamatan }}"
                                         data-kelurahan="{{ $usaha->kelurahan }}"
@@ -696,6 +755,40 @@
                     </div>
                 </div>
 
+                <!-- Baris 2B: Bentuk Badan Usaha & Status Penanaman Modal -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="tambah-jenis-perusahaan" class="block text-xs font-bold text-slate-700 mb-1">Bentuk Badan Usaha</label>
+                        <select id="tambah-jenis-perusahaan" name="jenis_perusahaan" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                            <option value="Perorangan">Perorangan</option>
+                            <option value="Perseroan Terbatas (PT)">Perseroan Terbatas (PT)</option>
+                            <option value="Persekutuan Komanditer (CV / Commanditaire Vennootschap)">Persekutuan Komanditer (CV)</option>
+                            <option value="Perseroan Terbatas (PT) Perorangan">PT Perorangan</option>
+                            <option value="Koperasi">Koperasi</option>
+                            <option value="Yayasan">Yayasan</option>
+                            <option value="Perusahaan Umum Daerah (Perumda)">Perumda</option>
+                            <option value="Badan Hukum Lainnya">Badan Hukum Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="tambah-status-modal" class="block text-xs font-bold text-slate-700 mb-1">Status Penanaman Modal</label>
+                        <select id="tambah-status-modal" name="status_penanaman_modal" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                            <option value="PMDN">PMDN (Dalam Negeri)</option>
+                            <option value="PMA">PMA (Asing)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="tambah-jenis-proyek" class="block text-xs font-bold text-slate-700 mb-1">Jenis Proyek Usaha</label>
+                        <select id="tambah-jenis-proyek" name="jenis_proyek" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                            <option value="Utama">Utama</option>
+                            <option value="Pendukung">Pendukung</option>
+                            <option value="Pendukung UMKU">Pendukung UMKU</option>
+                        </select>
+                    </div>
+                </div>
+
                 <!-- Baris 3: Kecamatan & Kelurahan -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -860,6 +953,40 @@
                             @foreach($daftarKbli as $k)
                                 <option value="{{ $k->id_kbli }}">{{ $k->judul_kbli }} ({{ $k->kode_kbli }})</option>
                             @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Baris 2B: Bentuk Badan Usaha & Status Penanaman Modal -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="edit-jenis-perusahaan" class="block text-xs font-bold text-slate-700 mb-1">Bentuk Badan Usaha</label>
+                        <select id="edit-jenis-perusahaan" name="jenis_perusahaan" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                            <option value="Perorangan">Perorangan</option>
+                            <option value="Perseroan Terbatas (PT)">Perseroan Terbatas (PT)</option>
+                            <option value="Persekutuan Komanditer (CV / Commanditaire Vennootschap)">Persekutuan Komanditer (CV)</option>
+                            <option value="Perseroan Terbatas (PT) Perorangan">PT Perorangan</option>
+                            <option value="Koperasi">Koperasi</option>
+                            <option value="Yayasan">Yayasan</option>
+                            <option value="Perusahaan Umum Daerah (Perumda)">Perumda</option>
+                            <option value="Badan Hukum Lainnya">Badan Hukum Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="edit-status-modal" class="block text-xs font-bold text-slate-700 mb-1">Status Penanaman Modal</label>
+                        <select id="edit-status-modal" name="status_penanaman_modal" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                            <option value="PMDN">PMDN (Dalam Negeri)</option>
+                            <option value="PMA">PMA (Asing)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="edit-jenis-proyek" class="block text-xs font-bold text-slate-700 mb-1">Jenis Proyek Usaha</label>
+                        <select id="edit-jenis-proyek" name="jenis_proyek" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                            <option value="Utama">Utama</option>
+                            <option value="Pendukung">Pendukung</option>
+                            <option value="Pendukung UMKU">Pendukung UMKU</option>
                         </select>
                     </div>
                 </div>
@@ -1037,6 +1164,211 @@
                 </div>
 
             </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ========================================================================= -->
+<!-- 10. MODAL DETAIL INFORMASI LENGKAP USAHA PARIWISATA                       -->
+<!-- ========================================================================= -->
+<div id="modal-detail-usaha" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-detail-title" role="dialog" aria-modal="true">
+    
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalDetail()"></div>
+
+    <div class="flex min-h-screen items-center justify-center p-4">
+        
+        <div class="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+            
+            <!-- Header Modal Detail -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center space-x-2.5">
+                    <div class="p-2 rounded-xl bg-ampera-50 text-ampera-800 border border-ampera-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 id="modal-detail-title" class="text-sm font-bold text-slate-900">
+                            Rincian Profil Usaha Pariwisata
+                        </h3>
+                        <p class="text-[11px] text-slate-500">
+                            Informasi legalitas perizinan DPMPTSP Kota Palembang &amp; data geospasial
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModalDetail()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <!-- Konten Kartu Detail Lengkap -->
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto text-xs">
+                
+                <!-- Banner Utama: Identitas Komersial & Status -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span id="detail-proyek" class="text-base font-extrabold text-slate-900 block leading-snug"></span>
+                        <span id="detail-perusahaan" class="text-xs font-medium text-slate-600 block mt-0.5"></span>
+                        <div class="mt-2 flex items-center space-x-1.5 flex-wrap gap-y-1">
+                            <span class="font-mono text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
+                                NIB: <strong id="detail-nib"></strong>
+                            </span>
+                            <span id="detail-jenis-proyek-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800"></span>
+                            <span id="detail-modal-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800"></span>
+                        </div>
+                    </div>
+                    <div class="flex sm:flex-col items-start sm:items-end gap-1.5 shrink-0">
+                        <span id="detail-status-op-badge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+                        <span id="detail-status-spasial-badge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold"></span>
+                    </div>
+                </div>
+
+                <!-- Grid 2 Kolom Rincian Data Komprehensif -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    
+                    <!-- Kotak 1: Legalitas Badan Usaha -->
+                    <div class="p-4 rounded-xl border border-slate-200 space-y-2.5 bg-white">
+                        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+                            <svg class="w-4 h-4 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span class="font-bold text-slate-800 text-xs">Legalitas &amp; Badan Hukum</span>
+                        </div>
+                        <div class="space-y-1.5 text-[11px]">
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Nomor Induk Berusaha (NIB)</span>
+                                <span id="detail-val-nib" class="font-mono font-bold text-slate-800"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Bentuk Badan Usaha</span>
+                                <span id="detail-val-jenis-perusahaan" class="font-semibold text-slate-800"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Status Penanaman Modal</span>
+                                <span id="detail-val-modal" class="font-semibold text-slate-800"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Tanggal Pengajuan Izin</span>
+                                <span id="detail-val-tanggal" class="font-semibold text-slate-800"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5">
+                                <span class="text-slate-500">Sumber Data</span>
+                                <span id="detail-val-sumber" class="font-semibold text-slate-800"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kotak 2: Klasifikasi Bidang Usaha & Risiko OSS -->
+                    <div class="p-4 rounded-xl border border-slate-200 space-y-2.5 bg-white">
+                        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+                            <svg class="w-4 h-4 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                            </svg>
+                            <span class="font-bold text-slate-800 text-xs">Klasifikasi Subsektor &amp; Risiko</span>
+                        </div>
+                        <div class="space-y-1.5 text-[11px]">
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Subsektor KBLI</span>
+                                <span id="detail-val-kbli-judul" class="font-semibold text-slate-800 text-right"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Kode KBLI (5 Digit)</span>
+                                <span id="detail-val-kbli-kode" class="font-mono font-bold text-slate-800"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Instansi Pembina</span>
+                                <span id="detail-val-kbli-sektor" class="font-semibold text-slate-800"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Skala Usaha</span>
+                                <span id="detail-val-skala" class="font-semibold text-slate-800"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Tingkat Risiko Proyek</span>
+                                <span id="detail-val-risiko" class="font-semibold text-slate-800"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5">
+                                <span class="text-slate-500">Tenaga Kerja (TKI)</span>
+                                <span id="detail-val-tki" class="font-semibold text-slate-800 font-mono"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kotak 3: Lokasi Fisik & Wilayah Administratif -->
+                    <div class="p-4 rounded-xl border border-slate-200 space-y-2.5 bg-white">
+                        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+                            <svg class="w-4 h-4 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span class="font-bold text-slate-800 text-xs">Wilayah Administratif &amp; Alamat</span>
+                        </div>
+                        <div class="space-y-1.5 text-[11px]">
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Kota / Daerah</span>
+                                <span class="font-semibold text-slate-800">Kota Palembang</span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Kecamatan</span>
+                                <span id="detail-val-kecamatan" class="font-semibold text-slate-800"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Kelurahan</span>
+                                <span id="detail-val-kelurahan" class="font-semibold text-slate-800"></span>
+                            </div>
+                            <div class="pt-1">
+                                <span class="text-slate-500 block mb-0.5">Alamat Lengkap Operasional:</span>
+                                <p id="detail-val-alamat" class="text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-200 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kotak 4: Status Geospasial & Koordinat Peta -->
+                    <div class="p-4 rounded-xl border border-slate-200 space-y-2.5 bg-white">
+                        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+                            <svg class="w-4 h-4 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                            </svg>
+                            <span class="font-bold text-slate-800 text-xs">Koordinat Geospasial &amp; Navigasi</span>
+                        </div>
+                        <div class="space-y-2 text-[11px]">
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Status Koordinat GPS</span>
+                                <span id="detail-val-spasial-text" class="font-bold"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Latitude (Garis Lintang)</span>
+                                <span id="detail-val-lat" class="font-mono font-bold text-slate-800"></span>
+                            </div>
+                            <div class="flex justify-between py-0.5 border-b border-slate-50">
+                                <span class="text-slate-500">Longitude (Garis Bujur)</span>
+                                <span id="detail-val-lng" class="font-mono font-bold text-slate-800"></span>
+                            </div>
+                            <div class="pt-2" id="detail-gmaps-container">
+                                <a id="detail-gmaps-link" href="#" target="_blank" rel="noopener noreferrer" 
+                                   class="w-full inline-flex items-center justify-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 transition">
+                                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                    </svg>
+                                    <span>Buka Lokasi di Google Maps</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Footer Modal Detail -->
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
+                <button type="button" onclick="closeModalDetail()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
+                    Tutup Rincian
+                </button>
+            </div>
 
         </div>
 
@@ -1225,6 +1557,9 @@
         document.getElementById('edit-nib').value = btn.dataset.nib || '';
         document.getElementById('edit-proyek').value = btn.dataset.proyek || '';
         document.getElementById('edit-perusahaan').value = btn.dataset.perusahaan || '';
+        document.getElementById('edit-jenis-perusahaan').value = btn.dataset.jenisPerusahaan || 'Perorangan';
+        document.getElementById('edit-status-modal').value = btn.dataset.statusModal || 'PMDN';
+        document.getElementById('edit-jenis-proyek').value = btn.dataset.jenisProyek || 'Utama';
         document.getElementById('edit-kbli').value = btn.dataset.kbli || '';
         document.getElementById('edit-kecamatan').value = btn.dataset.kecamatan || '';
         document.getElementById('edit-kelurahan').value = btn.dataset.kelurahan || '';
@@ -1248,6 +1583,80 @@
         document.getElementById('modal-edit-usaha').classList.add('hidden');
     }
 
+    // Modal Detail Usaha
+    function openModalDetail(btn) {
+        const d = btn.dataset;
+        document.getElementById('detail-proyek').textContent = d.proyek || 'Nama Usaha';
+        document.getElementById('detail-perusahaan').textContent = d.perusahaan || d.proyek;
+        document.getElementById('detail-nib').textContent = d.nib || '-';
+        document.getElementById('detail-val-nib').textContent = d.nib || '-';
+        document.getElementById('detail-val-jenis-perusahaan').textContent = d.jenisPerusahaan || 'Perorangan';
+        document.getElementById('detail-val-modal').textContent = d.statusModal || 'PMDN';
+        document.getElementById('detail-val-tanggal').textContent = d.tanggal || '-';
+        document.getElementById('detail-val-sumber').textContent = d.sumber || 'DPMPTSP Kota Palembang';
+
+        document.getElementById('detail-val-kbli-judul').textContent = d.kbliJudul || '-';
+        document.getElementById('detail-val-kbli-kode').textContent = d.kbliKode || '-';
+        document.getElementById('detail-val-kbli-sektor').textContent = d.kbliSektor || 'Kementerian Pariwisata';
+        document.getElementById('detail-val-skala').textContent = d.skala || 'Usaha Mikro';
+        document.getElementById('detail-val-risiko').textContent = d.risiko || 'Rendah';
+        document.getElementById('detail-val-tki').textContent = (d.tki || '0') + ' Orang';
+
+        document.getElementById('detail-val-kecamatan').textContent = d.kecamatan || '-';
+        document.getElementById('detail-val-kelurahan').textContent = d.kelurahan || '-';
+        document.getElementById('detail-val-alamat').textContent = d.alamat || 'Alamat belum tercatat lengkap';
+
+        document.getElementById('detail-jenis-proyek-badge').textContent = 'Proyek ' + (d.jenisProyek || 'Utama');
+        document.getElementById('detail-modal-badge').textContent = d.statusModal || 'PMDN';
+
+        // Status Operasional badge
+        const opBadge = document.getElementById('detail-status-op-badge');
+        const status = d.status || 'Buka';
+        if (status === 'Tutup Permanen') {
+            opBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
+            opBadge.textContent = 'Tutup Permanen';
+        } else if (status === 'Tutup Sementara') {
+            opBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+            opBadge.textContent = 'Tutup Sementara';
+        } else {
+            opBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+            opBadge.textContent = 'Buka (Aktif)';
+        }
+
+        // Status Spasial & Koordinat
+        const spBadge = document.getElementById('detail-status-spasial-badge');
+        const spText = document.getElementById('detail-val-spasial-text');
+        const latVal = document.getElementById('detail-val-lat');
+        const lngVal = document.getElementById('detail-val-lng');
+        const gmapsContainer = document.getElementById('detail-gmaps-container');
+        const gmapsLink = document.getElementById('detail-gmaps-link');
+
+        if (d.statusSpasial === 'verified' && d.lat && d.lng) {
+            spBadge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+            spBadge.textContent = 'Terverifikasi GPS';
+            spText.className = 'font-bold text-emerald-700';
+            spText.textContent = 'Terverifikasi (Valid)';
+            latVal.textContent = parseFloat(d.lat).toFixed(7);
+            lngVal.textContent = parseFloat(d.lng).toFixed(7);
+            gmapsContainer.classList.remove('hidden');
+            gmapsLink.href = `https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}`;
+        } else {
+            spBadge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+            spBadge.textContent = 'Belum Ada Titik';
+            spText.className = 'font-bold text-amber-700';
+            spText.textContent = 'Antrean Verifikasi (Kosong)';
+            latVal.textContent = 'Belum ditentukan';
+            lngVal.textContent = 'Belum ditentukan';
+            gmapsContainer.classList.add('hidden');
+        }
+
+        document.getElementById('modal-detail-usaha').classList.remove('hidden');
+    }
+
+    function closeModalDetail() {
+        document.getElementById('modal-detail-usaha').classList.add('hidden');
+    }
+
     // Modal Impor Usaha
     function openModalImport() {
         document.getElementById('modal-import-usaha').classList.remove('hidden');
@@ -1263,6 +1672,7 @@
             closeModalTambah();
             closeModalEdit();
             closeModalImport();
+            closeModalDetail();
         }
     });
 </script>

@@ -92,6 +92,9 @@ class AdminUsahaController extends Controller
             'nib' => 'required|string|max:30',
             'nama_proyek' => 'required|string|max:255',
             'nama_perusahaan' => 'nullable|string|max:255',
+            'jenis_perusahaan' => 'nullable|string|max:100',
+            'status_penanaman_modal' => 'nullable|string|max:50',
+            'jenis_proyek' => 'nullable|string|max:50',
             'id_kbli' => 'required|exists:kbli,id_kbli',
             'id_kecamatan' => 'required|exists:kecamatan,id_kecamatan',
             'kelurahan' => 'nullable|string|max:100',
@@ -112,6 +115,9 @@ class AdminUsahaController extends Controller
         ]);
 
         $validated['nama_perusahaan'] = $validated['nama_perusahaan'] ?: $validated['nama_proyek'];
+        $validated['jenis_perusahaan'] = $validated['jenis_perusahaan'] ?: 'Perorangan';
+        $validated['status_penanaman_modal'] = $validated['status_penanaman_modal'] ?: 'PMDN';
+        $validated['jenis_proyek'] = $validated['jenis_proyek'] ?: 'Utama';
         $validated['sumber_data'] = 'Input Mandiri Administrator Dinas';
         $validated['tanggal_pengajuan'] = $validated['tanggal_pengajuan'] ?: date('Y-m-d');
 
@@ -140,6 +146,9 @@ class AdminUsahaController extends Controller
             'nib' => 'required|string|max:30',
             'nama_proyek' => 'required|string|max:255',
             'nama_perusahaan' => 'nullable|string|max:255',
+            'jenis_perusahaan' => 'nullable|string|max:100',
+            'status_penanaman_modal' => 'nullable|string|max:50',
+            'jenis_proyek' => 'nullable|string|max:50',
             'id_kbli' => 'required|exists:kbli,id_kbli',
             'id_kecamatan' => 'required|exists:kecamatan,id_kecamatan',
             'kelurahan' => 'nullable|string|max:100',
@@ -154,6 +163,9 @@ class AdminUsahaController extends Controller
         ]);
 
         $validated['nama_perusahaan'] = $validated['nama_perusahaan'] ?: $validated['nama_proyek'];
+        $validated['jenis_perusahaan'] = $validated['jenis_perusahaan'] ?: ($usaha->jenis_perusahaan ?: 'Perorangan');
+        $validated['status_penanaman_modal'] = $validated['status_penanaman_modal'] ?: ($usaha->status_penanaman_modal ?: 'PMDN');
+        $validated['jenis_proyek'] = $validated['jenis_proyek'] ?: ($usaha->jenis_proyek ?: 'Utama');
 
         // Tentukan status spasial otomatis berdasarkan kelengkapan koordinat
         if (!empty($validated['latitude']) && !empty($validated['longitude'])) {
@@ -166,7 +178,7 @@ class AdminUsahaController extends Controller
 
         $usaha->update($validated);
 
-        return redirect()->back()->with('success', "Data '{$usaha->nama_usaha}' berhasil diperbarui.");
+        return redirect()->route('admin.usaha.index')->with('success', "Informasi profil usaha '{$usaha->nama_usaha}' berhasil diperbarui.");
     }
 
     /**
@@ -232,22 +244,26 @@ class AdminUsahaController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Template Usaha Pariwisata');
 
-        // Header kolom standar sistem
+        // Header kolom standar sistem mencakup seluruh atribut perizinan DPMPTSP
         $headers = [
             'A1' => 'nib',
             'B1' => 'nama_perusahaan',
-            'C1' => 'nama_proyek',
-            'D1' => 'kode_kbli',
-            'E1' => 'nama_kecamatan',
-            'F1' => 'kelurahan',
-            'G1' => 'alamat',
-            'H1' => 'skala_usaha',
-            'I1' => 'uraian_risiko',
-            'J1' => 'tki',
-            'K1' => 'tanggal_pengajuan',
-            'L1' => 'status_operasional',
-            'M1' => 'latitude',
-            'N1' => 'longitude',
+            'C1' => 'jenis_perusahaan',
+            'D1' => 'status_penanaman_modal',
+            'E1' => 'nama_proyek',
+            'F1' => 'jenis_proyek',
+            'G1' => 'kode_kbli',
+            'H1' => 'judul_kbli',
+            'I1' => 'nama_kecamatan',
+            'J1' => 'kelurahan',
+            'K1' => 'alamat',
+            'L1' => 'skala_usaha',
+            'M1' => 'uraian_risiko',
+            'N1' => 'tki',
+            'O1' => 'tanggal_pengajuan',
+            'P1' => 'status_operasional',
+            'Q1' => 'latitude',
+            'R1' => 'longitude',
         ];
 
         foreach ($headers as $cell => $val) {
@@ -255,7 +271,7 @@ class AdminUsahaController extends Controller
         }
 
         // Styling baris 1 (Header - Ampera Maroon #8B1E2D, teks putih tebal)
-        $headerRange = 'A1:N1';
+        $headerRange = 'A1:R1';
         $sheet->getStyle($headerRange)->getFont()->setBold(true)->setSize(11)->getColor()->setARGB('FFFFFFFF');
         $sheet->getStyle($headerRange)->getFill()
             ->setFillType(Fill::FILL_SOLID)
@@ -270,8 +286,12 @@ class AdminUsahaController extends Controller
             [
                 '1234567890123',
                 'PT Sriwijaya Rasa Kuliner',
+                'Perseroan Terbatas (PT)',
+                'PMDN',
                 'Restoran Sriwijaya Rasa',
+                'Utama',
                 '56101',
+                'Restoran',
                 'Ilir Barat I',
                 'Lorok Pakjo',
                 'Jl. Angkatan 45 No. 12',
@@ -286,8 +306,12 @@ class AdminUsahaController extends Controller
             [
                 '9876543210987',
                 'CV Kopi Mandiri Palembang',
+                'Persekutuan Komanditer (CV)',
+                'PMDN',
                 'Kafe Kopi Ampera',
+                'Utama',
                 '56303',
+                'Rumah Minum / Kafe',
                 'Ilir Timur I',
                 '20 Ilir D. I',
                 'Jl. Jenderal Sudirman No. 88',
@@ -302,8 +326,12 @@ class AdminUsahaController extends Controller
             [
                 '1122334455667',
                 'CV Tirta Pesona Musi',
+                'Persekutuan Komanditer (CV)',
+                'PMDN',
                 'Wahana Wisata Musi Riverside',
+                'Pendukung',
                 '93293',
+                'Daya Tarik Wisata',
                 'Seberang Ulu I',
                 '1 Ulu',
                 'Jl. KH. Azhari No. 45',
@@ -322,30 +350,34 @@ class AdminUsahaController extends Controller
             $sheet->setCellValueExplicit('A' . $rowIdx, $row[0], DataType::TYPE_STRING);
             $sheet->setCellValue('B' . $rowIdx, $row[1]);
             $sheet->setCellValue('C' . $rowIdx, $row[2]);
-            $sheet->setCellValueExplicit('D' . $rowIdx, $row[3], DataType::TYPE_STRING);
+            $sheet->setCellValue('D' . $rowIdx, $row[3]);
             $sheet->setCellValue('E' . $rowIdx, $row[4]);
             $sheet->setCellValue('F' . $rowIdx, $row[5]);
-            $sheet->setCellValue('G' . $rowIdx, $row[6]);
+            $sheet->setCellValueExplicit('G' . $rowIdx, $row[6], DataType::TYPE_STRING);
             $sheet->setCellValue('H' . $rowIdx, $row[7]);
             $sheet->setCellValue('I' . $rowIdx, $row[8]);
             $sheet->setCellValue('J' . $rowIdx, $row[9]);
-            $sheet->setCellValueExplicit('K' . $rowIdx, $row[10], DataType::TYPE_STRING);
+            $sheet->setCellValue('K' . $rowIdx, $row[10]);
             $sheet->setCellValue('L' . $rowIdx, $row[11]);
-            if ($row[12] !== '') {
-                $sheet->setCellValue('M' . $rowIdx, $row[12]);
+            $sheet->setCellValue('M' . $rowIdx, $row[12]);
+            $sheet->setCellValue('N' . $rowIdx, $row[13]);
+            $sheet->setCellValueExplicit('O' . $rowIdx, $row[14], DataType::TYPE_STRING);
+            $sheet->setCellValue('P' . $rowIdx, $row[15]);
+            if ($row[16] !== '') {
+                $sheet->setCellValue('Q' . $rowIdx, $row[16]);
             }
-            if ($row[13] !== '') {
-                $sheet->setCellValue('N' . $rowIdx, $row[13]);
+            if ($row[17] !== '') {
+                $sheet->setCellValue('R' . $rowIdx, $row[17]);
             }
             $sheet->getRowDimension($rowIdx)->setRowHeight(20);
             $rowIdx++;
         }
 
         // Garis batas tabel tipis
-        $sheet->getStyle('A1:N' . ($rowIdx - 1))->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setARGB('FFCBD5E1');
+        $sheet->getStyle('A1:R' . ($rowIdx - 1))->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setARGB('FFCBD5E1');
 
         // Penyesuaian lebar kolom otomatis
-        foreach (range('A', 'N') as $col) {
+        foreach (range('A', 'R') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
@@ -442,6 +474,9 @@ class AdminUsahaController extends Controller
             $nib = $getValue($row, ['nib']) ?? '0';
             $namaProyek = $getValue($row, ['nama_proyek', 'nama_usaha', 'proyek']) ?? 'Usaha Pariwisata Tanpa Nama';
             $namaPerusahaan = $getValue($row, ['nama_perusahaan', 'perusahaan']) ?? $namaProyek;
+            $jenisPerusahaan = $getValue($row, ['jenis_perusahaan', 'uraian_jenis_perusahaan', 'bentuk_usaha']) ?? 'Perorangan';
+            $statusModal = $getValue($row, ['status_penanaman_modal', 'uraian_status_penanaman_modal', 'penanaman_modal', 'modal']) ?? 'PMDN';
+            $jenisProyek = $getValue($row, ['jenis_proyek', 'uraian_jenis_proyek', 'tipe_proyek']) ?? 'Utama';
 
             // Lookup KBLI
             $kodeKbli = $getValue($row, ['kode_kbli', 'kbli']) ?? '';
@@ -486,7 +521,10 @@ class AdminUsahaController extends Controller
                 'id_kecamatan' => $idKecamatan,
                 'nib' => $nib ?: '0',
                 'nama_perusahaan' => $namaPerusahaan,
+                'jenis_perusahaan' => $jenisPerusahaan,
+                'status_penanaman_modal' => $statusModal,
                 'nama_proyek' => $namaProyek,
+                'jenis_proyek' => $jenisProyek,
                 'skala_usaha' => $skalaUsaha,
                 'uraian_risiko' => $uraianRisiko,
                 'alamat' => $alamat,

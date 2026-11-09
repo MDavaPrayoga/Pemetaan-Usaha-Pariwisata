@@ -457,7 +457,10 @@ Seluruh atribut angka pada basis data MySQL menggunakan tipe data standar **`INT
 | `id_kecamatan` | `INT(11)` | `required\|integer` | Foreign key merujuk ke tabel `kecamatan(id_kecamatan)`. |
 | `nib` | `VARCHAR(30)` | `required\|string\|max:30` | Nomor Induk Berusaha OSS (contoh: `9120205132935`). |
 | `nama_perusahaan` | `VARCHAR(255)` | `required\|string\|max:255` | Nama badan hukum pemilik izin (contoh: `PT. Permata Surya Abadi`). |
+| `jenis_perusahaan` | `VARCHAR(100)` | `nullable\|string\|max:100` | Badan hukum/bentuk usaha (Perorangan, Perseroan Terbatas (PT), CV, Koperasi). |
+| `status_penanaman_modal` | `VARCHAR(50)` | `nullable\|string\|max:50` | Status penanaman modal (PMDN atau PMA). |
 | `nama_proyek` | `VARCHAR(255)` | `required\|string\|max:255` | Nama brand komersial usaha (contoh: `Hotel Permata Palembang`). |
+| `jenis_proyek` | `VARCHAR(50)` | `nullable\|string\|max:50` | Klasifikasi kegiatan usaha (Utama, Pendukung, Pendukung UMKU). |
 | `skala_usaha` | `VARCHAR(50)` | `nullable\|string\|max:50` | Skala investasi (Usaha Mikro, Usaha Kecil, Menengah, Besar). |
 | `uraian_risiko` | `VARCHAR(50)` | `nullable\|string\|max:50` | Tingkat risiko OSS (Rendah, Menengah Rendah, Menengah Tinggi, Tinggi). |
 | `alamat` | `TEXT` | `required\|string` | Alamat fisik lokasi operasional usaha. |
