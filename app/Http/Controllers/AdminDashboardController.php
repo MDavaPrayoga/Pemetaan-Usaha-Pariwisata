@@ -18,6 +18,25 @@ class AdminDashboardController extends Controller
      */
     public function index(): View
     {
+        $data = $this->getDashboardStats();
+        return view('admin.dashboard', $data);
+    }
+
+    /**
+     * Menampilkan Halaman Cetak Laporan Eksekutif Resmi (2 Lembar A4 Portrait).
+     * Terpisah dari dashboard operasional untuk menjamin kesesuaian format naskah dinas.
+     */
+    public function cetakLaporan(): View
+    {
+        $data = $this->getDashboardStats();
+        return view('admin.laporan.eksekutif', $data);
+    }
+
+    /**
+     * Mengambil dan mengagregasi data statistik perizinan, spasial, dan sentra wisata.
+     */
+    private function getDashboardStats(): array
+    {
         // 1. Empat Status Utama Perizinan Usaha Pariwisata
         $totalSemua = UsahaPariwisata::count();
         $totalVerified = UsahaPariwisata::verified()->count();
@@ -111,7 +130,7 @@ class AdminDashboardController extends Controller
             ->take(5)
             ->get();
 
-        return view('admin.dashboard', compact(
+        return compact(
             'totalSemua',
             'totalVerified',
             'totalUnverified',
@@ -124,9 +143,11 @@ class AdminDashboardController extends Controller
             'skalaUsahaData',
             'risikoOssData',
             'chartKesiapan',
+            'topKecamatanUnverified',
             'chartTopKecamatanLabels',
             'chartTopKecamatanUnverified',
             'chartTopKecamatanTotal',
+            'kbliList',
             'chartKbliLabels',
             'chartKbliVerified',
             'chartKbliUnverified',
@@ -135,6 +156,6 @@ class AdminDashboardController extends Controller
             'konfigurasiAktif',
             'totalLaporanMenunggu',
             'laporanTerbaru'
-        ));
+        );
     }
 }

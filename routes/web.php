@@ -41,6 +41,9 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     // Halaman 4: Dashboard Eksekutif & Statistik Mutu Data (Admin & Pimpinan)
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+    // Halaman Dokumen Cetak: Laporan Eksekutif Resmi 2 Lembar A4 (Format Kedinasan)
+    Route::get('/laporan-eksekutif', [AdminDashboardController::class, 'cetakLaporan'])->name('laporan.eksekutif');
+
     // Halaman 5: Menampilkan halaman kelola 2.809 data usaha pariwisata (Khusus Admin Operator)
     Route::get('/usaha', [AdminUsahaController::class, 'index'])->name('usaha.index')->middleware('role:admin');
 
