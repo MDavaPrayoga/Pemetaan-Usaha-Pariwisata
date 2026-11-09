@@ -97,16 +97,15 @@
                                 <span>Dashboard Admin</span>
                             </a>
 
-                            <form method="POST" action="{{ route('logout') }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin keluar dari sesi administrator?');">
-                                @csrf
-                                <button type="submit" 
-                                        class="inline-flex items-center space-x-1 bg-black/25 hover:bg-black/40 text-white/90 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition duration-150">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                    </svg>
-                                    <span>Keluar</span>
-                                </button>
-                            </form>
+                            <!-- Tombol Keluar dengan Modal UI Kustom -->
+                            <button type="button" 
+                                    onclick="openModalLogout()"
+                                    class="inline-flex items-center space-x-1 bg-black/25 hover:bg-black/40 text-white/90 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition duration-150 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                                <span>Keluar</span>
+                            </button>
                         </div>
                     @else
                         <!-- Tombol Masuk Internal bagi Publik -->
@@ -151,10 +150,7 @@
                     <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 text-sm font-medium text-white hover:bg-white/10 rounded-md">
                         Dashboard Admin
                     </a>
-                    <form method="POST" action="{{ route('logout') }}" class="mt-1" onsubmit="return confirm('Apakah Anda yakin ingin keluar dari sesi administrator?');">
-                        @csrf
-                        <button type="submit" class="w-full text-left px-3 py-2 text-sm font-semibold text-rose-200 hover:text-white">Keluar Sistem</button>
-                    </form>
+                    <button type="button" onclick="openModalLogout()" class="w-full text-left px-3 py-2 text-sm font-semibold text-rose-200 hover:text-white cursor-pointer">Keluar Sistem</button>
                 @else
                     <a href="{{ route('login') }}" class="block px-3 py-2 text-sm font-semibold text-white hover:bg-white/10 rounded-md">Login</a>
                 @endauth
@@ -457,7 +453,79 @@
                 btnSpinner.classList.add('hidden');
             }
         }
+
+        // Kontrol Modal Konfirmasi Logout Kustom
+        function openModalLogout() {
+            const modal = document.getElementById('modal-confirm-logout');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModalLogout() {
+            const modal = document.getElementById('modal-confirm-logout');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModalLogout();
+            }
+        });
     </script>
+
+    <!-- ============================================================== -->
+    <!-- MODAL UI KONFIRMASI LOGOUT KUSTOM (DESAIN ELEGAN DOKUMEN WEBGIS) -->
+    <!-- ============================================================== -->
+    <div id="modal-confirm-logout" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-logout-title" role="dialog" aria-modal="true">
+        <!-- Backdrop Gelap dengan Blur -->
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalLogout()"></div>
+
+        <div class="flex min-h-screen items-center justify-center p-4">
+            <div class="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden p-6 text-center transform transition-all">
+                
+                <!-- Tombol Tutup X di Pojok Kanan Atas -->
+                <button type="button" 
+                        onclick="closeModalLogout()" 
+                        class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer" 
+                        title="Tutup dialog">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <!-- Ikon Peringatan -->
+                <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto mb-4 shadow-xs">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                </div>
+
+                <!-- Judul & Keterangan -->
+                <h3 id="modal-logout-title" class="text-base font-bold text-slate-900 mb-1.5">
+                    Konfirmasi Keluar Sistem
+                </h3>
+                <p class="text-xs text-slate-600 mb-6 leading-relaxed">
+                    Apakah Anda yakin ingin mengakhiri sesi administrator dan kembali ke Halaman Beranda Publik?
+                </p>
+
+                <!-- Tombol Aksi Kustom -->
+                <div class="flex items-center justify-center space-x-3">
+                    <button type="button" 
+                            onclick="closeModalLogout()" 
+                            class="w-1/2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <form method="POST" action="{{ route('logout') }}" class="w-1/2">
+                        @csrf
+                        <button type="submit" 
+                                class="w-full px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-xs cursor-pointer">
+                            Ya, Keluar
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
 
     <!-- Ruang skrip javascript tambahan -->
     @yield('scripts')

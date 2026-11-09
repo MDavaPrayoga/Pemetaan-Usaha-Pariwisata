@@ -474,18 +474,17 @@
                                     </svg>
                                 </button>
 
-                                <!-- Tombol Hapus Usaha -->
-                                <form action="{{ route('admin.usaha.destroy', $usaha->id_usaha) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data perizinan \'{{ addslashes($usaha->nama_proyek) }}\'? Data yang dihapus tidak dapat dipulihkan.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" 
-                                            class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-500 border border-slate-200 transition cursor-pointer"
-                                            title="Hapus Usaha">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                        </svg>
-                                    </button>
-                                </form>
+                                <!-- Tombol Hapus Usaha dengan Modal UI Kustom -->
+                                <button type="button" 
+                                        onclick="bukaModalHapus(this)"
+                                        data-id="{{ $usaha->id_usaha }}"
+                                        data-nama="{{ $usaha->nama_proyek }}"
+                                        class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-500 border border-slate-200 transition cursor-pointer"
+                                        title="Hapus Usaha">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
 
                             </div>
                         </td>
@@ -593,7 +592,7 @@
             </div>
 
             <!-- Formulir Pembaruan Titik Koordinat -->
-            <form id="form-map-picker" method="POST" action="" onsubmit="return confirm('Simpan pembaruan titik koordinat fisik untuk usaha ini? Status spasial akan otomatis ditingkatkan menjadi Terverifikasi.');">
+            <form id="form-map-picker" method="POST" action="">
                 @csrf
 
                 <!-- Kontainer Peta Leaflet Interaktif -->
@@ -730,7 +729,7 @@
                 </button>
             </div>
 
-            <form action="{{ route('admin.usaha.store') }}" method="POST" class="p-6 max-h-[75vh] overflow-y-auto" onsubmit="return confirm('Apakah Anda yakin data tempat usaha baru yang dimasukkan sudah benar dan ingin menyimpannya?');">
+            <form action="{{ route('admin.usaha.store') }}" method="POST" class="p-6 max-h-[75vh] overflow-y-auto">
                 @csrf
 
                 <!-- ================= TAB PANE 1: LEGALITAS PERIZINAN ================= -->
@@ -1009,7 +1008,7 @@
                 </button>
             </div>
 
-            <form id="form-edit-usaha" method="POST" action="" class="p-6 max-h-[75vh] overflow-y-auto" onsubmit="return confirm('Apakah Anda yakin ingin menyimpan perubahan data tempat usaha ini?');">
+            <form id="form-edit-usaha" method="POST" action="" class="p-6 max-h-[75vh] overflow-y-auto">
                 @csrf
                 @method('PUT')
 
@@ -1256,7 +1255,7 @@
                 </button>
             </div>
 
-            <form action="{{ route('admin.usaha.import') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4" onsubmit="return confirm('Apakah Anda yakin ingin memproses impor berkas ini ke dalam basis data?');">
+            <form action="{{ route('admin.usaha.import') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
                 @csrf
 
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
@@ -1506,6 +1505,71 @@
 
     </div>
 
+</div>
+
+<!-- ========================================================================= -->
+<!-- 11. MODAL UI KONFIRMASI HAPUS TEMPAT USAHA (DESAIN ELEGAN DOKUMEN WEBGIS) -->
+<!-- ========================================================================= -->
+<div id="modal-confirm-hapus" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-hapus-title" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="tutupModalHapus()"></div>
+
+    <div class="flex min-h-screen items-center justify-center p-4">
+        <div class="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden p-6 text-center transform transition-all">
+            
+            <!-- Tombol Tutup X di Pojok Kanan Atas -->
+            <button type="button" 
+                    onclick="tutupModalHapus()" 
+                    class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer" 
+                    title="Tutup dialog">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <!-- Ikon Peringatan Hapus -->
+            <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto mb-4 shadow-xs">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+            </div>
+
+            <!-- Judul & Keterangan -->
+            <h3 id="modal-hapus-title" class="text-base font-bold text-slate-900 mb-1.5">
+                Konfirmasi Hapus Usaha
+            </h3>
+            <p class="text-xs text-slate-600 mb-2 leading-relaxed">
+                Apakah Anda yakin ingin menghapus data tempat usaha pariwisata berikut dari basis data?
+            </p>
+            
+            <!-- Nama Usaha Target -->
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 mb-4 text-left">
+                <span class="text-[10px] text-slate-400 font-semibold uppercase block">Nama Proyek / Usaha:</span>
+                <span id="hapus-usaha-nama" class="text-xs font-bold text-slate-900 block truncate"></span>
+            </div>
+
+            <p class="text-[11px] text-rose-600 mb-6 font-medium">
+                Tindakan ini bersifat permanen dan data perizinan tidak dapat dipulihkan.
+            </p>
+
+            <!-- Tombol Aksi Kustom -->
+            <div class="flex items-center justify-center space-x-3">
+                <button type="button" 
+                        onclick="tutupModalHapus()" 
+                        class="w-1/2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                    Batal
+                </button>
+                <form id="form-hapus-usaha" method="POST" action="" class="w-1/2">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" 
+                            class="w-full px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-xs cursor-pointer">
+                        Ya, Hapus
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
 </div>
 
 @endsection
@@ -1839,6 +1903,18 @@
         document.getElementById('modal-import-usaha').classList.add('hidden');
     }
 
+    // Modal UI Konfirmasi Hapus Usaha Kustom
+    function bukaModalHapus(btn) {
+        const id = btn.dataset.id;
+        const nama = btn.dataset.nama || 'Tempat Usaha';
+        document.getElementById('hapus-usaha-nama').textContent = nama;
+        document.getElementById('form-hapus-usaha').action = `/admin/usaha/${id}`;
+        document.getElementById('modal-confirm-hapus').classList.remove('hidden');
+    }
+    function tutupModalHapus() {
+        document.getElementById('modal-confirm-hapus').classList.add('hidden');
+    }
+
     // Menutup modal dengan tombol ESC
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
@@ -1847,6 +1923,7 @@
             closeModalEdit();
             closeModalImport();
             closeModalDetail();
+            tutupModalHapus();
         }
     });
 </script>
