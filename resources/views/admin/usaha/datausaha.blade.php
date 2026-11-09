@@ -130,13 +130,12 @@
 
 <!-- 4. Bilah Filter & Pencarian Multidimensi -->
 <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-    <form action="{{ route('admin.usaha.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+    <form action="{{ route('admin.usaha.index') }}" method="GET" class="space-y-3">
         
-        <!-- Input Pencarian Cerdas -->
-        <div class="lg:col-span-2">
-            <label for="cari" class="block text-xs font-bold text-slate-700 mb-1">Cari Nama Usaha / NIB / Alamat</label>
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+        <!-- Baris 1: Kolom Pencarian Cerdas & Tombol Aksi -->
+        <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -145,51 +144,66 @@
                        id="cari" 
                        name="cari" 
                        value="{{ request('cari') }}" 
-                       placeholder="Nama usaha, NIB, atau jalan..." 
-                       class="w-full text-xs rounded-xl border border-slate-300 pl-9 pr-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition">
+                       placeholder="Cari berdasarkan nama usaha, nama perusahaan (PT/CV), NIB, atau nama jalan..." 
+                       class="w-full text-xs rounded-xl border border-slate-300 pl-10 pr-4 py-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-slate-50/50">
+            </div>
+            <div class="flex items-center space-x-2 shrink-0">
+                <button type="submit" 
+                        class="inline-flex items-center space-x-1.5 bg-ampera-800 hover:bg-ampera-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                    <span>Terapkan Filter</span>
+                </button>
+                <a href="{{ route('admin.usaha.index') }}" 
+                   class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3.5 rounded-xl border border-slate-200 transition"
+                   title="Reset Filter ke Awal">
+                    Reset
+                </a>
             </div>
         </div>
 
-        <!-- Filter Status Spasial -->
-        <div>
-            <label for="status_spasial" class="block text-xs font-bold text-slate-700 mb-1">Status Spasial</label>
-            <select id="status_spasial" name="status_spasial" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition">
-                <option value="">Semua Spasial</option>
-                <option value="verified" {{ request('status_spasial') === 'verified' ? 'selected' : '' }}>Terverifikasi (Ada Titik)</option>
-                <option value="unverified" {{ request('status_spasial') === 'unverified' ? 'selected' : '' }}>Antrean (Belum Ada Titik)</option>
-            </select>
-        </div>
+        <!-- Baris 2: Empat Dropdown Filter Parameter (Grid 4 Kolom) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+            <!-- Filter Status Spasial -->
+            <div>
+                <label for="status_spasial" class="block text-[11px] font-bold text-slate-600 mb-1">Status Spasial</label>
+                <select id="status_spasial" name="status_spasial" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white">
+                    <option value="">Semua Spasial</option>
+                    <option value="verified" {{ request('status_spasial') === 'verified' ? 'selected' : '' }}>Terverifikasi (Ada Titik GPS)</option>
+                    <option value="unverified" {{ request('status_spasial') === 'unverified' ? 'selected' : '' }}>Antrean (Belum Berkoordinat)</option>
+                </select>
+            </div>
 
-        <!-- Filter Status Operasional -->
-        <div>
-            <label for="status_operasional" class="block text-xs font-bold text-slate-700 mb-1">Status Lapangan</label>
-            <select id="status_operasional" name="status_operasional" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition">
-                <option value="">Semua Status</option>
-                <option value="Buka" {{ request('status_operasional') === 'Buka' ? 'selected' : '' }}>Buka (Aktif Beroperasi)</option>
-                <option value="Tutup Permanen" {{ request('status_operasional') === 'Tutup Permanen' ? 'selected' : '' }}>Tutup Permanen</option>
-                <option value="Tutup Sementara" {{ request('status_operasional') === 'Tutup Sementara' ? 'selected' : '' }}>Tutup Sementara</option>
-            </select>
-        </div>
+            <!-- Filter Status Operasional -->
+            <div>
+                <label for="status_operasional" class="block text-[11px] font-bold text-slate-600 mb-1">Status Lapangan</label>
+                <select id="status_operasional" name="status_operasional" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white">
+                    <option value="">Semua Status Lapangan</option>
+                    <option value="Buka" {{ request('status_operasional') === 'Buka' ? 'selected' : '' }}>Buka (Aktif Beroperasi)</option>
+                    <option value="Tutup Permanen" {{ request('status_operasional') === 'Tutup Permanen' ? 'selected' : '' }}>Tutup Tetap / Bangkrut</option>
+                    <option value="Tutup Sementara" {{ request('status_operasional') === 'Tutup Sementara' ? 'selected' : '' }}>Tutup Sementara</option>
+                </select>
+            </div>
 
-        <!-- Filter Subsektor KBLI -->
-        <div>
-            <label for="id_kbli" class="block text-xs font-bold text-slate-700 mb-1">Subsektor KBLI</label>
-            <select id="id_kbli" name="id_kbli" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition">
-                <option value="">Semua KBLI (11 Subsektor)</option>
-                @foreach($daftarKbli as $k)
-                    <option value="{{ $k->id_kbli }}" {{ request('id_kbli') == $k->id_kbli ? 'selected' : '' }}>
-                        {{ $k->judul_kbli }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+            <!-- Filter Subsektor KBLI -->
+            <div>
+                <label for="id_kbli" class="block text-[11px] font-bold text-slate-600 mb-1">Subsektor KBLI</label>
+                <select id="id_kbli" name="id_kbli" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white">
+                    <option value="">Semua KBLI (11 Subsektor)</option>
+                    @foreach($daftarKbli as $k)
+                        <option value="{{ $k->id_kbli }}" {{ request('id_kbli') == $k->id_kbli ? 'selected' : '' }}>
+                            {{ $k->judul_kbli }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-        <!-- Filter Wilayah Kecamatan & Tombol Terapkan -->
-        <div class="flex items-end space-x-2">
-            <div class="flex-1">
-                <label for="id_kecamatan" class="block text-xs font-bold text-slate-700 mb-1">Kecamatan</label>
-                <select id="id_kecamatan" name="id_kecamatan" class="w-full text-xs rounded-xl border border-slate-300 px-2.5 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition">
-                    <option value="">Semua Kecamatan</option>
+            <!-- Filter Wilayah Kecamatan -->
+            <div>
+                <label for="id_kecamatan" class="block text-[11px] font-bold text-slate-600 mb-1">Wilayah Kecamatan</label>
+                <select id="id_kecamatan" name="id_kecamatan" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white">
+                    <option value="">Semua Kecamatan (18 Wilayah)</option>
                     @foreach($daftarKecamatan as $kec)
                         <option value="{{ $kec->id_kecamatan }}" {{ request('id_kecamatan') == $kec->id_kecamatan ? 'selected' : '' }}>
                             {{ $kec->nama_kecamatan }}
@@ -197,16 +211,6 @@
                     @endforeach
                 </select>
             </div>
-            <button type="submit" 
-                    class="bg-ampera-800 hover:bg-ampera-700 text-white text-xs font-bold py-2 px-3.5 rounded-xl transition shadow-xs cursor-pointer"
-                    title="Terapkan Filter">
-                Filter
-            </button>
-            <a href="{{ route('admin.usaha.index') }}" 
-               class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 px-3 rounded-xl border border-slate-200 transition"
-               title="Reset Filter ke Awal">
-                Reset
-            </a>
         </div>
 
     </form>
@@ -230,8 +234,8 @@
     </div>
 
     <!-- Kontainer Tabel Responsif -->
-    <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
+    <div class="overflow-x-auto w-full">
+        <table class="w-full min-w-[850px] text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[10px]">
                     <th class="py-3 px-3 w-10 text-center">No</th>

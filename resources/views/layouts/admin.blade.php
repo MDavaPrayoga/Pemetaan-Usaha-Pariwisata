@@ -155,10 +155,10 @@
     <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden no-print"></div>
 
     <!-- 2. Area Kerja Sebelah Kanan -->
-    <div class="flex-1 md:pl-64 flex flex-col min-h-screen">
+    <div class="flex-1 md:pl-64 flex flex-col min-h-screen min-w-0 w-full">
         
         <!-- Topbar Atas: Breadcrumb & Lonceng Notifikasi Laporan Masyarakat -->
-        <header class="sticky top-0 z-30 bg-white border-b border-slate-200 h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 no-print">
+        <header class="sticky top-0 z-30 bg-white border-b border-slate-200 h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 no-print w-full min-w-0">
             
             <!-- Sisi Kiri: Tombol Hamburger Mobile & Breadcrumb -->
             <div class="flex items-center space-x-3">
@@ -276,7 +276,7 @@
         </header>
 
         <!-- Area Konten Utama Halaman -->
-        <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 min-w-0 w-full">
             @yield('content')
         </main>
 
