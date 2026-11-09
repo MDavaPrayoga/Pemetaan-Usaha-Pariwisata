@@ -64,11 +64,27 @@
         .gap-4 {
             gap: 6px !important;
         }
-        .print-donut-container {
-            height: 120px !important;
+        .print-donut-row {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 12px !important;
         }
-        .print-chart-sektor {
-            height: 195px !important;
+        .print-donut-box {
+            width: 105px !important;
+            height: 105px !important;
+            flex-shrink: 0 !important;
+            position: relative !important;
+        }
+        .print-donut-box canvas {
+            max-width: 105px !important;
+            max-height: 105px !important;
+            width: 105px !important;
+            height: 105px !important;
+        }
+        .print-donut-legend {
+            flex: 1 1 0% !important;
+            margin-top: 0 !important;
         }
         .print-grid-4 {
             display: grid !important;
@@ -83,11 +99,6 @@
         .print-row-1 {
             display: grid !important;
             grid-template-columns: 5fr 7fr !important;
-            gap: 8px !important;
-        }
-        .print-row-2 {
-            display: grid !important;
-            grid-template-columns: 1fr 1fr !important;
             gap: 8px !important;
         }
     }
@@ -367,39 +378,42 @@
                 Perbandingan data perizinan yang telah memiliki titik koordinat presisi vs yang masih belum berkoordinat.
             </p>
 
-            <!-- Kontainer Grafik Donat -->
-            <div class="relative h-56 w-full min-w-0 print-donut-container">
-                <canvas id="chartKesiapan"
-                        class="w-full h-full block"
-                        data-labels='{!! json_encode($chartKesiapan['labels']) !!}'
-                        data-values='{!! json_encode($chartKesiapan['data']) !!}'></canvas>
-            </div>
-
-            <!-- Rincian Faktual -->
-            <div class="mt-4 space-y-2 text-xs">
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50 border border-emerald-100">
-                    <div class="flex items-center space-x-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
-                        <span class="font-medium text-emerald-950">Terverifikasi (Ada Titik GPS)</span>
-                    </div>
-                    <div class="font-mono font-bold text-emerald-800">
-                        {{ number_format($totalVerified, 0, ',', '.') }} <span class="font-normal text-[11px] text-emerald-600">({{ $persenVerified }}%)</span>
-                    </div>
+            <!-- Bungkus Donut dan Legend: Vertikal di layar monitor, Berdampingan Horizontal saat Cetak -->
+            <div class="print-donut-row">
+                <!-- Kontainer Grafik Donat -->
+                <div class="relative h-56 w-full min-w-0 print-donut-box">
+                    <canvas id="chartKesiapan"
+                            class="w-full h-full block"
+                            data-labels='{!! json_encode($chartKesiapan['labels']) !!}'
+                            data-values='{!! json_encode($chartKesiapan['data']) !!}'></canvas>
                 </div>
 
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-amber-50 border border-amber-200">
-                    <div class="flex items-center space-x-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-                        <span class="font-medium text-amber-950">Belum Ada Titik (Antrean)</span>
+                <!-- Rincian Faktual -->
+                <div class="mt-4 space-y-2 text-xs print-donut-legend">
+                    <div class="flex items-center justify-between p-2.5 print:p-1.5 rounded-lg bg-emerald-50 border border-emerald-100">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+                            <span class="font-medium text-emerald-950 text-[11px] leading-tight">Terverifikasi (Ada Titik GPS)</span>
+                        </div>
+                        <div class="font-mono font-bold text-emerald-800 text-[11px] shrink-0 ml-1">
+                            {{ number_format($totalVerified, 0, ',', '.') }} <span class="font-normal text-[10px] text-emerald-600">({{ $persenVerified }}%)</span>
+                        </div>
                     </div>
-                    <div class="font-mono font-bold text-amber-800">
-                        {{ number_format($totalUnverified, 0, ',', '.') }} <span class="font-normal text-[11px] text-amber-700">({{ $persenUnverified }}%)</span>
+
+                    <div class="flex items-center justify-between p-2.5 print:p-1.5 rounded-lg bg-amber-50 border border-amber-200">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                            <span class="font-medium text-amber-950 text-[11px] leading-tight">Belum Ada Titik (Antrean)</span>
+                        </div>
+                        <div class="font-mono font-bold text-amber-800 text-[11px] shrink-0 ml-1">
+                            {{ number_format($totalUnverified, 0, ',', '.') }} <span class="font-normal text-[10px] text-amber-700">({{ $persenUnverified }}%)</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Ringkasan Rasio Antrean -->
-            <div class="mt-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+            <div class="mt-3 p-2.5 print:p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
                 <div class="flex items-center justify-between text-[11px]">
                     <span class="text-slate-500">Cakupan Wilayah:</span>
                     <strong class="text-slate-800">18 dari 18 Kecamatan</strong>
@@ -505,11 +519,11 @@
     <span class="font-bold text-slate-700">Halaman 2 dari 2</span>
 </div>
 
-<!-- 3. Baris 2: KESIAPAN PER KATEGORI USAHA & KETAHANAN LAPANGAN -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-row-2">
+<!-- 3. Baris 2: KESIAPAN PER KATEGORI USAHA & KETAHANAN LAPANGAN (HANYA AKTIF DI LAYAR WEB MONITOR) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
 
     <!-- Grafik 3 (6 Kolom): Kesiapan Titik Koordinat per 11 Jenis Usaha (Stacked Bar) -->
-    <div class="lg:col-span-6 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between print-avoid-break">
+    <div class="lg:col-span-6 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-sm font-bold text-slate-900">Kesiapan Koordinat per 11 Jenis Usaha (KBLI)</h2>
@@ -521,7 +535,7 @@
                 Sebaran tempat usaha yang telah memiliki titik koordinat vs yang masih berupa antrean di setiap subsektor.
             </p>
 
-            <div class="relative h-72 w-full min-w-0 print-chart-sektor">
+            <div class="relative h-72 w-full min-w-0">
                 <canvas id="chartKbli"
                         class="w-full h-full block"
                         data-labels='{!! json_encode($chartKbliLabels) !!}'
@@ -540,7 +554,7 @@
     </div>
 
     <!-- Grafik 4 (6 Kolom): Status Operasional Usaha (Buka vs Tutup per Sektor) (Grouped Bar) -->
-    <div class="lg:col-span-6 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between print-avoid-break">
+    <div class="lg:col-span-6 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-sm font-bold text-slate-900">Status Operasional Usaha per Sektor</h2>
@@ -552,7 +566,7 @@
                 Perbandingan usaha yang aktif beroperasi vs tutup permanen pada 1.421 titik terverifikasi.
             </p>
 
-            <div class="relative h-72 w-full min-w-0 print-chart-sektor">
+            <div class="relative h-72 w-full min-w-0">
                 <canvas id="chartSurvivalKbli"
                         class="w-full h-full block"
                         data-labels='{!! json_encode($chartKbliLabels) !!}'
@@ -570,6 +584,78 @@
         </div>
     </div>
 
+</div>
+
+<!-- TABEL EKSEKUTIF KESIAPAN & STATUS OPERASIONAL 11 SUBSEKTOR KBLI (HANYA AKTIF SAAT PRINT / PDF - OPSI B) -->
+<div class="print-only bg-white rounded-xl p-4 border border-slate-200 print-avoid-break">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-200">
+        <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900">Rekapitulasi Kesiapan &amp; Status Operasional 11 Subsektor Usaha (KBLI)</h2>
+            <p class="text-[9px] text-slate-500 mt-0.5">Rincian sebaran titik koordinat presisi dan kondisi operasional lapangan per subsektor pariwisata.</p>
+        </div>
+        <span class="text-[9px] bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded border border-slate-200 uppercase tracking-wide">
+            11 Subsektor Usaha
+        </span>
+    </div>
+
+    <table class="w-full text-left border-collapse text-[9.5px]">
+        <thead>
+            <tr class="bg-slate-100 border-y border-slate-300 text-slate-700 font-bold uppercase tracking-wider text-[8.5px]">
+                <th class="py-1 px-1.5 text-center w-6">No</th>
+                <th class="py-1 px-1.5">Subsektor Wisata (KBLI)</th>
+                <th class="py-1 px-1.5 text-right">Ada Titik</th>
+                <th class="py-1 px-1.5 text-right">Antrean</th>
+                <th class="py-1 px-1.5 text-right">Total Izin</th>
+                <th class="py-1 px-1.5 text-right">Kesiapan</th>
+                <th class="py-1 px-1.5 text-right text-emerald-800">Buka</th>
+                <th class="py-1 px-1.5 text-right text-rose-800">Tutup Tetap</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+            @php
+                $totVerified = 0;
+                $totUnverified = 0;
+                $totAll = 0;
+                $totBuka = 0;
+                $totTutup = 0;
+            @endphp
+            @foreach($kbliList as $idx => $k)
+                @php
+                    $totVerified += $k->verified_count;
+                    $totUnverified += $k->unverified_count;
+                    $totAll += $k->total_count;
+                    $totBuka += $k->buka_count;
+                    $totTutup += $k->tutup_count;
+                    $pct = $k->total_count > 0 ? round(($k->verified_count / $k->total_count) * 100, 1) : 0;
+                @endphp
+                <tr class="{{ $idx % 2 == 1 ? 'bg-slate-50/60' : 'bg-white' }}">
+                    <td class="py-1 px-1.5 text-center font-mono text-slate-500">{{ $idx + 1 }}</td>
+                    <td class="py-1 px-1.5 font-medium text-slate-900">{{ $k->judul_kbli }}</td>
+                    <td class="py-1 px-1.5 text-right font-mono text-emerald-700 font-semibold">{{ number_format($k->verified_count, 0, ',', '.') }}</td>
+                    <td class="py-1 px-1.5 text-right font-mono text-amber-700">{{ number_format($k->unverified_count, 0, ',', '.') }}</td>
+                    <td class="py-1 px-1.5 text-right font-mono text-slate-900 font-bold">{{ number_format($k->total_count, 0, ',', '.') }}</td>
+                    <td class="py-1 px-1.5 text-right font-mono">
+                        <span class="inline-block px-1 py-0.5 rounded text-[8.5px] font-bold {{ $pct >= 50 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                            {{ $pct }}%
+                        </span>
+                    </td>
+                    <td class="py-1 px-1.5 text-right font-mono text-emerald-700 font-semibold">{{ number_format($k->buka_count, 0, ',', '.') }}</td>
+                    <td class="py-1 px-1.5 text-right font-mono text-rose-600">{{ number_format($k->tutup_count, 0, ',', '.') }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+        <tfoot>
+            <tr class="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-900 text-[9px]">
+                <td colspan="2" class="py-1 px-1.5 text-center uppercase tracking-wider">Total Rekapitulasi</td>
+                <td class="py-1 px-1.5 text-right font-mono text-emerald-800">{{ number_format($totVerified, 0, ',', '.') }}</td>
+                <td class="py-1 px-1.5 text-right font-mono text-amber-800">{{ number_format($totUnverified, 0, ',', '.') }}</td>
+                <td class="py-1 px-1.5 text-right font-mono text-slate-900">{{ number_format($totAll, 0, ',', '.') }}</td>
+                <td class="py-1 px-1.5 text-right font-mono text-emerald-800">{{ $totAll > 0 ? round(($totVerified / $totAll) * 100, 1) : 0 }}%</td>
+                <td class="py-1 px-1.5 text-right font-mono text-emerald-800">{{ number_format($totBuka, 0, ',', '.') }}</td>
+                <td class="py-1 px-1.5 text-right font-mono text-rose-700">{{ number_format($totTutup, 0, ',', '.') }}</td>
+            </tr>
+        </tfoot>
+    </table>
 </div>
 
 <!-- 4. Baris 3: REKAPITULASI PUSAT USAHA WISATA RESMI KOTA PALEMBANG -->
