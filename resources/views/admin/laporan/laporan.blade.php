@@ -215,12 +215,12 @@
             <thead>
                 <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[10px]">
                     <th class="py-3 px-3 w-10 text-center">No</th>
-                    <th class="py-3 px-4">Warga Pelapor &amp; Kontak</th>
-                    <th class="py-3 px-4">Tempat Usaha Dilaporkan</th>
-                    <th class="py-3 px-3">Kategori Laporan</th>
-                    <th class="py-3 px-4">Keterangan / Temuan Warga</th>
-                    <th class="py-3 px-3 text-center">Status Verifikasi</th>
-                    <th class="py-3 px-3 text-center w-36">Tindakan</th>
+                    <th class="py-3 px-4 min-w-[180px]">Warga Pelapor &amp; Kontak</th>
+                    <th class="py-3 px-4 min-w-[200px]">Tempat Usaha Dilaporkan</th>
+                    <th class="py-3 px-3 whitespace-nowrap">Kategori Laporan</th>
+                    <th class="py-3 px-4 min-w-[320px] max-w-md">Keterangan &amp; Catatan Verifikasi</th>
+                    <th class="py-3 px-3 text-center whitespace-nowrap">Status Verifikasi</th>
+                    <th class="py-3 px-3 text-center w-36 whitespace-nowrap">Tindakan</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -312,14 +312,24 @@
                             @endif
                         </td>
 
-                        <!-- Keterangan / Uraian Warga -->
-                        <td class="py-3 px-4 max-w-sm">
-                            <p class="text-slate-700 text-[11.5px] line-clamp-2" title="{{ $laporan->deskripsi_laporan }}">
+                        <!-- Keterangan & Catatan Verifikasi -->
+                        <td class="py-3 px-4 min-w-[320px] max-w-md">
+                            <p class="text-slate-800 text-[11.5px] leading-relaxed line-clamp-2" title="{{ $laporan->deskripsi_laporan }}">
                                 "{{ $laporan->deskripsi_laporan }}"
                             </p>
                             @if($laporan->catatan_admin)
-                                <div class="mt-1 text-[10.5px] text-slate-500 bg-slate-50 border border-slate-200 rounded p-1.5">
-                                    <span class="font-bold text-slate-700">Catatan Admin:</span> {{ $laporan->catatan_admin }}
+                                <div class="mt-2 text-[11px] rounded-lg p-2.5 border leading-relaxed {{ $laporan->status_laporan === 'disetujui' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900' : ($laporan->status_laporan === 'ditolak' ? 'bg-rose-50/80 border-rose-200 text-rose-900' : 'bg-slate-50 border-slate-200 text-slate-700') }}">
+                                    <div class="flex items-center justify-between font-bold text-[10.5px] mb-1 {{ $laporan->status_laporan === 'disetujui' ? 'text-emerald-800' : ($laporan->status_laporan === 'ditolak' ? 'text-rose-800' : 'text-slate-700') }}">
+                                        <span>Catatan Verifikasi Admin:</span>
+                                        @if($laporan->tanggal_verifikasi)
+                                            <span class="font-normal font-mono text-[9.5px] text-slate-400">
+                                                {{ $laporan->tanggal_verifikasi->format('d/m/Y H:i') }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <p class="text-[11px] leading-relaxed">
+                                        {{ $laporan->catatan_admin }}
+                                    </p>
                                 </div>
                             @endif
                         </td>
