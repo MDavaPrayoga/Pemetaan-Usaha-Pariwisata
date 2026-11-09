@@ -113,5 +113,37 @@ class LaporanUsaha extends Model
 
         return "https://wa.me/{$nomor}?text=" . rawurlencode($pesan);
     }
+
+    /**
+     * Mendeteksi apakah kontak pelapor berupa alamat email yang valid.
+     */
+    public function getEmailPelaporAttribute(): ?string
+    {
+        if (empty($this->kontak_pelapor)) {
+            return null;
+        }
+
+        $clean = trim($this->kontak_pelapor);
+        return filter_var($clean, FILTER_VALIDATE_EMAIL) ? $clean : null;
+    }
+
+    /**
+     * Menghasilkan tautan mailto dengan subjek dan draf isi pesan konfirmasi resmi dinas.
+     */
+    public function getEmailLinkAttribute(): ?string
+    {
+        $email = $this->email_pelapor;
+        if (!$email) {
+            return null;
+        }
+
+        $namaPelapor = trim($this->nama_pelapor);
+        $namaUsaha = $this->usahaPariwisata?->nama_proyek ?? 'Usaha Pariwisata';
+
+        $subjek = "Konfirmasi Laporan Pemutakhiran Data Usaha '{$namaUsaha}' - Dinas Pariwisata Kota Palembang";
+        $pesan = "Halo Bapak/Ibu {$namaPelapor},\n\nKami dari Dinas Kebudayaan dan Pariwisata Kota Palembang ingin mengonfirmasi terkait laporan pemutakhiran data tempat usaha '{$namaUsaha}' yang Anda kirimkan melalui portal WebGIS Pariwisata Palembang.\n\nApakah kami dapat meminta penjelasan atau dokumentasi tambahan mengenai kondisi faktual lokasi tersebut di lapangan?\n\nTerima kasih atas partisipasi dan kepedulian Anda terhadap sektor pariwisata Kota Palembang.\n\nSalam hormat,\nDinas Kebudayaan dan Pariwisata Kota Palembang";
+
+        return "mailto:{$email}?subject=" . rawurlencode($subjek) . "&body=" . rawurlencode($pesan);
+    }
 }
 
