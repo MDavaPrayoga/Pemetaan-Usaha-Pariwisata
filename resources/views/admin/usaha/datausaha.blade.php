@@ -5,7 +5,7 @@
 
 @section('styles')
 <style>
-    /* Styling khusus modal map picker agar peta Leaflet tampil sempurna */
+    /* Styling khusus modal map picker agar peta Leaflet tampil optimal */
     #picker-map {
         height: 380px;
         width: 100%;
@@ -16,13 +16,17 @@
         border-radius: 0.75rem;
         box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
     }
+    /* Lebar minimum tabel agar kolom padat terbaca leluasa dengan scroll mandiri */
+    .table-min-width {
+        min-width: 850px;
+    }
 </style>
 @endsection
 
 @section('content')
 
 <!-- 1. Header Toolbar Halaman Kelola Data Usaha -->
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
     <div>
         <div class="flex items-center space-x-2.5">
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Kelola Data Usaha Pariwisata</h1>
@@ -35,15 +39,40 @@
         </p>
     </div>
 
-    <div class="flex items-center space-x-2.5">
+    <!-- Tombol Aksi Header: Template, Impor, Tambah Baru -->
+    <div class="flex items-center space-x-2 flex-wrap gap-y-2">
+        
+        <!-- Tombol Unduh Template CSV -->
+        <a href="{{ route('admin.usaha.template') }}" 
+           class="inline-flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 transition duration-150"
+           title="Unduh format template CSV standar untuk Microsoft Excel">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span class="hidden sm:inline">Unduh Template</span>
+        </a>
+
+        <!-- Tombol Buka Modal Impor Berkas -->
+        <button type="button" 
+                onclick="openModalImport()" 
+                class="inline-flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 transition duration-150 cursor-pointer"
+                title="Impor data perizinan baru dari berkas CSV/Excel">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <span>Impor Data</span>
+        </button>
+
+        <!-- Tombol Tambah Usaha Baru -->
         <button type="button" 
                 onclick="openModalTambah()" 
-                class="inline-flex items-center space-x-2 bg-ampera-800 hover:bg-ampera-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs transition duration-150 cursor-pointer">
+                class="inline-flex items-center space-x-1.5 bg-ampera-800 hover:bg-ampera-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs transition duration-150 cursor-pointer">
             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
             <span>Tambah Usaha Baru</span>
         </button>
+
     </div>
 </div>
 
@@ -56,7 +85,21 @@
             </svg>
             <span class="font-medium">{{ session('success') }}</span>
         </div>
-        <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700">
+        <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between shadow-xs">
+        <div class="flex items-center space-x-2.5">
+            <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="font-medium">{{ session('error') }}</span>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
     </div>
@@ -165,6 +208,7 @@
 
         <!-- Baris 2: Empat Dropdown Filter Parameter (Grid 4 Kolom) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+            
             <!-- Filter Status Spasial -->
             <div>
                 <label for="status_spasial" class="block text-[11px] font-bold text-slate-600 mb-1">Status Spasial</label>
@@ -175,14 +219,14 @@
                 </select>
             </div>
 
-            <!-- Filter Status Operasional -->
+            <!-- Filter Status Operasional (Hanya 3 Status Resmi) -->
             <div>
                 <label for="status_operasional" class="block text-[11px] font-bold text-slate-600 mb-1">Status Lapangan</label>
                 <select id="status_operasional" name="status_operasional" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white">
                     <option value="">Semua Status Lapangan</option>
-                    <option value="Buka" {{ request('status_operasional') === 'Buka' ? 'selected' : '' }}>Buka (Aktif Beroperasi)</option>
-                    <option value="Tutup Permanen" {{ request('status_operasional') === 'Tutup Permanen' ? 'selected' : '' }}>Tutup Tetap / Bangkrut</option>
+                    <option value="Buka" {{ request('status_operasional') === 'Buka' ? 'selected' : '' }}>Buka</option>
                     <option value="Tutup Sementara" {{ request('status_operasional') === 'Tutup Sementara' ? 'selected' : '' }}>Tutup Sementara</option>
+                    <option value="Tutup Permanen" {{ request('status_operasional') === 'Tutup Permanen' ? 'selected' : '' }}>Tutup Permanen</option>
                 </select>
             </div>
 
@@ -211,6 +255,7 @@
                     @endforeach
                 </select>
             </div>
+
         </div>
 
     </form>
@@ -233,9 +278,9 @@
         </div>
     </div>
 
-    <!-- Kontainer Tabel Responsif -->
+    <!-- Kontainer Tabel Responsif dengan scroll mandiri -->
     <div class="overflow-x-auto w-full">
-        <table class="w-full min-w-[850px] text-left border-collapse text-xs">
+        <table class="w-full text-left border-collapse text-xs table-min-width">
             <thead>
                 <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[10px]">
                     <th class="py-3 px-3 w-10 text-center">No</th>
@@ -306,23 +351,19 @@
                             @endif
                         </td>
 
-                        <!-- Status Operasional Lapangan -->
+                        <!-- Status Operasional Lapangan (Hanya 3 Status Resmi) -->
                         <td class="py-3 px-3 text-center whitespace-nowrap">
-                            @if($usaha->status_operasional === 'Buka')
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                    Aktif Buka
-                                </span>
-                            @elseif($usaha->status_operasional === 'Tutup Permanen')
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
-                                    Tutup Tetap
+                            @if($usaha->status_operasional === 'Tutup Permanen')
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                                    Tutup Permanen
                                 </span>
                             @elseif($usaha->status_operasional === 'Tutup Sementara')
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                                    Sementara
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                    Tutup Sementara
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                                    Belum Survei
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    Buka
                                 </span>
                             @endif
                         </td>
@@ -361,7 +402,7 @@
                                             data-kecamatan="{{ $usaha->kecamatan->nama_kecamatan ?? '' }}"
                                             data-lat="{{ $usaha->latitude }}"
                                             data-lng="{{ $usaha->longitude }}"
-                                            data-status="{{ $usaha->status_operasional }}"
+                                            data-status="{{ $usaha->status_operasional ?? 'Buka' }}"
                                             class="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold rounded-lg transition cursor-pointer"
                                             title="Sesuaikan titik lokasi di peta">
                                         <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -371,7 +412,7 @@
                                     </button>
                                 @endif
 
-                                <!-- Tombol Edit Detail Usaha -->
+                                <!-- Tombol Edit Detail Usaha (Lengkap dengan seluruh atribut) -->
                                 <button type="button" 
                                         onclick="openModalEdit(this)"
                                         data-id="{{ $usaha->id_usaha }}"
@@ -385,9 +426,12 @@
                                         data-risiko="{{ $usaha->uraian_risiko }}"
                                         data-alamat="{{ $usaha->alamat }}"
                                         data-tki="{{ $usaha->tki }}"
-                                        data-status="{{ $usaha->status_operasional }}"
+                                        data-tanggal="{{ $usaha->tanggal_pengajuan }}"
+                                        data-lat="{{ $usaha->latitude }}"
+                                        data-lng="{{ $usaha->longitude }}"
+                                        data-status="{{ $usaha->status_operasional ?? 'Buka' }}"
                                         class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
-                                        title="Ubah Rincian Usaha">
+                                        title="Ubah Rincian Lengkap Usaha">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                     </svg>
@@ -433,7 +477,7 @@
 </div>
 
 <!-- ========================================================================= -->
-<!-- 6. MODAL MAP PICKER LEAFLET (VERIFIKASI & PENENTUAN TITIK KOORDINAT FISIK) -->
+<!-- 6. MODAL MAP PICKER LEAFLET LENGKAP DENGAN PENCARIAN TEMPAT / GEOCODING   -->
 <!-- ========================================================================= -->
 <div id="modal-map-picker" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-picker-title" role="dialog" aria-modal="true">
     
@@ -468,19 +512,47 @@
                 </button>
             </div>
 
-            <!-- Petunjuk Singkat Bagi Petugas -->
-            <div class="px-6 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex items-center justify-between">
+            <!-- Petunjuk Singkat Alamat Terdaftar -->
+            <div class="px-6 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex items-center justify-between flex-wrap gap-2">
                 <div class="flex items-center space-x-2">
                     <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span>
-                        Geser penanda merah (*draggable marker*) atau klik jalan pada peta untuk menentukan posisi bangunan usaha secara akurat.
+                        Gunakan bilah pencarian di bawah, geser penanda merah (*draggable*), atau klik jalan di peta untuk menentukan posisi bangunan.
                     </span>
                 </div>
-                <span id="picker-usaha-alamat" class="text-[11px] text-amber-800 font-medium truncate max-w-xs pl-2">
+                <span id="picker-usaha-alamat" class="text-[11px] text-amber-800 font-semibold truncate max-w-xs">
                     Alamat...
                 </span>
+            </div>
+
+            <!-- Bilah Pencarian Geocoding di Atas Peta Leaflet (Poin 1 Permintaan Pengguna) -->
+            <div class="px-6 pt-4 pb-1">
+                <div class="flex items-center space-x-2">
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <input type="text" 
+                               id="picker-search-input" 
+                               placeholder="Cari nama jalan, kelurahan, atau tengara di Palembang (contoh: Jl. Sudirman, BKB, Kambang Iwak)..." 
+                               class="w-full text-xs rounded-xl border border-slate-300 pl-9 pr-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-slate-50/50"
+                               onkeydown="if(event.key === 'Enter'){ event.preventDefault(); searchLocationOnMap(); }">
+                    </div>
+                    <button type="button" 
+                            onclick="searchLocationOnMap()" 
+                            id="btn-search-location"
+                            class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition cursor-pointer shrink-0">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <span>Cari di Peta</span>
+                    </button>
+                </div>
+                <div id="search-status-feedback" class="text-[11px] text-slate-500 mt-1 min-h-4"></div>
             </div>
 
             <!-- Formulir Pembaruan Titik Koordinat -->
@@ -488,7 +560,7 @@
                 @csrf
 
                 <!-- Kontainer Peta Leaflet Interaktif -->
-                <div class="p-6 pb-4">
+                <div class="px-6 py-2">
                     <div id="picker-map"></div>
                 </div>
 
@@ -519,16 +591,16 @@
                                class="w-full text-xs font-mono font-bold rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 outline-none text-slate-900">
                     </div>
 
-                    <!-- Pilihan Status Operasional -->
+                    <!-- Pilihan Status Operasional (Hanya 3 Status Resmi) -->
                     <div class="sm:col-span-4">
                         <label for="picker-status" class="block text-xs font-bold text-slate-700 mb-1">Status Operasional Lapangan</label>
                         <select id="picker-status" 
                                 name="status_operasional" 
                                 required
                                 class="w-full text-xs font-semibold rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 bg-white">
-                            <option value="Buka">Aktif Buka</option>
-                            <option value="Tutup Permanen">Tutup Tetap / Bangkrut</option>
+                            <option value="Buka">Buka</option>
                             <option value="Tutup Sementara">Tutup Sementara</option>
+                            <option value="Tutup Permanen">Tutup Permanen</option>
                         </select>
                     </div>
 
@@ -564,7 +636,7 @@
 </div>
 
 <!-- ========================================================================= -->
-<!-- 7. MODAL TAMBAH DATA USAHA PARIWISATA BARU                                -->
+<!-- 7. MODAL TAMBAH DATA USAHA PARIWISATA BARU (LENGKAP SEMUA ATRIBUT EXCEL)   -->
 <!-- ========================================================================= -->
 <div id="modal-tambah-usaha" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-tambah-title" role="dialog" aria-modal="true">
     
@@ -572,7 +644,7 @@
 
     <div class="flex min-h-screen items-center justify-center p-4">
         
-        <div class="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
             
             <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div class="flex items-center space-x-2.5">
@@ -590,9 +662,10 @@
                 </button>
             </div>
 
-            <form action="{{ route('admin.usaha.store') }}" method="POST" class="p-6 space-y-4">
+            <form action="{{ route('admin.usaha.store') }}" method="POST" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
                 @csrf
 
+                <!-- Baris 1: NIB & Nama Proyek -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="tambah-nib" class="block text-xs font-bold text-slate-700 mb-1">NIB (Nomor Induk Berusaha) <span class="text-rose-500">*</span></label>
@@ -605,9 +678,10 @@
                     </div>
                 </div>
 
+                <!-- Baris 2: Nama Badan Hukum & Subsektor KBLI -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="tambah-perusahaan" class="block text-xs font-bold text-slate-700 mb-1">Nama Badan Hukum / Perusahaan</label>
+                        <label for="tambah-perusahaan" class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan / Badan Hukum</label>
                         <input type="text" id="tambah-perusahaan" name="nama_perusahaan" placeholder="Contoh: PT Pagi Sore Nusantara" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
                     </div>
 
@@ -616,12 +690,13 @@
                         <select id="tambah-kbli" name="id_kbli" required class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
                             <option value="">-- Pilih Subsektor Pariwisata --</option>
                             @foreach($daftarKbli as $k)
-                                <option value="{{ $k->id_kbli }}">{{ $k->judul_kbli }}</option>
+                                <option value="{{ $k->id_kbli }}">{{ $k->judul_kbli }} ({{ $k->kode_kbli }})</option>
                             @endforeach
                         </select>
                     </div>
                 </div>
 
+                <!-- Baris 3: Kecamatan & Kelurahan -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="tambah-kecamatan" class="block text-xs font-bold text-slate-700 mb-1">Wilayah Kecamatan <span class="text-rose-500">*</span></label>
@@ -639,6 +714,7 @@
                     </div>
                 </div>
 
+                <!-- Baris 4: Skala Usaha & Tingkat Risiko Proyek OSS-RBA -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="tambah-skala" class="block text-xs font-bold text-slate-700 mb-1">Skala Usaha</label>
@@ -651,28 +727,72 @@
                     </div>
 
                     <div>
-                        <label for="tambah-status" class="block text-xs font-bold text-slate-700 mb-1">Status Operasional Lapangan</label>
-                        <select id="tambah-status" name="status_operasional" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
-                            <option value="Buka">Aktif Buka</option>
-                            <option value="Tutup Permanen">Tutup Tetap</option>
-                            <option value="Tutup Sementara">Tutup Sementara</option>
+                        <label for="tambah-risiko" class="block text-xs font-bold text-slate-700 mb-1">Tingkat Risiko Proyek (OSS-RBA)</label>
+                        <select id="tambah-risiko" name="uraian_risiko" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                            <option value="Rendah">Rendah</option>
+                            <option value="Menengah Rendah">Menengah Rendah</option>
+                            <option value="Menengah Tinggi">Menengah Tinggi</option>
+                            <option value="Tinggi">Tinggi</option>
                         </select>
                     </div>
                 </div>
 
+                <!-- Baris 5: Tenaga Kerja (TKI) & Tanggal Pengajuan Izin -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="tambah-tki" class="block text-xs font-bold text-slate-700 mb-1">Jumlah Tenaga Kerja (TKI)</label>
+                        <input type="number" id="tambah-tki" name="tki" min="0" placeholder="0" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                    </div>
+
+                    <div>
+                        <label for="tambah-tanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pengajuan Izin</label>
+                        <input type="date" id="tambah-tanggal" name="tanggal_pengajuan" value="{{ date('Y-m-d') }}" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                    </div>
+                </div>
+
+                <!-- Baris 6: Alamat Lengkap -->
                 <div>
                     <label for="tambah-alamat" class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap</label>
                     <textarea id="tambah-alamat" name="alamat" rows="2" placeholder="Nama jalan, nomor ruko/gedung, RT/RW..." class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800"></textarea>
                 </div>
 
-                <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                    <span class="text-[11px] text-slate-400">
-                        Titik koordinat dapat dilengkapi langsung setelah data tersimpan.
-                    </span>
-                    <div class="flex items-center space-x-2">
-                        <button type="button" onclick="closeModalTambah()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">Batal</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">Simpan Usaha</button>
+                <!-- Baris 7: Status Operasional Lapangan (Hanya 3 Pilihan) -->
+                <div>
+                    <label for="tambah-status" class="block text-xs font-bold text-slate-700 mb-1">Status Operasional Lapangan <span class="text-rose-500">*</span></label>
+                    <select id="tambah-status" name="status_operasional" required class="w-full text-xs font-semibold rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                        <option value="Buka">Buka</option>
+                        <option value="Tutup Sementara">Tutup Sementara</option>
+                        <option value="Tutup Permanen">Tutup Permanen</option>
+                    </select>
+                </div>
+
+                <!-- Baris 8: Input Langsung Koordinat Geospasial (Poin 2 Permintaan Pengguna) -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center space-x-2 text-xs font-bold text-slate-800">
+                        <svg class="w-4 h-4 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        </svg>
+                        <span>Input Titik Koordinat GPS (Opsional)</span>
                     </div>
+                    <p class="text-[11px] text-slate-500">
+                        Jika pihak dinas sudah memiliki koordinat fisik hasil survei, isi kolom di bawah ini. Jika dikosongkan, data otomatis masuk antrean <strong>Belum Berkoordinat</strong> untuk dilengkapi nanti lewat peta.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label for="tambah-lat" class="block text-[11px] font-bold text-slate-600 mb-1">Latitude (Garis Lintang)</label>
+                            <input type="text" id="tambah-lat" name="latitude" placeholder="Contoh: -2.983642" class="w-full text-xs font-mono rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 bg-white">
+                        </div>
+                        <div>
+                            <label for="tambah-lng" class="block text-[11px] font-bold text-slate-600 mb-1">Longitude (Garis Bujur)</label>
+                            <input type="text" id="tambah-lng" name="longitude" placeholder="Contoh: 104.759410" class="w-full text-xs font-mono rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Modal Tambah -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
+                    <button type="button" onclick="closeModalTambah()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">Simpan Usaha</button>
                 </div>
 
             </form>
@@ -684,7 +804,7 @@
 </div>
 
 <!-- ========================================================================= -->
-<!-- 8. MODAL EDIT DETAIL DATA USAHA PARIWISATA                                -->
+<!-- 8. MODAL EDIT DETAIL DATA USAHA PARIWISATA (LENGKAP SEMUA ATRIBUT)         -->
 <!-- ========================================================================= -->
 <div id="modal-edit-usaha" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-edit-title" role="dialog" aria-modal="true">
     
@@ -692,7 +812,7 @@
 
     <div class="flex min-h-screen items-center justify-center p-4">
         
-        <div class="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
             
             <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div class="flex items-center space-x-2.5">
@@ -710,10 +830,11 @@
                 </button>
             </div>
 
-            <form id="form-edit-usaha" method="POST" action="" class="p-6 space-y-4">
+            <form id="form-edit-usaha" method="POST" action="" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
                 @csrf
                 @method('PUT')
 
+                <!-- Baris 1: NIB & Nama Proyek -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="edit-nib" class="block text-xs font-bold text-slate-700 mb-1">NIB (Nomor Induk Berusaha) <span class="text-rose-500">*</span></label>
@@ -726,9 +847,10 @@
                     </div>
                 </div>
 
+                <!-- Baris 2: Nama Badan Hukum & Subsektor KBLI -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="edit-perusahaan" class="block text-xs font-bold text-slate-700 mb-1">Nama Badan Hukum / Perusahaan</label>
+                        <label for="edit-perusahaan" class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan / Badan Hukum</label>
                         <input type="text" id="edit-perusahaan" name="nama_perusahaan" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
                     </div>
 
@@ -736,12 +858,13 @@
                         <label for="edit-kbli" class="block text-xs font-bold text-slate-700 mb-1">Subsektor KBLI <span class="text-rose-500">*</span></label>
                         <select id="edit-kbli" name="id_kbli" required class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
                             @foreach($daftarKbli as $k)
-                                <option value="{{ $k->id_kbli }}">{{ $k->judul_kbli }}</option>
+                                <option value="{{ $k->id_kbli }}">{{ $k->judul_kbli }} ({{ $k->kode_kbli }})</option>
                             @endforeach
                         </select>
                     </div>
                 </div>
 
+                <!-- Baris 3: Kecamatan & Kelurahan -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="edit-kecamatan" class="block text-xs font-bold text-slate-700 mb-1">Wilayah Kecamatan <span class="text-rose-500">*</span></label>
@@ -758,6 +881,7 @@
                     </div>
                 </div>
 
+                <!-- Baris 4: Skala Usaha & Tingkat Risiko OSS-RBA -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="edit-skala" class="block text-xs font-bold text-slate-700 mb-1">Skala Usaha</label>
@@ -770,23 +894,146 @@
                     </div>
 
                     <div>
-                        <label for="edit-status" class="block text-xs font-bold text-slate-700 mb-1">Status Operasional Lapangan</label>
-                        <select id="edit-status" name="status_operasional" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
-                            <option value="Buka">Aktif Buka</option>
-                            <option value="Tutup Permanen">Tutup Tetap</option>
-                            <option value="Tutup Sementara">Tutup Sementara</option>
+                        <label for="edit-risiko" class="block text-xs font-bold text-slate-700 mb-1">Tingkat Risiko Proyek (OSS-RBA)</label>
+                        <select id="edit-risiko" name="uraian_risiko" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                            <option value="Rendah">Rendah</option>
+                            <option value="Menengah Rendah">Menengah Rendah</option>
+                            <option value="Menengah Tinggi">Menengah Tinggi</option>
+                            <option value="Tinggi">Tinggi</option>
                         </select>
                     </div>
                 </div>
 
+                <!-- Baris 5: Tenaga Kerja (TKI) & Tanggal Pengajuan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="edit-tki" class="block text-xs font-bold text-slate-700 mb-1">Jumlah Tenaga Kerja (TKI)</label>
+                        <input type="number" id="edit-tki" name="tki" min="0" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                    </div>
+
+                    <div>
+                        <label for="edit-tanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pengajuan Izin</label>
+                        <input type="text" id="edit-tanggal" name="tanggal_pengajuan" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                    </div>
+                </div>
+
+                <!-- Baris 6: Alamat Lengkap -->
                 <div>
                     <label for="edit-alamat" class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap</label>
                     <textarea id="edit-alamat" name="alamat" rows="2" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800"></textarea>
                 </div>
 
-                <div class="pt-2 border-t border-slate-100 flex items-center justify-end space-x-2">
+                <!-- Baris 7: Status Operasional Lapangan (Hanya 3 Pilihan) -->
+                <div>
+                    <label for="edit-status" class="block text-xs font-bold text-slate-700 mb-1">Status Operasional Lapangan <span class="text-rose-500">*</span></label>
+                    <select id="edit-status" name="status_operasional" required class="w-full text-xs font-semibold rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                        <option value="Buka">Buka</option>
+                        <option value="Tutup Sementara">Tutup Sementara</option>
+                        <option value="Tutup Permanen">Tutup Permanen</option>
+                    </select>
+                </div>
+
+                <!-- Baris 8: Input Langsung Koordinat Geospasial -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center space-x-2 text-xs font-bold text-slate-800">
+                        <svg class="w-4 h-4 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        </svg>
+                        <span>Input Titik Koordinat GPS</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">
+                        Isi atau sesuaikan nilai Latitude dan Longitude secara manual. Jika dikosongkan, status data akan berubah menjadi <strong>Belum Berkoordinat</strong>.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label for="edit-lat" class="block text-[11px] font-bold text-slate-600 mb-1">Latitude (Garis Lintang)</label>
+                            <input type="text" id="edit-lat" name="latitude" placeholder="Contoh: -2.983642" class="w-full text-xs font-mono rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 bg-white">
+                        </div>
+                        <div>
+                            <label for="edit-lng" class="block text-[11px] font-bold text-slate-600 mb-1">Longitude (Garis Bujur)</label>
+                            <input type="text" id="edit-lng" name="longitude" placeholder="Contoh: 104.759410" class="w-full text-xs font-mono rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Modal Edit -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
                     <button type="button" onclick="closeModalEdit()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">Batal</button>
                     <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">Perbarui Data</button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ========================================================================= -->
+<!-- 9. MODAL IMPOR BERKAS DATA BARU (CSV / EXCEL TEMPLATE)                    -->
+<!-- ========================================================================= -->
+<div id="modal-import-usaha" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-import-title" role="dialog" aria-modal="true">
+    
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalImport()"></div>
+
+    <div class="flex min-h-screen items-center justify-center p-4">
+        
+        <div class="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+            
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center space-x-2.5">
+                    <div class="p-2 rounded-xl bg-ampera-50 text-ampera-800 border border-ampera-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                    </div>
+                    <h3 id="modal-import-title" class="text-sm font-bold text-slate-900">
+                        Impor Data Usaha Pariwisata
+                    </h3>
+                </div>
+                <button type="button" onclick="closeModalImport()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <form action="{{ route('admin.usaha.import') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
+                @csrf
+
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
+                    <p class="font-bold text-slate-800">Petunjuk Format Berkas:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600 pl-1 text-[11px]">
+                        <li>Berkas harus berekstensi <strong>.CSV</strong> (dapat dibuat dengan *Save As CSV* di Microsoft Excel).</li>
+                        <li>Gunakan susunan kolom sesuai template resmi yang telah disediakan.</li>
+                        <li>Baris yang memiliki koordinat Latitude &amp; Longitude otomatis masuk sebagai <strong>Terverifikasi</strong>.</li>
+                        <li>Baris tanpa koordinat otomatis masuk sebagai antrean <strong>Belum Berkoordinat</strong>.</li>
+                    </ul>
+                    <div class="pt-1">
+                        <a href="{{ route('admin.usaha.template') }}" class="text-ampera-800 hover:underline font-bold text-xs inline-flex items-center space-x-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            <span>Unduh Berkas Template CSV Resmi</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="file_import" class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Berkas CSV Data Perizinan <span class="text-rose-500">*</span></label>
+                    <input type="file" 
+                           id="file_import" 
+                           name="file_import" 
+                           required 
+                           accept=".csv,.txt"
+                           class="w-full text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-ampera-50 file:text-ampera-800 hover:file:bg-ampera-100 border border-slate-300 rounded-xl p-1 bg-white cursor-pointer">
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
+                    <button type="button" onclick="closeModalImport()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">Batal</button>
+                    <button type="submit" class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        <span>Mulai Impor Data</span>
+                    </button>
                 </div>
 
             </form>
@@ -856,6 +1103,64 @@
         document.getElementById('picker-lng').value = Number(lng).toFixed(8);
     }
 
+    // Fitur Geocoding: Pencarian Lokasi di Peta Leaflet (Poin 1 Permintaan Pengguna)
+    function searchLocationOnMap() {
+        const query = document.getElementById('picker-search-input').value.trim();
+        const feedback = document.getElementById('search-status-feedback');
+        const btn = document.getElementById('btn-search-location');
+
+        if (!query) {
+            feedback.innerHTML = '<span class="text-amber-700">Silakan masukkan nama jalan atau tengara yang ingin dicari.</span>';
+            return;
+        }
+
+        feedback.innerHTML = '<span class="text-slate-500">Mencari lokasi di Kota Palembang...</span>';
+        btn.disabled = true;
+
+        // Bounded viewbox untuk Kota Palembang: 104.65 (min lon), -3.08 (min lat), 104.88 (max lon), -2.88 (max lat)
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ', Palembang')}&viewbox=104.65,-2.88,104.88,-3.08&bounded=1&limit=1`;
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                btn.disabled = false;
+                if (data && data.length > 0) {
+                    const result = data[0];
+                    const lat = parseFloat(result.lat);
+                    const lon = parseFloat(result.lon);
+
+                    pickerMap.flyTo([lat, lon], 17, { duration: 1.2 });
+                    pickerMarker.setLatLng([lat, lon]);
+                    updatePickerInputs(lat, lon);
+
+                    feedback.innerHTML = `<span class="text-emerald-700 font-medium">Ditemukan: ${result.display_name.split(',').slice(0, 3).join(',')}</span>`;
+                } else {
+                    // Fallback tanpa kata kunci tambahan
+                    const fallbackUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`;
+                    return fetch(fallbackUrl)
+                        .then(r => r.json())
+                        .then(fbData => {
+                            if (fbData && fbData.length > 0) {
+                                const fbRes = fbData[0];
+                                const lat = parseFloat(fbRes.lat);
+                                const lon = parseFloat(fbRes.lon);
+
+                                pickerMap.flyTo([lat, lon], 16, { duration: 1.2 });
+                                pickerMarker.setLatLng([lat, lon]);
+                                updatePickerInputs(lat, lon);
+                                feedback.innerHTML = `<span class="text-emerald-700 font-medium">Ditemukan: ${fbRes.display_name.split(',').slice(0, 3).join(',')}</span>`;
+                            } else {
+                                feedback.innerHTML = '<span class="text-rose-600">Lokasi tidak ditemukan. Coba gunakan nama jalan utama di Palembang.</span>';
+                            }
+                        });
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                feedback.innerHTML = '<span class="text-rose-600">Gagal terhubung ke layanan peta pencarian. Periksa koneksi internet Anda.</span>';
+            });
+    }
+
     // Membuka Modal Map Picker
     function openMapPicker(btn) {
         const id = btn.dataset.id;
@@ -869,7 +1174,11 @@
         // Set info header
         document.getElementById('picker-usaha-nama').textContent = nama;
         document.getElementById('picker-usaha-alamat').textContent = [alamat, kec].filter(Boolean).join(', ');
-        document.getElementById('picker-status').value = status;
+        document.getElementById('picker-status').value = ['Buka', 'Tutup Sementara', 'Tutup Permanen'].includes(status) ? status : 'Buka';
+
+        // Reset input pencarian & feedback
+        document.getElementById('picker-search-input').value = alamat !== 'Alamat belum tercatat' ? alamat : '';
+        document.getElementById('search-status-feedback').innerHTML = '';
 
         // Set action route form
         const form = document.getElementById('form-map-picker');
@@ -920,7 +1229,14 @@
         document.getElementById('edit-kecamatan').value = btn.dataset.kecamatan || '';
         document.getElementById('edit-kelurahan').value = btn.dataset.kelurahan || '';
         document.getElementById('edit-skala').value = btn.dataset.skala || 'Usaha Mikro';
-        document.getElementById('edit-status').value = btn.dataset.status || 'Buka';
+        document.getElementById('edit-risiko').value = btn.dataset.risiko || 'Rendah';
+        document.getElementById('edit-tki').value = btn.dataset.tki || '0';
+        document.getElementById('edit-tanggal').value = btn.dataset.tanggal || '';
+        document.getElementById('edit-lat').value = btn.dataset.lat || '';
+        document.getElementById('edit-lng').value = btn.dataset.lng || '';
+        
+        const status = btn.dataset.status || 'Buka';
+        document.getElementById('edit-status').value = ['Buka', 'Tutup Sementara', 'Tutup Permanen'].includes(status) ? status : 'Buka';
         document.getElementById('edit-alamat').value = btn.dataset.alamat || '';
 
         const form = document.getElementById('form-edit-usaha');
@@ -932,12 +1248,21 @@
         document.getElementById('modal-edit-usaha').classList.add('hidden');
     }
 
+    // Modal Impor Usaha
+    function openModalImport() {
+        document.getElementById('modal-import-usaha').classList.remove('hidden');
+    }
+    function closeModalImport() {
+        document.getElementById('modal-import-usaha').classList.add('hidden');
+    }
+
     // Menutup modal dengan tombol ESC
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             closeMapPicker();
             closeModalTambah();
             closeModalEdit();
+            closeModalImport();
         }
     });
 </script>

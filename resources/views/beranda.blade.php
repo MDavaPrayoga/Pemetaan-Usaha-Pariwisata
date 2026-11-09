@@ -29,8 +29,8 @@
             <!-- Action Buttons (Centered) -->
             <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <a href="{{ route('peta.sebaran') }}" 
-                   class="inline-flex items-center space-x-2.5 bg-white text-[#8B1E2D] hover:bg-slate-100 font-bold px-6 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition duration-200 text-sm">
-                    <svg class="w-5 h-5 text-[#8B1E2D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="inline-flex items-center space-x-2.5 bg-white text-ampera-800 hover:bg-slate-100 font-bold px-6 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition duration-200 text-sm">
+                    <svg class="w-5 h-5 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
@@ -455,7 +455,7 @@
             <div>
                 <div class="flex items-center justify-between mb-5">
                     <span class="text-[11px] font-extrabold tracking-wider uppercase text-cluster-1 bg-ampera-50 px-3 py-1 rounded-full border border-ampera-100">Langkah 01</span>
-                    <div class="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-[#8B1E2D] text-slate-600 group-hover:text-white flex items-center justify-center transition duration-200">
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-ampera-800 text-slate-600 group-hover:text-white flex items-center justify-center transition duration-200">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                         </svg>
