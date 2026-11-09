@@ -97,7 +97,7 @@
                                 <span>Dashboard Admin</span>
                             </a>
 
-                            <form method="POST" action="{{ route('logout') }}" class="inline">
+                            <form method="POST" action="{{ route('logout') }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin keluar dari sesi administrator?');">
                                 @csrf
                                 <button type="submit" 
                                         class="inline-flex items-center space-x-1 bg-black/25 hover:bg-black/40 text-white/90 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition duration-150">
@@ -151,7 +151,7 @@
                     <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 text-sm font-medium text-white hover:bg-white/10 rounded-md">
                         Dashboard Admin
                     </a>
-                    <form method="POST" action="{{ route('logout') }}" class="mt-1">
+                    <form method="POST" action="{{ route('logout') }}" class="mt-1" onsubmit="return confirm('Apakah Anda yakin ingin keluar dari sesi administrator?');">
                         @csrf
                         <button type="submit" class="w-full text-left px-3 py-2 text-sm font-semibold text-rose-200 hover:text-white">Keluar Sistem</button>
                     </form>

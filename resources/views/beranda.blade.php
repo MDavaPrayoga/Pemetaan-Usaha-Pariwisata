@@ -3,6 +3,23 @@
 @section('title', 'Beranda & Statistik Pariwisata — WebGIS Kota Palembang')
 
 @section('content')
+
+@if(session('success'))
+    <div class="bg-emerald-600 text-white py-3 px-4 shadow-md transition-all duration-200">
+        <div class="max-w-7xl mx-auto flex items-center justify-between text-xs sm:text-sm font-semibold">
+            <div class="flex items-center space-x-2">
+                <svg class="w-5 h-5 text-emerald-100 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>{{ session('success') }}</span>
+            </div>
+            <button type="button" onclick="this.closest('.bg-emerald-600').remove()" class="text-white/80 hover:text-white p-1 cursor-pointer" title="Tutup notifikasi">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+    </div>
+@endif
+
 <!-- Section 1: Hero Banner Sinematik dengan Background Foto & Dark Ampera Overlay (Selaras Halaman Login) -->
 <section id="hero-banner" class="relative text-white py-20 lg:py-28 overflow-hidden bg-slate-900">
     

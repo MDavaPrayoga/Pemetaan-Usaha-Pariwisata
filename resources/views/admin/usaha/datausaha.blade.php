@@ -593,7 +593,7 @@
             </div>
 
             <!-- Formulir Pembaruan Titik Koordinat -->
-            <form id="form-map-picker" method="POST" action="">
+            <form id="form-map-picker" method="POST" action="" onsubmit="return confirm('Simpan pembaruan titik koordinat fisik untuk usaha ini? Status spasial akan otomatis ditingkatkan menjadi Terverifikasi.');">
                 @csrf
 
                 <!-- Kontainer Peta Leaflet Interaktif -->
@@ -730,7 +730,7 @@
                 </button>
             </div>
 
-            <form action="{{ route('admin.usaha.store') }}" method="POST" class="p-6 max-h-[75vh] overflow-y-auto">
+            <form action="{{ route('admin.usaha.store') }}" method="POST" class="p-6 max-h-[75vh] overflow-y-auto" onsubmit="return confirm('Apakah Anda yakin data tempat usaha baru yang dimasukkan sudah benar dan ingin menyimpannya?');">
                 @csrf
 
                 <!-- ================= TAB PANE 1: LEGALITAS PERIZINAN ================= -->
@@ -1009,7 +1009,7 @@
                 </button>
             </div>
 
-            <form id="form-edit-usaha" method="POST" action="" class="p-6 max-h-[75vh] overflow-y-auto">
+            <form id="form-edit-usaha" method="POST" action="" class="p-6 max-h-[75vh] overflow-y-auto" onsubmit="return confirm('Apakah Anda yakin ingin menyimpan perubahan data tempat usaha ini?');">
                 @csrf
                 @method('PUT')
 
@@ -1256,7 +1256,7 @@
                 </button>
             </div>
 
-            <form action="{{ route('admin.usaha.import') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
+            <form action="{{ route('admin.usaha.import') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4" onsubmit="return confirm('Apakah Anda yakin ingin memproses impor berkas ini ke dalam basis data?');">
                 @csrf
 
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">

@@ -136,8 +136,8 @@
                 @endif
             </div>
 
-            <!-- Tombol Keluar -->
-            <form method="POST" action="{{ route('logout') }}" class="w-full">
+            <!-- Tombol Keluar dengan Konfirmasi -->
+            <form method="POST" action="{{ route('logout') }}" class="w-full" onsubmit="return confirm('Apakah Anda yakin ingin keluar dari sesi administrator?');">
                 @csrf
                 <button type="submit" 
                         class="w-full flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-200 hover:text-white hover:bg-rose-900/40 transition duration-150 cursor-pointer">

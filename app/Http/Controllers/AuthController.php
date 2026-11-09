@@ -63,7 +63,7 @@ class AuthController extends Controller
         // Mengenerate ulang token CSRF demi keamanan
         $request->session()->regenerateToken();
 
-        // Mengembalikan pengguna ke halaman peta utama
-        return redirect()->route('peta.index');
+        // Mengembalikan pengguna ke halaman beranda publik dengan notifikasi sukses
+        return redirect()->route('beranda')->with('success', 'Anda telah berhasil keluar dari sesi administrator.');
     }
 }
