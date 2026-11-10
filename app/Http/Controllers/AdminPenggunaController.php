@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Database\Eloquent\Builder;
@@ -145,7 +146,7 @@ class AdminPenggunaController extends Controller
         $user = User::findOrFail($id);
 
         // Pengaman 1: Dilarang menghapus akun sendiri yang sedang aktif login
-        if (auth()->id() === $user->id_user) {
+        if ((int) Auth::id() === (int) $user->id_user) {
             return redirect()->route('admin.pengguna.index')
                 ->with('error', 'Tindakan ditolak: Anda tidak dapat menghapus akun Anda sendiri saat sedang aktif masuk.');
         }
@@ -166,3 +167,4 @@ class AdminPenggunaController extends Controller
             ->with('success', "Akun pengguna '{$nama}' berhasil dihapus dari sistem.");
     }
 }
+
