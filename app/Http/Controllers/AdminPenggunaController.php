@@ -25,12 +25,14 @@ class AdminPenggunaController extends Controller
             $query->where('role', $request->role);
         }
 
-        // 2. Pencarian kata kunci (nama lengkap atau username)
+        // 2. Pencarian kata kunci (nama lengkap, username, nip, atau jabatan)
         if ($request->filled('cari')) {
             $q = trim($request->input('cari'));
             $query->where(function (Builder $b) use ($q) {
                 $b->where('nama_lengkap', 'like', "%{$q}%")
-                  ->orWhere('username', 'like', "%{$q}%");
+                  ->orWhere('username', 'like', "%{$q}%")
+                  ->orWhere('nip', 'like', "%{$q}%")
+                  ->orWhere('jabatan', 'like', "%{$q}%");
             });
         }
 
@@ -60,11 +62,15 @@ class AdminPenggunaController extends Controller
     {
         $request->validate([
             'nama_lengkap' => 'required|string|max:100',
+            'nip' => 'nullable|string|max:30',
+            'jabatan' => 'nullable|string|max:100',
             'username' => 'required|string|max:50|alpha_dash|unique:users,username',
             'role' => ['required', Rule::in(['admin', 'pimpinan'])],
             'password' => 'required|string|min:6|confirmed',
         ], [
             'nama_lengkap.required' => 'Nama lengkap pengguna wajib diisi.',
+            'nip.max' => 'NIP maksimal 30 karakter.',
+            'jabatan.max' => 'Nama jabatan maksimal 100 karakter.',
             'username.required' => 'Username wajib diisi.',
             'username.alpha_dash' => 'Username hanya boleh memuat huruf, angka, tanda hubung (-), dan garis bawah (_).',
             'username.unique' => 'Username tersebut sudah terdaftar, silakan gunakan username lain.',
@@ -77,6 +83,8 @@ class AdminPenggunaController extends Controller
 
         $user = User::create([
             'nama_lengkap' => trim($request->nama_lengkap),
+            'nip' => $request->filled('nip') ? trim($request->nip) : null,
+            'jabatan' => $request->filled('jabatan') ? trim($request->jabatan) : null,
             'username' => strtolower(trim($request->username)),
             'role' => $request->role,
             'password' => Hash::make($request->password),
@@ -95,6 +103,8 @@ class AdminPenggunaController extends Controller
 
         $request->validate([
             'nama_lengkap' => 'required|string|max:100',
+            'nip' => 'nullable|string|max:30',
+            'jabatan' => 'nullable|string|max:100',
             'username' => [
                 'required',
                 'string',
@@ -106,6 +116,8 @@ class AdminPenggunaController extends Controller
             'password' => 'nullable|string|min:6',
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'nip.max' => 'NIP maksimal 30 karakter.',
+            'jabatan.max' => 'Nama jabatan maksimal 100 karakter.',
             'username.required' => 'Username wajib diisi.',
             'username.alpha_dash' => 'Username hanya boleh memuat huruf, angka, tanda hubung (-), dan garis bawah (_).',
             'username.unique' => 'Username tersebut sudah digunakan oleh akun lain.',
@@ -124,6 +136,8 @@ class AdminPenggunaController extends Controller
         }
 
         $user->nama_lengkap = trim($request->nama_lengkap);
+        $user->nip = $request->filled('nip') ? trim($request->nip) : null;
+        $user->jabatan = $request->filled('jabatan') ? trim($request->jabatan) : null;
         $user->username = strtolower(trim($request->username));
         $user->role = $request->role;
 

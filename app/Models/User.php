@@ -18,6 +18,8 @@ class User extends Authenticatable
         'username',
         'password',
         'nama_lengkap',
+        'nip',
+        'jabatan',
         'role',
     ];
 

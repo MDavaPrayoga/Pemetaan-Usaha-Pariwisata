@@ -10,17 +10,8 @@
     <!-- ========================================================================= -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
-            <div class="flex items-center space-x-2">
-                <span class="inline-flex items-center justify-center p-2 rounded-xl bg-ampera-900 text-white shadow-xs">
-                    <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>
-                </span>
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manajemen Akun Pengguna</h1>
-                    <p class="text-xs text-slate-500 mt-0.5">Kelola kredensial akun staf administrator dan eksekutif pimpinan Dinas Pariwisata Kota Palembang</p>
-                </div>
-            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manajemen Akun Pengguna</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola kredensial akun staf administrator dan eksekutif pimpinan Dinas Pariwisata Kota Palembang</p>
         </div>
 
         <div>
@@ -219,26 +210,29 @@
                                 {{ ($daftarPengguna->currentPage() - 1) * $daftarPengguna->perPage() + $loop->iteration }}
                             </td>
 
-                            <!-- Nama Lengkap Pengguna -->
+                            <!-- Nama Lengkap & Jabatan/NIP Pengguna -->
                             <td class="py-3.5 px-4">
-                                <div class="flex items-center space-x-2">
-                                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ $user->isAdmin() ? 'bg-ampera-100 text-ampera-900 border border-ampera-200' : 'bg-amber-100 text-amber-900 border border-amber-200' }}">
-                                        {{ strtoupper(substr($user->nama_lengkap, 0, 1)) }}
-                                    </div>
-                                    <div>
-                                        <div class="font-bold text-slate-900 text-xs flex items-center space-x-1.5">
-                                            <span>{{ $user->nama_lengkap }}</span>
-                                            @if($isSelf)
-                                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Akun ini sedang Anda gunakan untuk login saat ini">
-                                                    Akun Anda
-                                                </span>
-                                            @endif
-                                        </div>
-                                        <div class="text-[11px] text-slate-500 mt-0.5">
-                                            ID User: #{{ $user->id_user }}
-                                        </div>
-                                    </div>
+                                <div class="font-bold text-slate-900 text-xs flex items-center space-x-1.5 flex-wrap gap-y-1">
+                                    <span>{{ $user->nama_lengkap }}</span>
+                                    @if($isSelf)
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Akun ini sedang Anda gunakan untuk login saat ini">
+                                            Akun Anda
+                                        </span>
+                                    @endif
                                 </div>
+                                @if($user->jabatan || $user->nip)
+                                    <div class="text-[11px] text-slate-500 mt-0.5 flex items-center space-x-1.5 flex-wrap">
+                                        @if($user->jabatan)
+                                            <span class="text-slate-700 font-medium">{{ $user->jabatan }}</span>
+                                        @endif
+                                        @if($user->jabatan && $user->nip)
+                                            <span class="text-slate-300">•</span>
+                                        @endif
+                                        @if($user->nip)
+                                            <span class="font-mono text-slate-500">NIP. {{ $user->nip }}</span>
+                                        @endif
+                                    </div>
+                                @endif
                             </td>
 
                             <!-- Username -->
@@ -280,6 +274,8 @@
                                             onclick="openModalEditPengguna(this)"
                                             data-id="{{ $user->id_user }}"
                                             data-nama="{{ $user->nama_lengkap }}"
+                                            data-nip="{{ $user->nip }}"
+                                            data-jabatan="{{ $user->jabatan }}"
                                             data-username="{{ $user->username }}"
                                             data-role="{{ $user->role }}"
                                             class="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
@@ -391,6 +387,25 @@
                            class="w-full text-xs rounded-xl border border-slate-300 p-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
                 </div>
 
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="tambah-jabatan" class="block font-bold text-slate-700 mb-1">Jabatan / Posisi <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <input type="text" 
+                               id="tambah-jabatan" 
+                               name="jabatan" 
+                               placeholder="Contoh: Kepala Dinas Pariwisata" 
+                               class="w-full text-xs rounded-xl border border-slate-300 p-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                    </div>
+                    <div>
+                        <label for="tambah-nip" class="block font-bold text-slate-700 mb-1">NIP Pejabat / Staf <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <input type="text" 
+                               id="tambah-nip" 
+                               name="nip" 
+                               placeholder="Contoh: 19750812 199803 1 002" 
+                               class="w-full text-xs rounded-xl border border-slate-300 p-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 font-mono">
+                    </div>
+                </div>
+
                 <div>
                     <label for="tambah-username" class="block font-bold text-slate-700 mb-1">Username Login <span class="text-rose-500">*</span></label>
                     <input type="text" 
@@ -494,6 +509,25 @@
                            class="w-full text-xs rounded-xl border border-slate-300 p-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
                 </div>
 
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-jabatan" class="block font-bold text-slate-700 mb-1">Jabatan / Posisi <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <input type="text" 
+                               id="edit-jabatan" 
+                               name="jabatan" 
+                               placeholder="Contoh: Kepala Dinas Pariwisata" 
+                               class="w-full text-xs rounded-xl border border-slate-300 p-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                    </div>
+                    <div>
+                        <label for="edit-nip" class="block font-bold text-slate-700 mb-1">NIP Pejabat / Staf <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <input type="text" 
+                               id="edit-nip" 
+                               name="nip" 
+                               placeholder="Contoh: 19750812 199803 1 002" 
+                               class="w-full text-xs rounded-xl border border-slate-300 p-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 font-mono">
+                    </div>
+                </div>
+
                 <div>
                     <label for="edit-username" class="block font-bold text-slate-700 mb-1">Username Login <span class="text-rose-500">*</span></label>
                     <input type="text" 
@@ -581,6 +615,13 @@
 <script>
     // Modal Tambah Pengguna
     function openModalTambahPengguna() {
+        document.getElementById('tambah-nama').value = '';
+        document.getElementById('tambah-jabatan').value = '';
+        document.getElementById('tambah-nip').value = '';
+        document.getElementById('tambah-username').value = '';
+        document.getElementById('tambah-role').value = 'admin';
+        document.getElementById('tambah-password').value = '';
+        document.getElementById('tambah-password-confirm').value = '';
         document.getElementById('modal-tambah-pengguna').classList.remove('hidden');
     }
 
@@ -592,10 +633,14 @@
     function openModalEditPengguna(btn) {
         const id = btn.dataset.id;
         const nama = btn.dataset.nama;
+        const nip = btn.dataset.nip;
+        const jabatan = btn.dataset.jabatan;
         const username = btn.dataset.username;
         const role = btn.dataset.role;
 
         document.getElementById('edit-nama').value = nama || '';
+        document.getElementById('edit-jabatan').value = jabatan || '';
+        document.getElementById('edit-nip').value = nip || '';
         document.getElementById('edit-username').value = username || '';
         document.getElementById('edit-role').value = role || 'admin';
         document.getElementById('edit-password').value = '';
