@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminUsahaController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminLaporanController;
+use App\Http\Controllers\AdminPenggunaController;
 
 // Halaman 1 Publik: Beranda & Statistik Pariwisata
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
@@ -60,9 +61,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::delete('/notifikasi/{id}', [AdminLaporanController::class, 'destroy'])->name('notifikasi.destroy');
 
     // Halaman 7: Kelola Akun Pimpinan & Staf Administrator (Khusus Admin)
-    Route::get('/pengguna', function () {
-        return redirect()->route('admin.dashboard')->with('info', 'Halaman Kelola Akun Pimpinan akan dibuka pada tahapan berikutnya.');
-    })->name('pengguna.index')->middleware('role:admin');
+    Route::get('/pengguna', [AdminPenggunaController::class, 'index'])->name('pengguna.index')->middleware('role:admin');
+    Route::post('/pengguna', [AdminPenggunaController::class, 'store'])->name('pengguna.store')->middleware('role:admin');
+    Route::put('/pengguna/{id}', [AdminPenggunaController::class, 'update'])->name('pengguna.update')->middleware('role:admin');
+    Route::delete('/pengguna/{id}', [AdminPenggunaController::class, 'destroy'])->name('pengguna.destroy')->middleware('role:admin');
     
     // Kunci parameter konfigurasi sentra resmi dinas ke database (Wewenang Eksklusif Pimpinan)
     Route::post('/kunci-konfigurasi', [PetaController::class, 'kunciKonfigurasi'])->name('kunci-konfigurasi')->middleware('role:pimpinan');
