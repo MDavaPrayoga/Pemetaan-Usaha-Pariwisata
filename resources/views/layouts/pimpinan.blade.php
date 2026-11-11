@@ -60,7 +60,7 @@
         <!-- Header Identitas Instansi -->
         <div class="p-4 border-b border-white/10 bg-ampera-900/40">
             <div class="flex items-center space-x-2.5">
-                <div class="w-9 h-9 rounded-xl bg-white/10 p-1.5 flex items-center justify-center shrink-0 border border-white/20 shadow-xs">
+                <div class="w-9 h-9 rounded-xl bg-white/10 p-1.5 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
                     <img src="{{ asset('assets/logo-palembang.png') }}" 
                          alt="Logo Pemkot Palembang" 
                          class="w-full h-full object-contain"
@@ -69,7 +69,7 @@
                 </div>
                 <div class="min-w-0">
                     <span class="text-xs font-black tracking-tight text-white block truncate">WebGIS Pariwisata</span>
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-amber-400 text-ampera-950 shadow-xs mt-0.5">
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-amber-400 text-ampera-950 shadow-sm mt-0.5">
                         Ruang Eksekutif Pimpinan
                     </span>
                 </div>
@@ -90,7 +90,7 @@
 
                 <!-- 1. Dashboard Eksekutif -->
                 <a href="{{ route('pimpinan.dashboard') }}" 
-                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('pimpinan.dashboard') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('pimpinan.dashboard') ? 'bg-ampera-900 text-white font-bold shadow-sm border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('pimpinan.dashboard') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
@@ -99,7 +99,7 @@
 
                 <!-- 2. Meja Kerja Penetapan Sentra & Rekomendasi DBSCAN -->
                 <a href="{{ route('pimpinan.klaster.index') }}" 
-                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('pimpinan.klaster.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('pimpinan.klaster.*') ? 'bg-ampera-900 text-white font-bold shadow-sm border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('pimpinan.klaster.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                     </svg>
@@ -167,7 +167,7 @@
     <div class="md:pl-64 flex flex-col flex-1 min-h-screen">
         
         <!-- Topbar Sederhana & Tombol Drawer Mobile -->
-        <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-2xs">
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
             <div class="px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
                 
                 <!-- Kiri: Toggle Drawer Mobile & Breadcrumb -->
@@ -216,7 +216,7 @@
     <!-- 3. DRAWER MOBILE NAVIGASI PIMPINAN                                        -->
     <!-- ========================================================================= -->
     <div id="drawer-mobile-pimpinan" class="fixed inset-0 z-50 hidden md:hidden">
-        <div id="drawer-pimpinan-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+        <div id="drawer-pimpinan-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
         <div class="fixed inset-y-0 left-0 w-64 bg-ampera-950 text-white shadow-2xl flex flex-col z-10">
             
             <div class="p-4 border-b border-white/10 flex items-center justify-between">
@@ -256,7 +256,7 @@
     <!-- 4. MODAL KONFIRMASI KELUAR SISTEM (Bebas Alert Bawaan Browser)             -->
     <!-- ========================================================================= -->
     <div id="modal-logout-pimpinan" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalLogoutPimpinan()"></div>
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeModalLogoutPimpinan()"></div>
         <div class="flex min-h-screen items-center justify-center p-4">
             <div class="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden text-center p-6 space-y-4">
                 
@@ -277,7 +277,7 @@
                     <button type="button" onclick="closeModalLogoutPimpinan()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">Batal</button>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-ampera-900 hover:bg-ampera-950 text-white shadow-xs transition cursor-pointer">Ya, Keluar</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-ampera-900 hover:bg-ampera-950 text-white shadow-sm transition cursor-pointer">Ya, Keluar</button>
                     </form>
                 </div>
 
@@ -331,3 +331,4 @@
     @yield('scripts')
 </body>
 </html>
+

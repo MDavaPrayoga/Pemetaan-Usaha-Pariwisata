@@ -29,6 +29,7 @@ class PimpinanKlasterController extends Controller
      */
     public function index(): View
     {
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
         // 1. Data Seluruh Titik Usaha Terverifikasi (1.421 titik)
@@ -167,7 +168,7 @@ class PimpinanKlasterController extends Controller
                     'total_noise' => $hasil['total_noise'],
                     'silhouette_score' => $hasil['silhouette_score'],
                     'silhouette_label' => $hasil['silhouette_label'],
-                    'disahkan_oleh' => Auth::user()->nama_lengkap ?? 'Pimpinan Dinas',
+                    'disahkan_oleh' => (($pejabat = Auth::user()) && $pejabat instanceof \App\Models\User) ? $pejabat->nama_lengkap : 'Pimpinan Dinas',
                     'tanggal' => now()->format('d M Y, H:i') . ' WIB',
                 ],
             ]);
@@ -180,3 +181,4 @@ class PimpinanKlasterController extends Controller
         }
     }
 }
+

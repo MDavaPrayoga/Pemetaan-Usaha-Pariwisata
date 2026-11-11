@@ -11,7 +11,7 @@
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
             <div class="flex items-center space-x-2">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-ampera-900 text-white shadow-2xs">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-ampera-900 text-white shadow-sm">
                     Eksekutif
                 </span>
                 <span class="text-xs text-slate-500 font-medium">Monitoring &amp; Pengambilan Kebijakan</span>
@@ -27,7 +27,7 @@
         <div class="flex items-center space-x-2.5">
             <!-- Tombol Cetak Dokumen Resmi PDF -->
             <a href="{{ route('pimpinan.laporan.cetak') }}" target="_blank"
-               class="inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 shadow-2xs transition duration-150 cursor-pointer">
+               class="inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 shadow-sm transition duration-150 cursor-pointer">
                 <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
@@ -36,7 +36,7 @@
 
             <!-- Tombol Menuju Meja Kerja Penetapan Sentra -->
             <a href="{{ route('pimpinan.klaster.index') }}" 
-               class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 shadow-2xs hover:shadow transition duration-150 cursor-pointer">
+               class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 shadow-sm hover:shadow transition duration-150 cursor-pointer">
                 <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                 </svg>
@@ -51,7 +51,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         <!-- Kartu 1: Total Usaha Master Terdaftar -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Basis Usaha</p>
                 <h3 class="text-2xl font-black text-slate-900 mt-1">{{ number_format($totalUsaha, 0, ',', '.') }}</h3>
@@ -67,7 +67,7 @@
         </div>
 
         <!-- Kartu 2: Tingkat Ketahanan Operasional -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Usaha Aktif Beroperasi</p>
                 <h3 class="text-2xl font-black text-emerald-600 mt-1">{{ number_format($totalBuka, 0, ',', '.') }}</h3>
@@ -83,7 +83,7 @@
         </div>
 
         <!-- Kartu 3: Status Penetapan Sentra Resmi -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Sentra Wisata Resmi</p>
                 @if($konfigurasiAktif)
@@ -106,7 +106,7 @@
         </div>
 
         <!-- Kartu 4: Mutu Klaster Spasial (Silhouette Score) -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Skor Mutu Spasial</p>
                 @if($konfigurasiAktif)
@@ -133,7 +133,7 @@
     <!-- ========================================================================= -->
     <!-- 3. STATUS DETAIL PENGESAHAN SENTRA PARIWISATA RESMI DINAS                  -->
     <!-- ========================================================================= -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/70">
             <div>
                 <div class="flex items-center space-x-2">
@@ -247,7 +247,7 @@
                     </p>
                     <div class="pt-2">
                         <a href="{{ route('pimpinan.klaster.index') }}" 
-                           class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 shadow-2xs transition">
+                           class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 shadow-sm transition">
                             <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                             </svg>
@@ -265,7 +265,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         <!-- Grafik 1: Proporsi Sektor Pariwisata (KBLI) -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
@@ -284,7 +284,7 @@
         </div>
 
         <!-- Grafik 2: Persebaran per 18 Kecamatan -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
@@ -310,7 +310,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         <!-- Skala Usaha OSS-RBA -->
-        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 pb-3 border-b border-slate-100">
                 Profil Skala Permodalan Usaha (OSS-RBA)
             </h3>
@@ -332,7 +332,7 @@
         </div>
 
         <!-- Kartu Pejabat Penanggung Jawab Kebijakan -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 pb-3 border-b border-slate-100">
                     Pejabat Penandatangan
@@ -459,3 +459,4 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @endsection
+

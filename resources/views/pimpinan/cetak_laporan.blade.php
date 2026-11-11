@@ -37,7 +37,7 @@
     <!-- Bilah Navigasi Print Cepat (Hanya Tampil di Layar) -->
     <div class="no-print max-w-4xl mx-auto mb-6 px-4 flex items-center justify-between">
         <a href="{{ route('pimpinan.dashboard') }}" 
-           class="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 shadow-2xs transition">
+           class="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 shadow-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
             <span>Kembali ke Dashboard Pimpinan</span>
         </a>
@@ -217,3 +217,4 @@
 
 </body>
 </html>
+

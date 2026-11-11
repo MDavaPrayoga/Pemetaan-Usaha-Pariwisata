@@ -19,6 +19,7 @@ class PimpinanDashboardController extends Controller
      */
     public function index(): View
     {
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
         // 1. Indikator Kunci Strategis
@@ -135,6 +136,7 @@ class PimpinanDashboardController extends Controller
      */
     public function cetakLaporan(): View
     {
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
         $konfigurasiAktif = KonfigurasiKlaster::with('user')
             ->where('is_active', true)
@@ -188,3 +190,4 @@ class PimpinanDashboardController extends Controller
         ));
     }
 }
+

@@ -53,7 +53,7 @@
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
             <div class="flex items-center space-x-2">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-ampera-900 text-white shadow-2xs">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-ampera-900 text-white shadow-sm">
                     Wewenang Eksklusif
                 </span>
                 <span class="text-xs text-slate-500 font-medium">Analisis Algoritma DBSCAN &amp; Pengesahan Kebijakan</span>
@@ -67,7 +67,7 @@
         </div>
 
         <!-- Banner Status Terkunci Aktif -->
-        <div id="banner-status-aktif" class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs text-xs flex items-center space-x-3">
+        <div id="banner-status-aktif" class="p-3 rounded-xl bg-white border border-slate-200 shadow-sm text-xs flex items-center space-x-3">
             <div class="w-8 h-8 rounded-lg {{ $konfigurasiAktif ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }} flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -89,7 +89,7 @@
     </div>
 
     <!-- Alert Notifikasi Flash JS -->
-    <div id="alert-sukses-kunci" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between shadow-2xs">
+    <div id="alert-sukses-kunci" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between shadow-sm">
         <div class="flex items-center space-x-2.5">
             <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -105,7 +105,7 @@
     <!-- ========================================================================= -->
     <!-- 2. PANEL KONTROL PARAMETER SIMULASI & HASIL REALTIME                       -->
     <!-- ========================================================================= -->
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3 border-b border-slate-100">
             <div>
@@ -118,7 +118,7 @@
                 <button type="button" 
                         id="btn-buka-modal-kunci"
                         onclick="bukaModalKunciSentra()"
-                        class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 shadow-2xs hover:shadow transition duration-150 cursor-pointer">
+                        class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 shadow-sm hover:shadow transition duration-150 cursor-pointer">
                     <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
@@ -204,7 +204,7 @@
                 <button type="button" 
                         id="btn-jalankan-analisis"
                         onclick="jalankanAnalisisPimpinan()"
-                        class="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition duration-150 shadow-2xs cursor-pointer">
+                        class="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition duration-150 shadow-sm cursor-pointer">
                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -243,11 +243,11 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         <!-- Kanvas Peta Leaflet (2 Kolom Layar Besar) -->
-        <div class="lg:col-span-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs relative">
+        <div class="lg:col-span-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm relative">
             <div id="map-klaster-pimpinan"></div>
             
             <!-- Legenda Cepat di Sudut Peta -->
-            <div class="absolute bottom-6 left-6 z-20 p-2.5 rounded-xl bg-white/95 backdrop-blur-xs border border-slate-200 shadow-lg text-[10.5px] space-y-1.5 pointer-events-auto">
+            <div class="absolute bottom-6 left-6 z-20 p-2.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-lg text-[10.5px] space-y-1.5 pointer-events-auto">
                 <span class="font-bold text-slate-900 block">Legenda Klaster:</span>
                 <div class="flex items-center space-x-2">
                     <span class="w-3 h-3 rounded-full bg-ampera-900"></span>
@@ -261,7 +261,7 @@
         </div>
 
         <!-- Panel Rekomendasi Kebijakan Sentra (1 Kolom Layar Besar) -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
@@ -282,7 +282,7 @@
             <div class="pt-4 border-t border-slate-100">
                 <button type="button" 
                         onclick="bukaModalKunciSentra()"
-                        class="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 transition duration-150 shadow-2xs cursor-pointer">
+                        class="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 transition duration-150 shadow-sm cursor-pointer">
                     <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
@@ -299,7 +299,7 @@
 <!-- 4. MODAL KONFIRMASI PENGESAHAN SENTRA OLEH PIMPINAN DINAS                  -->
 <!-- ========================================================================= -->
 <div id="modal-kunci-sentra" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
-    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="tutupModalKunciSentra()"></div>
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="tutupModalKunciSentra()"></div>
 
     <div class="flex min-h-screen items-center justify-center p-4">
         <div class="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden text-xs">
@@ -392,7 +392,7 @@
                     <button type="button" 
                             id="btn-submit-kunci-resmi"
                             onclick="eksekusiKunciSentra()"
-                            class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ampera-900 hover:bg-ampera-950 text-white shadow-2xs transition cursor-pointer">
+                            class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ampera-900 hover:bg-ampera-950 text-white shadow-sm transition cursor-pointer">
                         <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
@@ -780,3 +780,4 @@
     });
 </script>
 @endsection
+
