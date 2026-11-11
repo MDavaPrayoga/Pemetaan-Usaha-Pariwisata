@@ -340,7 +340,7 @@ class PetaController extends Controller
         // Jalankan kalkulasi resmi
         $hasil = $this->dbscanService->run($dataset, $epsKm, $minPts, $epsMeter);
 
-        $userId = Auth::id() ?? 1;
+        $userId = Auth::user()?->id_user ?? 1;
         $namaKonfig = $request->nama_konfigurasi ?: ('Zonasi Resmi Dinas Pariwisata (Eps: ' . (int)$epsMeter . 'm, MinPts: ' . $minPts . ')');
 
         DB::beginTransaction();

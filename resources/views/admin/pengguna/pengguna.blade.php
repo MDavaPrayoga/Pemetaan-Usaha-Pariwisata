@@ -201,7 +201,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($daftarPengguna as $user)
                         @php
-                            $isSelf = auth()->id() === $user->id_user;
+                            $isSelf = auth()->user()?->id_user === $user->id_user;
                         @endphp
                         <tr class="hover:bg-slate-50/80 transition duration-100 {{ $isSelf ? 'bg-amber-50/20' : '' }}">
                             

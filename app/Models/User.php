@@ -7,6 +7,19 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * App\Models\User
+ *
+ * @property int $id_user
+ * @property string $username
+ * @property string $password
+ * @property string $nama_lengkap
+ * @property string|null $nip
+ * @property string|null $jabatan
+ * @property string $role
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ */
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;

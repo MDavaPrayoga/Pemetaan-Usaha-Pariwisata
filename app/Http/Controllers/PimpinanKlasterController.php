@@ -117,7 +117,7 @@ class PimpinanKlasterController extends Controller
         // Eksekusi algoritma DBSCAN
         $hasil = $this->dbscanService->run($dataset, $epsKm, $minPts, $epsMeter);
 
-        $userId = Auth::id() ?? 1;
+        $userId = Auth::user()?->id_user ?? 1;
         $namaKonfig = $request->nama_konfigurasi ?: ('Sentra Resmi Dinas Pariwisata (Eps: ' . (int)$epsMeter . 'm, MinPts: ' . $minPts . ')');
 
         DB::beginTransaction();

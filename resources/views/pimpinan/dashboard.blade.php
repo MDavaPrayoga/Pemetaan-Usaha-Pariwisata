@@ -98,7 +98,7 @@
                     </p>
                 @endif
             </div>
-            <div class="p-3 rounded-xl {{ $konfigurasiAktif ? 'bg-ampera-50 text-ampera-900 border border-ampera-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+            <div class="p-3 rounded-xl border {{ $konfigurasiAktif ? 'bg-ampera-50 text-ampera-900 border-ampera-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                 </svg>
@@ -274,7 +274,9 @@
                     </div>
                 </div>
                 <div class="mt-4 relative h-72">
-                    <canvas id="chart-sektor-pimpinan"></canvas>
+                    <canvas id="chart-sektor-pimpinan" 
+                            data-labels='@json($chartKbliLabels)' 
+                            data-values='@json($chartKbliTotal)'></canvas>
                 </div>
             </div>
             <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
@@ -293,7 +295,10 @@
                     </div>
                 </div>
                 <div class="mt-4 relative h-72">
-                    <canvas id="chart-kecamatan-pimpinan"></canvas>
+                    <canvas id="chart-kecamatan-pimpinan"
+                            data-labels='@json($chartKecamatanLabels)'
+                            data-verified='@json($chartKecamatanVerified)'
+                            data-total='@json($chartKecamatanTotal)'></canvas>
                 </div>
             </div>
             <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
@@ -375,13 +380,16 @@ document.addEventListener('DOMContentLoaded', function () {
     // Inisialisasi Grafik 1: Proporsi Sektor Usaha (Horizontal Bar)
     const ctxKbli = document.getElementById('chart-sektor-pimpinan');
     if (ctxKbli) {
+        const labelsKbli = JSON.parse(ctxKbli.dataset.labels || '[]');
+        const valuesKbli = JSON.parse(ctxKbli.dataset.values || '[]');
+
         new Chart(ctxKbli, {
             type: 'bar',
             data: {
-                labels: {!! json_encode($chartKbliLabels) !!},
+                labels: labelsKbli,
                 datasets: [{
                     label: 'Jumlah Usaha',
-                    data: {!! json_encode($chartKbliTotal) !!},
+                    data: valuesKbli,
                     backgroundColor: '#722F37',
                     borderRadius: 6,
                 }]
@@ -410,20 +418,24 @@ document.addEventListener('DOMContentLoaded', function () {
     // Inisialisasi Grafik 2: Persebaran per Kecamatan
     const ctxKec = document.getElementById('chart-kecamatan-pimpinan');
     if (ctxKec) {
+        const labelsKec = JSON.parse(ctxKec.dataset.labels || '[]');
+        const verifiedKec = JSON.parse(ctxKec.dataset.verified || '[]');
+        const totalKec = JSON.parse(ctxKec.dataset.total || '[]');
+
         new Chart(ctxKec, {
             type: 'bar',
             data: {
-                labels: {!! json_encode($chartKecamatanLabels) !!},
+                labels: labelsKec,
                 datasets: [
                     {
                         label: 'Terverifikasi GPS',
-                        data: {!! json_encode($chartKecamatanVerified) !!},
+                        data: verifiedKec,
                         backgroundColor: '#059669',
                         borderRadius: 4,
                     },
                     {
                         label: 'Total Usaha',
-                        data: {!! json_encode($chartKecamatanTotal) !!},
+                        data: totalKec,
                         backgroundColor: '#cbd5e1',
                         borderRadius: 4,
                     }

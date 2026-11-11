@@ -89,7 +89,7 @@
     </div>
 
     <!-- Alert Notifikasi Flash JS -->
-    <div id="alert-sukses-kunci" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between shadow-sm">
+    <div id="alert-sukses-kunci" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs items-center justify-between shadow-sm">
         <div class="flex items-center space-x-2.5">
             <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -99,7 +99,7 @@
                 <span class="text-[11px] text-emerald-700">Perubahan telah aktif dan langsung diterapkan di portal publik.</span>
             </div>
         </div>
-        <button type="button" onclick="document.getElementById('alert-sukses-kunci').classList.add('hidden')" class="text-emerald-500 hover:text-emerald-800 text-base font-bold">&times;</button>
+        <button type="button" onclick="const a = document.getElementById('alert-sukses-kunci'); a.classList.add('hidden'); a.classList.remove('flex');" class="text-emerald-500 hover:text-emerald-800 text-base font-bold cursor-pointer">&times;</button>
     </div>
 
     <!-- ========================================================================= -->
@@ -244,7 +244,7 @@
         
         <!-- Kanvas Peta Leaflet (2 Kolom Layar Besar) -->
         <div class="lg:col-span-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm relative">
-            <div id="map-klaster-pimpinan"></div>
+            <div id="map-klaster-pimpinan" data-url-kunci="{{ route('pimpinan.klaster.kunci') }}"></div>
             
             <!-- Legenda Cepat di Sudut Peta -->
             <div class="absolute bottom-6 left-6 z-20 p-2.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-lg text-[10.5px] space-y-1.5 pointer-events-auto">
@@ -720,11 +720,12 @@
 
         const btn = document.getElementById('btn-submit-kunci-resmi');
         const textBtn = document.getElementById('text-btn-kunci-resmi');
+        const urlKunci = document.getElementById('map-klaster-pimpinan')?.dataset.urlKunci || '/pimpinan/klaster/kunci';
 
         if (btn) btn.disabled = true;
         if (textBtn) textBtn.textContent = 'Mengesahkan...';
 
-        fetch('{{ route("pimpinan.klaster.kunci") }}', {
+        fetch(urlKunci, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -757,6 +758,7 @@
             if (alertEl && pesanEl) {
                 pesanEl.textContent = res.message;
                 alertEl.classList.remove('hidden');
+                alertEl.classList.add('flex');
             }
 
             // Update Banner Status Terkunci di Header

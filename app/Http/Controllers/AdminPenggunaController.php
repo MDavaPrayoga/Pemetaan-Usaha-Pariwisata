@@ -159,8 +159,11 @@ class AdminPenggunaController extends Controller
     {
         $user = User::findOrFail($id);
 
+        /** @var \App\Models\User|null $currentUser */
+        $currentUser = Auth::user();
+
         // Pengaman 1: Dilarang menghapus akun sendiri yang sedang aktif login
-        if ((int) Auth::id() === (int) $user->id_user) {
+        if ($currentUser && (int) $currentUser->id_user === (int) $user->id_user) {
             return redirect()->route('admin.pengguna.index')
                 ->with('error', 'Tindakan ditolak: Anda tidak dapat menghapus akun Anda sendiri saat sedang aktif masuk.');
         }
