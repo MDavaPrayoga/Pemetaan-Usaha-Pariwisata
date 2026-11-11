@@ -12,9 +12,11 @@ class AuthController extends Controller
     // Menampilkan halaman formulir login administrator & pimpinan
     public function tampilkanFormLogin(): View|RedirectResponse
     {
-        // Jika pengguna sudah dalam kondisi login, arahkan langsung ke Dashboard Eksekutif
+        // Jika pengguna sudah dalam kondisi login, arahkan sesuai peran hak aksesnya
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return Auth::user()->isPimpinan()
+                ? redirect()->route('pimpinan.dashboard')
+                : redirect()->route('admin.dashboard');
         }
 
         // Tampilkan view login
@@ -41,7 +43,11 @@ class AuthController extends Controller
             // Regenerasi session ID untuk mencegah serangan session fixation
             $request->session()->regenerate();
 
-            // Seluruh pengguna internal (Admin maupun Pimpinan) langsung diarahkan ke Dashboard Eksekutif
+            // Pengalihan pintar berbasis peran (Admin ke /admin, Pimpinan ke /pimpinan)
+            if (Auth::user()->isPimpinan()) {
+                return redirect()->route('pimpinan.dashboard');
+            }
+
             return redirect()->route('admin.dashboard');
         }
 

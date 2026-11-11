@@ -8,6 +8,8 @@ use App\Http\Controllers\AdminUsahaController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminLaporanController;
 use App\Http\Controllers\AdminPenggunaController;
+use App\Http\Controllers\PimpinanDashboardController;
+use App\Http\Controllers\PimpinanKlasterController;
 
 // Halaman 1 Publik: Beranda & Statistik Pariwisata
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
@@ -69,4 +71,22 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     // Kunci parameter konfigurasi sentra resmi dinas ke database (Wewenang Eksklusif Pimpinan)
     Route::post('/kunci-konfigurasi', [PetaController::class, 'kunciKonfigurasi'])->name('kunci-konfigurasi')->middleware('role:pimpinan');
 });
+
+// =========================================================================
+// RUANG KERJA EKSKLUSIF PIMPINAN DINAS (Role: pimpinan)
+// =========================================================================
+Route::middleware(['auth', 'role:pimpinan'])->prefix('pimpinan')->name('pimpinan.')->group(function () {
+    Route::get('/', function () {
+        return redirect()->route('pimpinan.dashboard');
+    });
+
+    // 1. Dashboard Eksekutif & Pemantauan Strategis
+    Route::get('/dashboard', [PimpinanDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/laporan/cetak', [PimpinanDashboardController::class, 'cetakLaporan'])->name('laporan.cetak');
+
+    // 2. Meja Kerja Penetapan Sentra & Rekomendasi Kebijakan (Klasterisasi Spasial DBSCAN)
+    Route::get('/klaster', [PimpinanKlasterController::class, 'index'])->name('klaster.index');
+    Route::post('/klaster/kunci', [PimpinanKlasterController::class, 'kunciKonfigurasi'])->name('klaster.kunci');
+});
+
 
