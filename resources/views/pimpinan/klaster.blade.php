@@ -271,12 +271,12 @@
                 </div>
 
                 <!-- Kontainer Daftar Rekomendasi per Sentra -->
-                <div id="kontainer-rekomendasi" class="mt-4 space-y-3 max-h-[460px] overflow-y-auto pr-1">
+                <div id="kontainer-rekomendasi" class="mt-4 space-y-3 overflow-y-auto pr-1" style="max-height: 460px;">
                     <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">
                         Jalankan analisis spasial untuk menampilkan rekomendasi kebijakan otomatis.
                     </div>
                 </div>
-            </div>
+            </div>  
 
             <!-- Tombol Bawah -->
             <div class="pt-4 border-t border-slate-100">
