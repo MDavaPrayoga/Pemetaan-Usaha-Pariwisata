@@ -27,6 +27,8 @@ class PimpinanDashboardController extends Controller
         $totalVerified = UsahaPariwisata::verified()->count();
         $totalUnverified = UsahaPariwisata::unverified()->count();
         $totalBuka = UsahaPariwisata::verified()->buka()->count();
+        $totalTutupPermanen = UsahaPariwisata::verified()->where('status_operasional', 'TUTUP_PERMANEN')->count();
+        $totalTutupSementara = UsahaPariwisata::verified()->where('status_operasional', 'TUTUP_SEMENTARA')->count();
         $persenVerified = $totalUsaha > 0 ? round(($totalVerified / $totalUsaha) * 100, 1) : 0;
         $persenBuka = $totalVerified > 0 ? round(($totalBuka / $totalVerified) * 100, 1) : 0;
 
@@ -117,6 +119,8 @@ class PimpinanDashboardController extends Controller
             'totalVerified',
             'totalUnverified',
             'totalBuka',
+            'totalTutupPermanen',
+            'totalTutupSementara',
             'persenVerified',
             'persenBuka',
             'konfigurasiAktif',

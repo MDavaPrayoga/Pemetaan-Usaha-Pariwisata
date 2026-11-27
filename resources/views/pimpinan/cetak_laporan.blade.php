@@ -45,8 +45,8 @@
         <div class="flex items-center space-x-2">
             <button type="button" 
                     onclick="window.print()" 
-                    class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 shadow-sm transition cursor-pointer">
-                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-ampera-800 hover:bg-ampera-700 shadow-sm transition cursor-pointer">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
                 <span>Cetak / Unduh PDF (A4)</span>
@@ -54,36 +54,32 @@
         </div>
     </div>
 
-    <!-- Lembar Dokumen Kertas A4 -->
+    <!-- Lembar Dokumen Kertas A4 (Selaras Standar Kedinasan) -->
     <div class="max-w-4xl mx-auto bg-white p-8 sm:p-12 shadow-md sm:rounded-2xl border border-slate-200 text-xs text-slate-800 leading-relaxed">
         
-        <!-- ========================================================================= -->
-        <!-- 1. KOP SURAT RESMI PEMERINTAH KOTA PALEMBANG                              -->
-        <!-- ========================================================================= -->
-        <div class="flex items-center justify-between pb-4 border-b-4 border-double border-slate-800 text-center">
-            <div class="w-16 h-16 shrink-0 flex items-center justify-center">
-                <img src="{{ asset('assets/logo-palembang.png') }}" 
-                     alt="Lambang Kota Palembang" 
-                     class="w-full h-full object-contain"
-                     onerror="this.style.display='none'">
+        <!-- 1. Kop Surat Resmi Pemerintah Kota Palembang (Selaras Admin) -->
+        <div class="flex items-center justify-between pb-2">
+            <!-- Logo Kiri: Pemkot Palembang -->
+            <img src="{{ asset('images/palembang.png') }}" alt="Logo Pemkot Palembang" style="height: 52px; width: auto;" class="object-contain shrink-0">
+            
+            <!-- Identitas Instansi (Tengah) -->
+            <div class="text-center px-4 flex-1">
+                <h1 class="text-[11px] font-bold uppercase tracking-widest text-slate-800 leading-tight">Pemerintah Kota Palembang</h1>
+                <h2 class="text-sm font-extrabold uppercase text-slate-900 tracking-wide mt-0.5 leading-tight">Dinas Pariwisata</h2>
+                <p class="text-[9.5px] text-slate-600 leading-tight mt-0.5">Jl. Gubernur H. A Bastari, 15 Ulu, Kecamatan Seberang Ulu I, Kota Palembang, Sumatera Selatan 30252</p>
+                <p class="text-[8.5px] text-slate-500 mt-0.5">Laman Resmi: pariwisata.palembang.go.id &bull; Pos-el: dinaspariwisatapalembang@gmail.com</p>
             </div>
-            <div class="flex-1 px-4">
-                <h3 class="text-sm font-bold tracking-wider uppercase text-slate-800">Pemerintah Kota Palembang</h3>
-                <h2 class="text-lg font-black tracking-tight uppercase text-ampera-900 mt-0.5">Dinas Pariwisata</h2>
-                <p class="text-[10px] text-slate-600 mt-0.5">
-                    Jl. Dr. Wahidin No. 3, Talang Semut, Kec. Bukit Kecil, Kota Palembang, Sumatera Selatan 30136
-                </p>
-                <p class="text-[9.5px] text-slate-500 font-mono">
-                    Laman Resmi: pariwisata.palembang.go.id &bull; Pos-el: dispar@palembang.go.id
-                </p>
-            </div>
-            <div class="w-16 h-16 shrink-0"></div>
-        </div>
 
-        <!-- ========================================================================= -->
-        <!-- 2. JUDUL DOKUMEN PENGESAHAN EKSEKUTIF                                      -->
-        <!-- ========================================================================= -->
-        <div class="text-center my-6">
+            <!-- Logo Kanan: Charming Palembang -->
+            <img src="{{ asset('images/charmingwarna.png') }}" alt="Logo Charming Palembang" style="height: 38px; width: auto;" class="object-contain shrink-0">
+        </div>
+        
+        <!-- Garis Ganda Kop Surat Kedinasan -->
+        <div class="border-t-2 border-slate-900 mt-0.5"></div>
+        <div class="border-t border-slate-900 mt-0.5 mb-4"></div>
+
+        <!-- 2. Judul Dokumen Pengesahan Eksekutif -->
+        <div class="text-center my-4">
             <h1 class="text-sm font-black uppercase tracking-wider text-slate-900 underline decoration-2">
                 Lembar Pengesahan Sentra Pariwisata Resmi Kota Palembang
             </h1>
@@ -188,9 +184,7 @@
             @endif
         </div>
 
-        <!-- ========================================================================= -->
-        <!-- 3. LEMBAR PENGESAHAN TANDA TANGAN PEJABAT PIMPINAN DINAS                  -->
-        <!-- ========================================================================= -->
+        <!-- 3. Lembar Pengesahan Tanda Tangan Pejabat Pimpinan Dinas -->
         <div class="mt-8 pt-4 flex justify-end">
             <div class="w-80 text-center text-xs text-slate-900">
                 <p>Palembang, {{ \Carbon\Carbon::now()->isoFormat('D MMMM Y') }}</p>
@@ -217,4 +211,3 @@
 
 </body>
 </html>
-

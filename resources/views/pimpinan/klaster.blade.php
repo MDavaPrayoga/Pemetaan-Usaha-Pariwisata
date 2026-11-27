@@ -1,13 +1,14 @@
 @extends('layouts.pimpinan')
 
-@section('title', 'Meja Kerja Penetapan Sentra & Rekomendasi DBSCAN — Dinas Pariwisata Kota Palembang')
+@section('title', 'Penetapan Sentra Pariwisata (DBSCAN) — Dinas Pariwisata Kota Palembang')
+@section('topbar-title', 'Penetapan Sentra (DBSCAN)')
 
 @section('styles')
 <style>
     #map-klaster-pimpinan {
         height: 580px;
         width: 100%;
-        border-radius: 1rem;
+        border-radius: 0.75rem;
         background-color: #f8fafc;
         z-index: 10;
     }
@@ -47,28 +48,21 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- ========================================================================= -->
-    <!-- 1. HEADER HALAMAN & STATUS SENTRA RESMI TERKUNCI                          -->
-    <!-- ========================================================================= -->
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-2 border-b border-slate-200">
+    <!-- Header Toolbar Halaman (Selaras Admin) -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 no-print">
         <div>
-            <div class="flex items-center space-x-2">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-ampera-900 text-white shadow-sm">
-                    Wewenang Eksklusif
-                </span>
-                <span class="text-xs text-slate-500 font-medium">Analisis Algoritma DBSCAN &amp; Pengesahan Kebijakan</span>
+            <div class="flex items-center space-x-2.5">
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Penetapan Sentra Pariwisata (DBSCAN)</h1>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 uppercase tracking-wider">Akses Pimpinan Dinas</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
-                Meja Kerja Penetapan Sentra Pariwisata
-            </h1>
-            <p class="text-xs text-slate-500 mt-0.5">
-                Uji coba skenario radius spasial, evaluasi kepadatan klaster, dan sahkan sentra resmi unggulan Kota Palembang
+            <p class="text-xs text-slate-500 mt-1">
+                Simulasi parameter radius jangkauan spasial, evaluasi mutu sebaran, dan pengesahan sentra resmi Kota Palembang
             </p>
         </div>
 
         <!-- Banner Status Terkunci Aktif -->
-        <div id="banner-status-aktif" class="p-3 rounded-xl bg-white border border-slate-200 shadow-sm text-xs flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-lg {{ $konfigurasiAktif ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }} flex items-center justify-center shrink-0">
+        <div id="banner-status-aktif" class="p-3 rounded-xl bg-white border border-slate-200 shadow-xs text-xs flex items-center space-x-3 self-start sm:self-auto">
+            <div class="w-8 h-8 rounded-lg {{ $konfigurasiAktif ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }} flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
@@ -81,15 +75,15 @@
                         &epsilon;: {{ (int)$konfigurasiAktif->parameter_eps }}m &bull; MinPts: {{ $konfigurasiAktif->parameter_minpts }} &bull; {{ $konfigurasiAktif->total_cluster }} Sentra
                     </span>
                 @else
-                    <strong class="text-amber-800 font-bold block">Belum ada konfigurasi disahkan</strong>
-                    <span class="text-[11px] text-slate-500">Silakan tentukan parameter dan tekan kunci</span>
+                    <strong class="text-amber-800 font-bold block">Belum ada sentra disahkan</strong>
+                    <span class="text-[11px] text-slate-500">Tentukan parameter dan tekan sahkan</span>
                 @endif
             </div>
         </div>
     </div>
 
     <!-- Alert Notifikasi Flash JS -->
-    <div id="alert-sukses-kunci" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs items-center justify-between shadow-sm">
+    <div id="alert-sukses-kunci" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs items-center justify-between shadow-xs">
         <div class="flex items-center space-x-2.5">
             <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -102,27 +96,35 @@
         <button type="button" onclick="const a = document.getElementById('alert-sukses-kunci'); a.classList.add('hidden'); a.classList.remove('flex');" class="text-emerald-500 hover:text-emerald-800 text-base font-bold cursor-pointer">&times;</button>
     </div>
 
-    <!-- ========================================================================= -->
-    <!-- 2. PANEL KONTROL PARAMETER SIMULASI & HASIL REALTIME                       -->
-    <!-- ========================================================================= -->
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <!-- 1. Panel Kontrol Parameter DBSCAN & Aksi Pengesahan -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
         
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3 border-b border-slate-100">
             <div>
-                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900">Panel Kendali Parameter DBSCAN</h2>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">Panel Kendali Parameter DBSCAN</h2>
                 <p class="text-[11px] text-slate-500 mt-0.5">Atur parameter jarak jangkauan radius (&epsilon;) dan kepadatan minimal (MinPts)</p>
             </div>
             
             <!-- Tombol Kunci Resmi Eksklusif Pimpinan -->
-            <div>
+            <div class="flex items-center space-x-2">
+                <button type="button" 
+                        id="btn-jalankan-analisis"
+                        onclick="jalankanAnalisisPimpinan()"
+                        class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-xs transition duration-150 cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="text-tombol-analisis">Jalankan Analisis Spasial</span>
+                </button>
                 <button type="button" 
                         id="btn-buka-modal-kunci"
                         onclick="bukaModalKunciSentra()"
-                        class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 shadow-sm hover:shadow transition duration-150 cursor-pointer">
+                        class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-800 hover:bg-ampera-700 shadow-xs transition duration-150 cursor-pointer">
                     <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
-                    <span>Kunci Sebagai Sentra Resmi Dinas</span>
+                    <span>Sahkan &amp; Kunci Sentra</span>
                 </button>
             </div>
         </div>
@@ -135,7 +137,7 @@
                     <label for="input-eps-pimpinan" class="font-bold text-slate-800">
                         Jarak Radius (&epsilon; / Epsilon):
                     </label>
-                    <span id="label-eps-pimpinan" class="font-mono font-black text-ampera-900 text-sm">
+                    <span id="label-eps-pimpinan" class="font-mono font-bold text-ampera-800 text-sm">
                         {{ (int)($konfigurasiAktif->parameter_eps ?? 300) }} meter
                     </span>
                 </div>
@@ -145,127 +147,134 @@
                        max="1000" 
                        step="25" 
                        value="{{ (int)($konfigurasiAktif->parameter_eps ?? 300) }}"
-                       class="w-full accent-ampera-900 cursor-pointer">
+                       class="w-full accent-ampera-800 cursor-pointer">
                 <div class="flex items-center justify-between text-[10px] text-slate-400">
                     <span>100m (Sangat Rapat)</span>
-                    <span>1.000m (Sangat Luas)</span>
+                    <span>1000m (Sangat Luas)</span>
                 </div>
-                <div class="flex items-center space-x-1 pt-1">
+                <!-- Preset Cepat -->
+                <div class="flex items-center space-x-1.5 pt-1">
+                    <span class="text-[10px] text-slate-400">Preset:</span>
                     <button type="button" onclick="setEpsPreset(300)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">300m</button>
                     <button type="button" onclick="setEpsPreset(500)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">500m</button>
                     <button type="button" onclick="setEpsPreset(750)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">750m</button>
                 </div>
             </div>
 
-            <!-- Parameter 2: MinPts (Minimal Usaha Tetangga) -->
+            <!-- Parameter 2: MinPts (Kepadatan Minimum) -->
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                 <div class="flex items-center justify-between text-xs">
                     <label for="input-minpts-pimpinan" class="font-bold text-slate-800">
                         Kepadatan Minimal (MinPts):
                     </label>
-                    <span id="label-minpts-pimpinan" class="font-mono font-black text-ampera-900 text-sm">
+                    <span id="label-minpts-pimpinan" class="font-mono font-bold text-ampera-800 text-sm">
                         {{ $konfigurasiAktif->parameter_minpts ?? 4 }} usaha
                     </span>
                 </div>
                 <input type="range" 
                        id="input-minpts-pimpinan" 
                        min="2" 
-                       max="15" 
+                       max="10" 
                        step="1" 
                        value="{{ $konfigurasiAktif->parameter_minpts ?? 4 }}"
-                       class="w-full accent-ampera-900 cursor-pointer">
+                       class="w-full accent-ampera-800 cursor-pointer">
                 <div class="flex items-center justify-between text-[10px] text-slate-400">
-                    <span>2 unit (Longgar)</span>
-                    <span>15 unit (Sangat Ketat)</span>
+                    <span>2 (Inklusif)</span>
+                    <span>10 (Sangat Selektif)</span>
                 </div>
-                <div class="flex items-center space-x-1 pt-1">
+                <!-- Preset Cepat -->
+                <div class="flex items-center space-x-1.5 pt-1">
+                    <span class="text-[10px] text-slate-400">Preset:</span>
                     <button type="button" onclick="setMinPtsPreset(3)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">3 unit</button>
                     <button type="button" onclick="setMinPtsPreset(4)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">4 unit</button>
                     <button type="button" onclick="setMinPtsPreset(5)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">5 unit</button>
                 </div>
             </div>
 
-            <!-- Parameter 3: Cakupan & Eksekusi -->
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-2">
-                <div>
-                    <label class="block font-bold text-slate-800 text-xs mb-1.5">Cakupan Basis Usaha:</label>
-                    <div class="space-y-1.5 text-xs text-slate-700">
-                        <label class="flex items-center space-x-2 cursor-pointer">
-                            <input type="radio" name="cakupan_pimpinan" value="buka" checked class="accent-ampera-900">
-                            <span>Hanya Usaha Aktif Buka (1.306)</span>
-                        </label>
-                        <label class="flex items-center space-x-2 cursor-pointer">
-                            <input type="radio" name="cakupan_pimpinan" value="semua" class="accent-ampera-900">
-                            <span>Seluruh Usaha Terverifikasi (1.421)</span>
-                        </label>
-                    </div>
+            <!-- Parameter 3: Cakupan Data Usaha -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <label class="font-bold text-slate-800 text-xs block">
+                    Cakupan Basis Data Usaha:
+                </label>
+                <div class="space-y-1.5 text-xs">
+                    <label class="flex items-center space-x-2 text-slate-700 cursor-pointer">
+                        <input type="radio" name="cakupan_pimpinan" value="buka" checked class="accent-ampera-800">
+                        <span>Hanya Usaha Berstatus Aktif Buka (Rekomendasi)</span>
+                    </label>
+                    <label class="flex items-center space-x-2 text-slate-700 cursor-pointer">
+                        <input type="radio" name="cakupan_pimpinan" value="semua" class="accent-ampera-800">
+                        <span>Seluruh Usaha (Termasuk Tutup Sementara)</span>
+                    </label>
                 </div>
-
-                <button type="button" 
-                        id="btn-jalankan-analisis"
-                        onclick="jalankanAnalisisPimpinan()"
-                        class="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition duration-150 shadow-sm cursor-pointer">
-                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span id="text-tombol-analisis">Jalankan Analisis Spasial</span>
-                </button>
+                <p class="text-[10.5px] text-slate-500 pt-1">
+                    Hanya data dengan koordinat GPS terverifikasi yang dianalisis oleh algoritma spasial.
+                </p>
             </div>
 
-        </div>
-
-        <!-- Indikator Metrik Hasil Simulasi Real-Time -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Sentra Terdeteksi</span>
-                <strong id="metric-total-klaster" class="text-xl font-black text-ampera-900 font-mono">-</strong>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Titik Luar (*Noise*)</span>
-                <strong id="metric-total-noise" class="text-xl font-black text-slate-600 font-mono">-</strong>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Silhouette Score</span>
-                <strong id="metric-silhouette" class="text-xl font-black text-emerald-700 font-mono">-</strong>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Waktu Komputasi</span>
-                <strong id="metric-waktu-eksekusi" class="text-xl font-black text-slate-700 font-mono">-</strong>
-            </div>
         </div>
 
     </div>
 
-    <!-- ========================================================================= -->
-    <!-- 3. KANVAS PETA LEAFLET & PANEL REKOMENDASI KEBIJAKAN                       -->
-    <!-- ========================================================================= -->
+    <!-- 2. Strip Metrik Hasil Kalkulasi Real-Time (4 Box Selaras Admin) -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs text-center">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Sentra Terdeteksi</span>
+            <span id="metric-total-klaster" class="text-xl sm:text-2xl font-black text-ampera-900 font-mono block mt-1">-</span>
+            <span class="text-[10px] text-slate-400 mt-0.5 block">Kawasan Aglomerasi</span>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs text-center">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Titik Luar (Noise)</span>
+            <span id="metric-total-noise" class="text-xl sm:text-2xl font-black text-slate-600 font-mono block mt-1">-</span>
+            <span class="text-[10px] text-slate-400 mt-0.5 block">Usaha Tersebar</span>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs text-center">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Silhouette Score</span>
+            <span id="metric-silhouette" class="text-xl sm:text-2xl font-black text-emerald-700 font-mono block mt-1">-</span>
+            <span class="text-[10px] text-slate-400 mt-0.5 block">Kerapatan Klaster</span>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs text-center">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Waktu Komputasi</span>
+            <span id="metric-waktu-eksekusi" class="text-xl sm:text-2xl font-black text-slate-700 font-mono block mt-1">-</span>
+            <span class="text-[10px] text-slate-400 mt-0.5 block">Waktu Pemrosesan</span>
+        </div>
+
+    </div>
+
+    <!-- 3. Area Visualisasi Spasial (Peta Leaflet & Rekomendasi Kebijakan) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        <!-- Kanvas Peta Leaflet (2 Kolom Layar Besar) -->
-        <div class="lg:col-span-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm relative">
+        <!-- Kanvas Peta Leaflet (2 Kolom) -->
+        <div class="lg:col-span-2 bg-white p-3 rounded-xl border border-slate-200 shadow-xs relative">
             <div id="map-klaster-pimpinan" data-url-kunci="{{ route('pimpinan.klaster.kunci') }}"></div>
             
             <!-- Legenda Cepat di Sudut Peta -->
             <div class="absolute bottom-6 left-6 z-20 p-2.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-lg text-[10.5px] space-y-1.5 pointer-events-auto">
-                <span class="font-bold text-slate-900 block">Legenda Klaster:</span>
+                <span class="font-bold text-slate-800 block">Legenda Layer:</span>
                 <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-ampera-900"></span>
-                    <span class="text-slate-600">Poligon Sentra Pariwisata</span>
+                    <span class="w-3 h-3 rounded-full bg-ampera-800 border border-white"></span>
+                    <span class="text-slate-600">Pusat Klaster Sentra Wisata</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="w-3 h-3 rounded bg-blue-500/30 border border-blue-600"></span>
+                    <span class="text-slate-600">Poligon Batas Kawasan (Convex Hull)</span>
                 </div>
                 <div class="flex items-center space-x-2">
                     <span class="w-3 h-3 rounded-full bg-slate-400"></span>
-                    <span class="text-slate-600">Titik Luar Sentra (*Noise*)</span>
+                    <span class="text-slate-600">Usaha Mandiri (Luar Sentra / Noise)</span>
                 </div>
             </div>
         </div>
 
-        <!-- Panel Rekomendasi Kebijakan Sentra (1 Kolom Layar Besar) -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <!-- Panel Daftar Rekomendasi Kebijakan Sentra (1 Kolom) -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Rekomendasi Kebijakan Dinas</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Rekomendasi Kebijakan Sentra</h3>
                         <p class="text-[11px] text-slate-500 mt-0.5">Arahan intervensi kebijakan berdasarkan zonasi sentra</p>
                     </div>
                 </div>
@@ -282,7 +291,7 @@
             <div class="pt-4 border-t border-slate-100">
                 <button type="button" 
                         onclick="bukaModalKunciSentra()"
-                        class="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-900 hover:bg-ampera-950 transition duration-150 shadow-sm cursor-pointer">
+                        class="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-800 hover:bg-ampera-700 transition duration-150 shadow-xs cursor-pointer">
                     <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
@@ -295,17 +304,15 @@
 
 </div>
 
-<!-- ========================================================================= -->
-<!-- 4. MODAL KONFIRMASI PENGESAHAN SENTRA OLEH PIMPINAN DINAS                  -->
-<!-- ========================================================================= -->
+<!-- 4. Modal Konfirmasi Pengesahan Sentra oleh Pimpinan Dinas (Selaras Admin) -->
 <div id="modal-kunci-sentra" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
-    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="tutupModalKunciSentra()"></div>
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity" onclick="tutupModalKunciSentra()"></div>
 
     <div class="flex min-h-screen items-center justify-center p-4">
         <div class="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden text-xs">
             
             <!-- Header Modal -->
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-ampera-950 text-white">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-ampera-800 text-white">
                 <div class="flex items-center space-x-2.5">
                     <div class="p-2 rounded-xl bg-white/10 text-amber-300 border border-white/20">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -314,7 +321,7 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-bold text-white">Pengesahan Sentra Resmi Dinas Pariwisata</h3>
-                        <p class="text-[11px] text-white/70">Wewenang Eksekutif Pimpinan Pemerintah Kota Palembang</p>
+                        <p class="text-[11px] text-white/80">Penetapan Standar Kebijakan Zonasi Spasial Kota Palembang</p>
                     </div>
                 </div>
                 <button type="button" onclick="tutupModalKunciSentra()" class="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer">
@@ -326,7 +333,7 @@
             <div class="p-6 space-y-4">
                 
                 <!-- Ringkasan Parameter yang akan Disahkan -->
-                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900 block">
                         Konfigurasi yang akan Ditetapkan:
                     </span>
@@ -341,7 +348,7 @@
                         </div>
                         <div>
                             <span class="text-slate-500 text-[11px]">Sentra Terbentuk:</span>
-                            <strong id="modal-ringkasan-klaster" class="text-ampera-900 font-mono block">-</strong>
+                            <strong id="modal-ringkasan-klaster" class="text-ampera-800 font-mono block">-</strong>
                         </div>
                         <div>
                             <span class="text-slate-500 text-[11px]">Silhouette Score:</span>
@@ -373,10 +380,10 @@
                     </div>
 
                     <!-- Identitas Pejabat yang Mengesahkan -->
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
                         <span class="font-bold text-slate-800 block">Pejabat Pengesah:</span>
                         <div class="mt-0.5">
-                            <strong>{{ $user->nama_lengkap ?? $user->username }}</strong> &mdash; {{ $user->jabatan ?? 'Pimpinan Dinas Pariwisata' }}
+                            <strong>{{ $user->nama_lengkap ?? $user->username }}</strong> &mdash; {{ $user->jabatan ?? 'Kepala Dinas Pariwisata Kota Palembang' }}
                             @if($user->nip)
                                 <span class="block font-mono text-slate-500">NIP. {{ $user->nip }}</span>
                             @endif
@@ -392,7 +399,7 @@
                     <button type="button" 
                             id="btn-submit-kunci-resmi"
                             onclick="eksekusiKunciSentra()"
-                            class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ampera-900 hover:bg-ampera-950 text-white shadow-sm transition cursor-pointer">
+                            class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-ampera-800 hover:bg-ampera-700 text-white shadow-xs transition cursor-pointer">
                         <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
@@ -538,61 +545,81 @@
         document.getElementById('metric-silhouette').textContent = parseFloat(data.silhouette_score).toFixed(3);
         document.getElementById('metric-waktu-eksekusi').textContent = `${data.execution_time_ms} ms`;
 
-        // 2. Bersihkan Layer Peta Sebelumnya
+        // Bersihkan layer lama
         layerConvexHulls.clearLayers();
         layerCenterPins.clearLayers();
         layerMarkers.clearLayers();
 
-        // 3. Render Poligon Convex Hull Sentra
+        // 2. Render Poligon Convex Hull untuk Tiap Sentra
         if (data.clusters && data.clusters.length > 0) {
-            data.clusters.forEach((klaster, idx) => {
+            data.clusters.forEach(klaster => {
                 const warna = WARNA_KLASTER[(klaster.cluster_id - 1) % WARNA_KLASTER.length];
 
                 if (klaster.convex_hull && klaster.convex_hull.length >= 3) {
-                    const latlngs = klaster.convex_hull.map(p => [p.latitude, p.longitude]);
-                    const poligon = L.polygon(latlngs, {
+                    const latLngs = klaster.convex_hull.map(pt => [pt.latitude, pt.longitude]);
+                    const polygon = L.polygon(latLngs, {
                         color: warna,
                         weight: 2,
-                        opacity: 0.9,
-                        dashArray: '5, 5',
+                        opacity: 0.85,
                         fillColor: warna,
-                        fillOpacity: 0.2
+                        fillOpacity: 0.18,
+                        dashArray: '4, 4'
                     });
-                    poligon.bindPopup(`
-                        <div class="p-3">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Kawasan Klaster</span>
-                            <h4 class="font-bold text-slate-900 text-xs">${klaster.nama_cluster}</h4>
+
+                    polygon.bindPopup(`
+                        <div class="p-3 text-xs">
+                            <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1.5" style="background-color: ${warna};">
+                                Sentra Resmi #${klaster.cluster_id}
+                            </span>
+                            <h4 class="font-bold text-slate-900 text-sm">${klaster.nama_cluster}</h4>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mt-2">Kawasan Klaster</span>
                             <p class="text-[11px] text-slate-600 mt-0.5">Memuat <strong>${klaster.total_points}</strong> unit usaha pariwisata</p>
                         </div>
                     `);
-                    layerConvexHulls.addLayer(poligon);
+
+                    layerConvexHulls.addLayer(polygon);
                 }
 
-                // Render Pin Sentra di Titik Pusat
-                if (klaster.center) {
-                    const iconPin = L.divIcon({
-                        className: 'sentra-pin-wrapper',
+                // 3. Render Titik Pusat Sentra (Center Pin)
+                if (klaster.center && klaster.center.latitude && klaster.center.longitude) {
+                    const pinIcon = L.divIcon({
+                        className: 'sentra-center-pin-marker',
                         html: `<div class="sentra-pimpinan-pin" style="background-color: ${warna};">${klaster.cluster_id}</div>`,
                         iconSize: [26, 26],
                         iconAnchor: [13, 13]
                     });
-                    const markerPin = L.marker([klaster.center.latitude, klaster.center.longitude], { icon: iconPin });
-                    markerPin.bindPopup(`
-                        <div class="p-3">
-                            <h4 class="font-bold text-slate-900 text-xs">${klaster.nama_cluster}</h4>
+
+                    const centerMarker = L.marker([klaster.center.latitude, klaster.center.longitude], {
+                        icon: pinIcon,
+                        zIndexOffset: 1000
+                    });
+
+                    centerMarker.bindPopup(`
+                        <div class="p-3 text-xs">
+                            <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1.5" style="background-color: ${warna};">
+                                Titik Pusat Sentra #${klaster.cluster_id}
+                            </span>
+                            <h4 class="font-bold text-slate-900 text-sm">${klaster.nama_cluster}</h4>
                             <p class="text-[11px] text-slate-600 mt-0.5">Titik pusat sebaran klaster ke-${klaster.cluster_id}</p>
+                            <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                                <span class="text-slate-500">Anggota Sentra:</span>
+                                <strong class="text-slate-800">${klaster.total_points} usaha</strong>
+                            </div>
                         </div>
                     `);
-                    layerCenterPins.addLayer(markerPin);
+
+                    layerCenterPins.addLayer(centerMarker);
                 }
             });
         }
 
-        // 4. Render Titik Usaha (Core, Border, Noise)
+        // 4. Render Titik-Titik Usaha
         if (data.points && data.points.length > 0) {
             data.points.forEach(p => {
                 const isNoise = p.cluster_id === 0;
-                const warna = isNoise ? WARNA_NOISE : WARNA_KLASTER[(p.cluster_id - 1) % WARNA_KLASTER.length];
+                const warna = isNoise 
+                    ? WARNA_NOISE 
+                    : WARNA_KLASTER[(p.cluster_id - 1) % WARNA_KLASTER.length];
 
                 const marker = L.circleMarker([p.latitude, p.longitude], {
                     radius: isNoise ? 3.5 : 5,
@@ -608,7 +635,7 @@
                         <strong class="text-slate-900 block">${p.nama_usaha}</strong>
                         <span class="text-[11px] text-slate-500 block mt-0.5">${p.judul_kbli || '-'}</span>
                         <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-                            <span class="font-mono ${isNoise ? 'text-slate-500' : 'text-ampera-900 font-bold'}">
+                            <span class="font-mono ${isNoise ? 'text-slate-500' : 'text-ampera-800 font-bold'}">
                                 ${isNoise ? 'Luar Sentra (Noise)' : 'Sentra #' + p.cluster_id}
                             </span>
                             <span class="uppercase text-slate-400 font-bold">${p.tipe_titik || 'titik'}</span>
@@ -698,10 +725,12 @@
 
         document.getElementById('modal-ringkasan-eps').textContent = `${eps} meter`;
         document.getElementById('modal-ringkasan-minpts').textContent = `${minpts} unit usaha`;
-        document.getElementById('modal-ringkasan-klaster').textContent = `${hasilTerakhir.total_clusters} Sentra Terbentuk`;
+        document.getElementById('modal-ringkasan-klaster').textContent = `${hasilTerakhir.total_clusters} Sentra`;
         document.getElementById('modal-ringkasan-silhouette').textContent = parseFloat(hasilTerakhir.silhouette_score).toFixed(3);
 
         document.getElementById('modal-input-nama-konfig').value = `Sentra Resmi Dinas Pariwisata Kota Palembang (Eps: ${eps}m, MinPts: ${minpts})`;
+        document.getElementById('modal-input-catatan').value = '';
+
         document.getElementById('modal-kunci-sentra').classList.remove('hidden');
     }
 
@@ -709,14 +738,17 @@
         document.getElementById('modal-kunci-sentra').classList.add('hidden');
     }
 
-    // Submit Pengesahan ke Backend
+    // Eksekusi Simpan Pengesahan ke Backend
     function eksekusiKunciSentra() {
-        const eps = document.getElementById('input-eps-pimpinan').value;
-        const minpts = document.getElementById('input-minpts-pimpinan').value;
-        const namaKonfig = document.getElementById('modal-input-nama-konfig').value;
-        const catatan = document.getElementById('modal-input-catatan').value;
+        if (!hasilTerakhir) return;
+
+        const eps = parseFloat(document.getElementById('input-eps-pimpinan').value);
+        const minpts = parseInt(document.getElementById('input-minpts-pimpinan').value);
         const cakupanEl = document.querySelector('input[name="cakupan_pimpinan"]:checked');
         const cakupan = cakupanEl ? cakupanEl.value : 'buka';
+
+        const namaKonfig = document.getElementById('modal-input-nama-konfig').value.trim() || `Sentra Resmi Dinas Pariwisata (Eps: ${eps}m, MinPts: ${minpts})`;
+        const catatan = document.getElementById('modal-input-catatan').value.trim();
 
         const btn = document.getElementById('btn-submit-kunci-resmi');
         const textBtn = document.getElementById('text-btn-kunci-resmi');
@@ -782,4 +814,3 @@
     });
 </script>
 @endsection
-
