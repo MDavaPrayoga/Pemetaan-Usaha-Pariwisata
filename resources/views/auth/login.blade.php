@@ -35,7 +35,7 @@
                 <img src="{{ asset('images/palembang.png') }}" 
                      alt="Lambang Kota Palembang" 
                      class="h-11 w-auto object-contain drop-shadow">
-                <img src="{{ asset('images/charmingputih.png') }}" 
+                <img src="{{ asset('images/charmingwarna.png') }}" 
                      alt="Logo Dinas Pariwisata Kota Palembang" 
                      class="h-9 w-auto object-contain drop-shadow">
                 <div class="border-l border-white/20 pl-3.5">

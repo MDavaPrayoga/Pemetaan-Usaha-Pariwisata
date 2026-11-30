@@ -64,7 +64,7 @@
                     <img src="{{ asset('images/palembang.png') }}" 
                          alt="Logo Kota Palembang" 
                          class="h-9 w-auto object-contain">
-                    <img src="{{ asset('images/charmingputih.png') }}" 
+                    <img src="{{ asset('images/charmingwarna.png') }}" 
                          alt="Logo Dinas Pariwisata Kota Palembang" 
                          class="h-7 w-auto object-contain">
                 </div>

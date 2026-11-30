@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id" class="overflow-x-hidden">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,24 +25,25 @@
     <!-- Ruang style tambahan -->
     @yield('styles')
 </head>
+
 <body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen overflow-x-hidden">
 
     <!-- Global Header & Navigation Bar: Ampera Maroon Theme -->
     <header class="bg-ampera-800 text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
-                
+
                 <!-- Logo & Brand Title -->
                 <a href="{{ route('beranda') }}" class="flex items-center space-x-3 group py-1">
                     <div class="flex items-center space-x-2 shrink-0">
                         <!-- Logo Pemkot Palembang -->
-                        <img src="{{ asset('images/palembang.png') }}" 
-                             alt="Logo Kota Palembang" 
-                             class="h-9 w-auto object-contain drop-shadow-sm">
-                        <!-- Logo Charming Palembang (Putih) -->
-                        <img src="{{ asset('images/charmingputih.png') }}" 
-                             alt="Logo Dinas Pariwisata Kota Palembang" 
-                             class="h-8 w-auto object-contain drop-shadow-sm">
+                        <img src="{{ asset('images/palembang.png') }}"
+                            alt="Logo Kota Palembang"
+                            class="h-9 w-auto object-contain drop-shadow-sm">
+                        <!-- Logo Charming Palembang -->
+                        <img src="{{ asset('images/charmingwarna.png') }}"
+                            alt="Logo Dinas Pariwisata Kota Palembang"
+                            class="h-8 w-auto object-contain drop-shadow-sm">
                     </div>
                     <div class="border-l border-white/20 pl-3.5 hidden sm:block">
                         <span class="text-xs font-bold uppercase tracking-wider text-white block leading-tight">Pemerintah Kota Palembang</span>
@@ -52,8 +54,8 @@
                 <!-- Desktop Navigation Links -->
                 <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
                     <!-- Nav 1: Beranda -->
-                    <a href="{{ route('beranda') }}" 
-                       class="px-3 py-2 rounded-lg text-sm font-medium transition duration-150 flex items-center space-x-1.5 {{ request()->routeIs('beranda') ? 'bg-white/20 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                    <a href="{{ route('beranda') }}"
+                        class="px-3 py-2 rounded-lg text-sm font-medium transition duration-150 flex items-center space-x-1.5 {{ request()->routeIs('beranda') ? 'bg-white/20 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                         </svg>
@@ -61,8 +63,8 @@
                     </a>
 
                     <!-- Nav 2: Peta Sebaran Usaha -->
-                    <a href="{{ route('peta.sebaran') }}" 
-                       class="px-3 py-2 rounded-lg text-sm font-medium transition duration-150 flex items-center space-x-1.5 {{ request()->routeIs('peta.sebaran') ? 'bg-white/20 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                    <a href="{{ route('peta.sebaran') }}"
+                        class="px-3 py-2 rounded-lg text-sm font-medium transition duration-150 flex items-center space-x-1.5 {{ request()->routeIs('peta.sebaran') ? 'bg-white/20 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -71,8 +73,8 @@
                     </a>
 
                     <!-- Nav 3: Pusat Usaha Wisata -->
-                    <a href="{{ route('peta.zonasi') }}" 
-                       class="px-3 py-2 rounded-lg text-sm font-medium transition duration-150 flex items-center space-x-1.5 {{ request()->routeIs('peta.zonasi') ? 'bg-white/20 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                    <a href="{{ route('peta.zonasi') }}"
+                        class="px-3 py-2 rounded-lg text-sm font-medium transition duration-150 flex items-center space-x-1.5 {{ request()->routeIs('peta.zonasi') ? 'bg-white/20 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                         </svg>
@@ -83,39 +85,39 @@
                 <!-- Right Side Action: Auth / Status Indicator -->
                 <div class="hidden md:flex items-center space-x-3">
                     @auth
-                        <!-- Jika Staf Dinas / Pimpinan Login -->
-                        <div class="flex items-center space-x-2">
-                            <span class="inline-flex items-center space-x-1.5 {{ auth()->user()->isPimpinan() ? 'bg-amber-400 text-ampera-950 font-bold' : 'bg-white/20 text-white font-semibold' }} px-2.5 py-1 rounded-lg text-xs shadow-sm">
-                                <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->isPimpinan() ? 'bg-ampera-900' : 'bg-emerald-400' }}"></span>
-                                <span>{{ auth()->user()->isPimpinan() ? 'Pimpinan Dinas' : 'Admin Operator' }}</span>
-                            </span>
-                            <a href="{{ route('admin.dashboard') }}" 
-                                class="inline-flex items-center space-x-1.5 bg-white/20 hover:bg-white/30 border border-white/30 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition duration-150">
-                                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                                </svg>
-                                <span>Dashboard Admin</span>
-                            </a>
-
-                            <!-- Tombol Keluar dengan Modal UI Kustom -->
-                            <button type="button" 
-                                    onclick="openModalLogout()"
-                                    class="inline-flex items-center space-x-1 bg-black/25 hover:bg-black/40 text-white/90 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition duration-150 cursor-pointer">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                </svg>
-                                <span>Keluar</span>
-                            </button>
-                        </div>
-                    @else
-                        <!-- Tombol Masuk Internal bagi Publik -->
-                        <a href="{{ route('login') }}" 
-                           class="inline-flex items-center space-x-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition duration-150">
-                            <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                    <!-- Jika Staf Dinas / Pimpinan Login -->
+                    <div class="flex items-center space-x-2">
+                        <span class="inline-flex items-center space-x-1.5 {{ auth()->user()->isPimpinan() ? 'bg-amber-400 text-ampera-950 font-bold' : 'bg-white/20 text-white font-semibold' }} px-2.5 py-1 rounded-lg text-xs shadow-sm">
+                            <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->isPimpinan() ? 'bg-ampera-900' : 'bg-emerald-400' }}"></span>
+                            <span>{{ auth()->user()->isPimpinan() ? 'Pimpinan Dinas' : 'Admin Operator' }}</span>
+                        </span>
+                        <a href="{{ route('admin.dashboard') }}"
+                            class="inline-flex items-center space-x-1.5 bg-white/20 hover:bg-white/30 border border-white/30 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition duration-150">
+                            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                             </svg>
-                            <span>Login</span>
+                            <span>Dashboard Admin</span>
                         </a>
+
+                        <!-- Tombol Keluar dengan Modal UI Kustom -->
+                        <button type="button"
+                            onclick="openModalLogout()"
+                            class="inline-flex items-center space-x-1 bg-black/25 hover:bg-black/40 text-white/90 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition duration-150 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                            <span>Keluar</span>
+                        </button>
+                    </div>
+                    @else
+                    <!-- Tombol Masuk Internal bagi Publik -->
+                    <a href="{{ route('login') }}"
+                        class="inline-flex items-center space-x-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition duration-150">
+                        <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                        </svg>
+                        <span>Login</span>
+                    </a>
                     @endauth
                 </div>
 
@@ -144,15 +146,15 @@
             </a>
             <div class="pt-2 border-t border-white/10 space-y-1">
                 @auth
-                    <div class="px-3 py-1 text-xs font-bold {{ auth()->user()->isPimpinan() ? 'text-amber-300' : 'text-emerald-300' }}">
-                        Akun: {{ auth()->user()->isPimpinan() ? 'Pimpinan Dinas' : 'Admin Operator' }}
-                    </div>
-                    <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 text-sm font-medium text-white hover:bg-white/10 rounded-md">
-                        Dashboard Admin
-                    </a>
-                    <button type="button" onclick="openModalLogout()" class="w-full text-left px-3 py-2 text-sm font-semibold text-rose-200 hover:text-white cursor-pointer">Keluar Sistem</button>
+                <div class="px-3 py-1 text-xs font-bold {{ auth()->user()->isPimpinan() ? 'text-amber-300' : 'text-emerald-300' }}">
+                    Akun: {{ auth()->user()->isPimpinan() ? 'Pimpinan Dinas' : 'Admin Operator' }}
+                </div>
+                <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 text-sm font-medium text-white hover:bg-white/10 rounded-md">
+                    Dashboard Admin
+                </a>
+                <button type="button" onclick="openModalLogout()" class="w-full text-left px-3 py-2 text-sm font-semibold text-rose-200 hover:text-white cursor-pointer">Keluar Sistem</button>
                 @else
-                    <a href="{{ route('login') }}" class="block px-3 py-2 text-sm font-semibold text-white hover:bg-white/10 rounded-md">Login</a>
+                <a href="{{ route('login') }}" class="block px-3 py-2 text-sm font-semibold text-white hover:bg-white/10 rounded-md">Login</a>
                 @endauth
             </div>
         </div>
@@ -168,12 +170,12 @@
     <footer class="bg-ampera-800 text-white/80 text-sm border-t border-white/15 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                
+
                 <!-- Kolom 1: Profil Portal & Logo Resmi -->
                 <div class="space-y-4">
                     <div class="flex items-center space-x-3">
                         <img src="{{ asset('images/palembang.png') }}" alt="Logo Kota Palembang" class="h-10 w-auto object-contain">
-                        <img src="{{ asset('images/charmingputih.png') }}" alt="Logo Dinas Pariwisata Kota Palembang" class="h-9 w-auto object-contain">
+                        <img src="{{ asset('images/charmingwarna.png') }}" alt="Logo Dinas Pariwisata Kota Palembang" class="h-9 w-auto object-contain">
                     </div>
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-white block leading-tight">Pemerintah Kota Palembang</span>
@@ -193,7 +195,7 @@
                             Jl. Gubernur H. A Bastari, 15 Ulu, Kecamatan Seberang Ulu I, Kota Palembang, Sumatera Selatan 30267
                         </p>
                         <div class="pt-1 space-y-0.5 text-white/70">
-                            <p>Surel: <span class="text-white/90">pariwisata@palembang.go.id</span></p>
+                            <p>Email: <a href="mailto:charmingpalembang@gmail.com" class="text-white/90 hover:text-white underline decoration-white/30 hover:decoration-white transition duration-150">charmingpalembang@gmail.com</a></p>
                             <p>Situs: <a href="https://charming-palembang.com/" target="_blank" rel="noopener noreferrer" class="text-white/90 hover:text-white underline decoration-white/30 hover:decoration-white transition duration-150">charming-palembang.com</a></p>
                         </div>
                     </div>
@@ -218,17 +220,62 @@
                     </ul>
                 </div>
 
-                <!-- Kolom 4: Informasi Akademis -->
+                <!-- Kolom 4: Media Sosial Resmi -->
                 <div class="space-y-3">
-                    <h2 class="text-xs font-bold text-white uppercase tracking-wider">Informasi Akademis</h2>
-                    <div class="space-y-1.5 text-xs text-white/80 leading-relaxed">
-                        <p class="font-semibold text-white">Politeknik Negeri Sriwijaya</p>
-                        <p class="text-white/70">Jurusan Manajemen Informatika</p>
-                        <p class="text-white/70">Program Sarjana Terapan (D4)</p>
-                        <div class="pt-2 border-t border-white/10 text-[11px] text-white/70">
-                            Peneliti: <strong class="text-white">M. Dava Prayoga</strong><br>
-                            Tahun Akademik: 2025/2026
-                        </div>
+                    <h2 class="text-xs font-bold text-white uppercase tracking-wider">Ikuti Kami</h2>
+                    <p class="text-xs text-white/75 leading-relaxed">
+                        Kanal media sosial resmi Dinas Pariwisata Kota Palembang untuk informasi destinasi dan agenda wisata.
+                    </p>
+                    <div class="flex items-center space-x-4 pt-1">
+                        <!-- Instagram -->
+                        <a href="https://www.instagram.com/pariwisata.palembang/"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="Instagram Dinas Pariwisata Kota Palembang"
+                           title="Instagram: @pariwisata.palembang"
+                           class="text-white/80 hover:text-white transition duration-150 inline-flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                            </svg>
+                        </a>
+
+                        <!-- TikTok -->
+                        <a href="https://www.tiktok.com/@charmingpalembang"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="TikTok Charming Palembang"
+                           title="TikTok: @charmingpalembang"
+                           class="text-white/80 hover:text-white transition duration-150 inline-flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.81a8.24 8.24 0 0 0 4.76 1.5v-3.4a4.85 4.85 0 0 1-1-.22z" />
+                            </svg>
+                        </a>
+
+                        <!-- Facebook -->
+                        <a href="https://web.facebook.com/charming.palembang"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="Facebook Charming Palembang"
+                           title="Facebook: Charming Palembang"
+                           class="text-white/80 hover:text-white transition duration-150 inline-flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+                            </svg>
+                        </a>
+
+                        <!-- YouTube -->
+                        <a href="https://www.youtube.com/c/palembangtourismchannel"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="YouTube Palembang Tourism Channel"
+                           title="YouTube: Palembang Tourism Channel"
+                           class="text-white/80 hover:text-white transition duration-150 inline-flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                            </svg>
+                        </a>
                     </div>
                 </div>
 
@@ -253,7 +300,7 @@
 
         <div class="flex min-h-full items-center justify-center p-3 text-center sm:p-0">
             <div class="relative transform overflow-hidden rounded-xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-md border border-slate-200">
-                
+
                 <!-- Header Modal (Sederhana, Bersih, Tanpa Simbol) -->
                 <div class="bg-ampera-800 px-4 sm:px-5 py-3 flex items-center justify-between text-white">
                     <div>
@@ -330,11 +377,11 @@
 
     <!-- Mobile Menu Toggle Script & Global Modal Lapor Script -->
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             const btn = document.getElementById('mobile-menu-btn');
             const menu = document.getElementById('mobile-menu');
             if (btn && menu) {
-                btn.addEventListener('click', function () {
+                btn.addEventListener('click', function() {
                     menu.classList.toggle('hidden');
                 });
             }
@@ -342,7 +389,7 @@
             // Handler form lapor usaha
             const formLapor = document.getElementById('form-lapor-usaha');
             if (formLapor) {
-                formLapor.addEventListener('submit', function (e) {
+                formLapor.addEventListener('submit', function(e) {
                     e.preventDefault();
                     kirimFormLaporUsaha();
                 });
@@ -350,7 +397,7 @@
         });
 
         // Fungsi Global: Buka Modal Lapor Usaha
-        window.bukaModalLaporUsaha = function (idUsaha, namaUsaha, alamatUsaha) {
+        window.bukaModalLaporUsaha = function(idUsaha, namaUsaha, alamatUsaha) {
             const modal = document.getElementById('modal-lapor-usaha');
             const idInput = document.getElementById('lapor-id-usaha');
             const namaEl = document.getElementById('lapor-nama-usaha');
@@ -362,7 +409,7 @@
             idInput.value = idUsaha || '';
             namaEl.textContent = namaUsaha || 'Nama Usaha Tidak Tertera';
             alamatEl.textContent = alamatUsaha || 'Kota Palembang';
-            
+
             if (alertBox) {
                 alertBox.classList.add('hidden');
                 alertBox.textContent = '';
@@ -373,7 +420,7 @@
         };
 
         // Fungsi Global: Tutup Modal Lapor Usaha
-        window.tutupModalLaporUsaha = function () {
+        window.tutupModalLaporUsaha = function() {
             const modal = document.getElementById('modal-lapor-usaha');
             if (!modal) return;
             modal.classList.add('hidden');
@@ -481,7 +528,7 @@
 
         <div class="flex min-h-screen items-center justify-center p-4">
             <div class="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden p-6 text-center transform transition-all">
-                
+
                 <!-- Judul & Keterangan (Langsung Teks, Tanpa Ikon) -->
                 <h3 id="modal-logout-title" class="text-base font-bold text-slate-900 mb-2">
                     Konfirmasi Keluar Sistem
@@ -492,15 +539,15 @@
 
                 <!-- Tombol Aksi Kustom -->
                 <div class="flex items-center justify-center space-x-3">
-                    <button type="button" 
-                            onclick="closeModalLogout()" 
-                            class="w-1/2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                    <button type="button"
+                        onclick="closeModalLogout()"
+                        class="w-1/2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
                         Batal
                     </button>
                     <form method="POST" action="{{ route('logout') }}" class="w-1/2">
                         @csrf
-                        <button type="submit" 
-                                class="w-full px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-xs cursor-pointer">
+                        <button type="submit"
+                            class="w-full px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-xs cursor-pointer">
                             Ya, Keluar
                         </button>
                     </form>
@@ -513,4 +560,5 @@
     <!-- Ruang skrip javascript tambahan -->
     @yield('scripts')
 </body>
+
 </html>
