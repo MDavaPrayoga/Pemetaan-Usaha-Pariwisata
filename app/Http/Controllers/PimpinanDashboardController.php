@@ -15,123 +15,121 @@ class PimpinanDashboardController extends Controller
 {
     /**
      * Menampilkan Dashboard Eksekutif & Pemantauan Strategis Pariwisata.
-     * Khusus dirancang untuk Pimpinan Dinas (Kepala Dinas / Kepala Bidang).
+     * Struktur data diselaraskan dengan Dashboard Admin Dinas agar konsisten.
      */
     public function index(): View
     {
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
-        // 1. Indikator Kunci Strategis
-        $totalUsaha = UsahaPariwisata::count();
+        // 1. Empat Status Utama Perizinan Usaha Pariwisata
+        $totalSemua = UsahaPariwisata::count();
         $totalVerified = UsahaPariwisata::verified()->count();
         $totalUnverified = UsahaPariwisata::unverified()->count();
+
+        $persenVerified = $totalSemua > 0 ? round(($totalVerified / $totalSemua) * 100, 1) : 0;
+        $persenUnverified = $totalSemua > 0 ? round(($totalUnverified / $totalSemua) * 100, 1) : 0;
+
         $totalBuka = UsahaPariwisata::verified()->buka()->count();
-        $totalTutupPermanen = UsahaPariwisata::verified()->where('status_operasional', 'TUTUP_PERMANEN')->count();
-        $totalTutupSementara = UsahaPariwisata::verified()->where('status_operasional', 'TUTUP_SEMENTARA')->count();
-        $persenVerified = $totalUsaha > 0 ? round(($totalVerified / $totalUsaha) * 100, 1) : 0;
+        $totalTutupPermanen = UsahaPariwisata::verified()->tutupPermanen()->count();
+        $totalTutupSementara = UsahaPariwisata::verified()->tutupSementara()->count();
         $persenBuka = $totalVerified > 0 ? round(($totalBuka / $totalVerified) * 100, 1) : 0;
 
-        // 2. Status Konfigurasi Klaster Resmi Terkunci
-        $konfigurasiAktif = KonfigurasiKlaster::with('user')
-            ->where('is_active', true)
-            ->latest('id_konfigurasi')
-            ->first();
+        // 2. Grafik 1: Situasi Kesiapan Titik Koordinat (Donut Chart)
+        $chartKesiapan = [
+            'labels' => ['Terverifikasi (Ada Titik GPS)', 'Belum Ada Titik (Antrean)'],
+            'data' => [$totalVerified, $totalUnverified],
+        ];
 
-        // Rincian per klaster resmi jika sudah dikunci
-        $daftarSentra = collect();
-        if ($konfigurasiAktif) {
-            $anggota = AnggotaKlaster::where('id_konfigurasi', $konfigurasiAktif->id_konfigurasi)
-                ->where('cluster_label', '>', 0)
-                ->with(['usahaPariwisata.kecamatan', 'usahaPariwisata.kbli'])
-                ->get();
-
-            $daftarSentra = $anggota->groupBy('cluster_label')->map(function ($items, $clusterId) {
-                $totalAnggota = $items->count();
-                $kecamatanDominan = $items->pluck('usahaPariwisata.kecamatan.nama_kecamatan')
-                    ->filter()
-                    ->countBy()
-                    ->sortDesc()
-                    ->keys()
-                    ->first() ?? 'Kota Palembang';
-
-                $sektorDominan = $items->pluck('usahaPariwisata.kbli.judul_kbli')
-                    ->filter()
-                    ->countBy()
-                    ->sortDesc()
-                    ->keys()
-                    ->first() ?? 'Pariwisata';
-
-                return [
-                    'cluster_id' => $clusterId,
-                    'nama_sentra' => "Sentra {$sektorDominan} {$kecamatanDominan}",
-                    'total_anggota' => $totalAnggota,
-                    'kecamatan_utama' => $kecamatanDominan,
-                    'sektor_utama' => $sektorDominan,
-                ];
-            })->values();
-        }
-
-        // 3. Top 5 Kecamatan Terpadat Usaha
-        $topKecamatan = Kecamatan::withCount(['usahaPariwisata as total_count'])
-            ->orderBy('total_count', 'desc')
-            ->take(5)
-            ->get();
-
-        // 4. Data Visualisasi Sektor Usaha KBLI
-        $kbliList = Kbli::withCount(['usahaPariwisata as total_count'])
-            ->orderBy('total_count', 'desc')
-            ->get();
-
-        $chartKbliLabels = $kbliList->pluck('judul_kbli')->toArray();
-        $chartKbliTotal = $kbliList->pluck('total_count')->toArray();
-
-        // 5. Data Sebaran 18 Kecamatan
-        $semuaKecamatan = Kecamatan::withCount([
-            'usahaPariwisata as verified_count' => fn(Builder $q) => $q->verified(),
-            'usahaPariwisata as total_count'
-        ])
-        ->orderBy('total_count', 'desc')
-        ->get();
-
-        $chartKecamatanLabels = $semuaKecamatan->pluck('nama_kecamatan')->toArray();
-        $chartKecamatanTotal = $semuaKecamatan->pluck('total_count')->toArray();
-        $chartKecamatanVerified = $semuaKecamatan->pluck('verified_count')->toArray();
-
-        // 6. Profil Skala Usaha OSS-RBA
+        // 2b. Profil Skala Usaha & Tingkat Risiko Proyek OSS-RBA
         $skalaUrutan = ['Usaha Mikro', 'Usaha Kecil', 'Usaha Menengah', 'Usaha Besar'];
         $skalaRaw = UsahaPariwisata::selectRaw('skala_usaha, count(*) as total')
             ->groupBy('skala_usaha')
             ->pluck('total', 'skala_usaha');
 
-        $skalaUsahaData = collect($skalaUrutan)->map(function ($nama) use ($skalaRaw, $totalUsaha) {
+        $skalaUsahaData = collect($skalaUrutan)->map(function ($nama) use ($skalaRaw, $totalSemua) {
             $total = (int) $skalaRaw->get($nama, 0);
             return [
                 'nama' => $nama,
                 'total' => $total,
-                'persen' => $totalUsaha > 0 ? round(($total / $totalUsaha) * 100, 1) : 0,
+                'persen' => $totalSemua > 0 ? round(($total / $totalSemua) * 100, 1) : 0,
             ];
         });
 
+        $risikoUrutan = ['Rendah', 'Menengah Rendah', 'Menengah Tinggi', 'Tinggi'];
+        $risikoRaw = UsahaPariwisata::selectRaw('uraian_risiko, count(*) as total')
+            ->groupBy('uraian_risiko')
+            ->pluck('total', 'uraian_risiko');
+
+        $risikoOssData = collect($risikoUrutan)->map(function ($nama) use ($risikoRaw, $totalSemua) {
+            $total = (int) $risikoRaw->get($nama, 0);
+            return [
+                'nama' => $nama,
+                'total' => $total,
+                'persen' => $totalSemua > 0 ? round(($total / $totalSemua) * 100, 1) : 0,
+            ];
+        });
+
+        // 3. Grafik 2: Antrean Belum Berkoordinat Seluruh 18 Kecamatan Kota Palembang
+        $topKecamatanUnverified = Kecamatan::withCount([
+            'usahaPariwisata as unverified_count' => fn(Builder $q) => $q->unverified(),
+            'usahaPariwisata as total_count'
+        ])
+        ->orderBy('unverified_count', 'desc')
+        ->get();
+
+        $chartTopKecamatanLabels = $topKecamatanUnverified->pluck('nama_kecamatan')->toArray();
+        $chartTopKecamatanUnverified = $topKecamatanUnverified->pluck('unverified_count')->toArray();
+        $chartTopKecamatanTotal = $topKecamatanUnverified->pluck('total_count')->toArray();
+
+        // 4. Data 11 Subsektor KBLI untuk Grafik 3 & Grafik 4
+        $kbliList = Kbli::withCount([
+            'usahaPariwisata as verified_count' => fn(Builder $q) => $q->verified(),
+            'usahaPariwisata as unverified_count' => fn(Builder $q) => $q->unverified(),
+            'usahaPariwisata as buka_count' => fn(Builder $q) => $q->verified()->buka(),
+            'usahaPariwisata as tutup_count' => fn(Builder $q) => $q->verified()->tutupPermanen(),
+            'usahaPariwisata as total_count'
+        ])
+        ->orderBy('total_count', 'desc')
+        ->get();
+
+        $chartKbliLabels = $kbliList->pluck('judul_kbli')->toArray();
+        $chartKbliVerified = $kbliList->pluck('verified_count')->toArray();
+        $chartKbliUnverified = $kbliList->pluck('unverified_count')->toArray();
+        $chartKbliBuka = $kbliList->pluck('buka_count')->toArray();
+        $chartKbliTutup = $kbliList->pluck('tutup_count')->toArray();
+
+        // 5. Standar Acuan Resmi Kawasan Sentra Wisata (DBSCAN Palembang)
+        $konfigurasiAktif = KonfigurasiKlaster::with('user')
+            ->where('is_active', true)
+            ->latest('id_konfigurasi')
+            ->first();
+
         return view('pimpinan.dashboard', compact(
             'user',
-            'totalUsaha',
+            'totalSemua',
             'totalVerified',
             'totalUnverified',
+            'persenVerified',
+            'persenUnverified',
             'totalBuka',
             'totalTutupPermanen',
             'totalTutupSementara',
-            'persenVerified',
             'persenBuka',
-            'konfigurasiAktif',
-            'daftarSentra',
-            'topKecamatan',
+            'skalaUsahaData',
+            'risikoOssData',
+            'chartKesiapan',
+            'topKecamatanUnverified',
+            'chartTopKecamatanLabels',
+            'chartTopKecamatanUnverified',
+            'chartTopKecamatanTotal',
+            'kbliList',
             'chartKbliLabels',
-            'chartKbliTotal',
-            'chartKecamatanLabels',
-            'chartKecamatanTotal',
-            'chartKecamatanVerified',
-            'skalaUsahaData'
+            'chartKbliVerified',
+            'chartKbliUnverified',
+            'chartKbliBuka',
+            'chartKbliTutup',
+            'konfigurasiAktif'
         ));
     }
 

@@ -71,12 +71,12 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Sentra Resmi Aktif:</span>
                 @if($konfigurasiAktif)
                     <strong class="text-slate-900 font-bold block" id="text-nama-konfig-aktif">{{ $konfigurasiAktif->nama_konfigurasi }}</strong>
-                    <span class="text-[11px] text-emerald-700 font-mono">
+                    <span class="text-[11px] text-emerald-700 font-mono" id="text-param-konfig-aktif">
                         &epsilon;: {{ (int)$konfigurasiAktif->parameter_eps }}m &bull; MinPts: {{ $konfigurasiAktif->parameter_minpts }} &bull; {{ $konfigurasiAktif->total_cluster }} Sentra
                     </span>
                 @else
-                    <strong class="text-amber-800 font-bold block">Belum ada sentra disahkan</strong>
-                    <span class="text-[11px] text-slate-500">Tentukan parameter dan tekan sahkan</span>
+                    <strong class="text-amber-800 font-bold block" id="text-nama-konfig-aktif">Belum ada sentra disahkan</strong>
+                    <span class="text-[11px] text-slate-500" id="text-param-konfig-aktif">Tentukan parameter dan tekan sahkan</span>
                 @endif
             </div>
         </div>
@@ -249,7 +249,9 @@
         
         <!-- Kanvas Peta Leaflet (2 Kolom) -->
         <div class="lg:col-span-2 bg-white p-3 rounded-xl border border-slate-200 shadow-xs relative">
-            <div id="map-klaster-pimpinan" data-url-kunci="{{ route('pimpinan.klaster.kunci') }}"></div>
+            <div id="map-klaster-pimpinan" 
+                 data-url-simulasi="{{ route('api.simulasi') }}"
+                 data-url-kunci="{{ route('pimpinan.klaster.kunci') }}"></div>
             
             <!-- Legenda Cepat di Sudut Peta -->
             <div class="absolute bottom-6 left-6 z-20 p-2.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-lg text-[10.5px] space-y-1.5 pointer-events-auto">
@@ -437,6 +439,7 @@
     let layerConvexHulls = null;
     let layerCenterPins = null;
     let layerMarkers = null;
+    let centerMarkersMap = {};
     let hasilTerakhir = null;
 
     // Inisialisasi Peta Leaflet
@@ -472,15 +475,17 @@
         window.addEventListener('DOMContentLoaded', inisialisasiPeta);
     }
 
-    // Handler Preset Slider
+    // Handler Preset & Slider
     function setEpsPreset(val) {
         document.getElementById('input-eps-pimpinan').value = val;
         document.getElementById('label-eps-pimpinan').textContent = `${val} meter`;
+        jalankanAnalisisPimpinan();
     }
 
     function setMinPtsPreset(val) {
         document.getElementById('input-minpts-pimpinan').value = val;
         document.getElementById('label-minpts-pimpinan').textContent = `${val} usaha`;
+        jalankanAnalisisPimpinan();
     }
 
     document.getElementById('input-eps-pimpinan').addEventListener('input', function() {
@@ -491,7 +496,11 @@
         document.getElementById('label-minpts-pimpinan').textContent = `${this.value} usaha`;
     });
 
-    // Panggil Endpoint API /api/simulasi-dbscan
+    document.querySelectorAll('input[name="cakupan_pimpinan"]').forEach(radio => {
+        radio.addEventListener('change', jalankanAnalisisPimpinan);
+    });
+
+    // Panggil Endpoint API simulasi DBSCAN
     function jalankanAnalisisPimpinan() {
         const epsMeter = parseFloat(document.getElementById('input-eps-pimpinan').value);
         const minPts = parseInt(document.getElementById('input-minpts-pimpinan').value);
@@ -500,11 +509,13 @@
 
         const btn = document.getElementById('btn-jalankan-analisis');
         const textBtn = document.getElementById('text-tombol-analisis');
+        const mapEl = document.getElementById('map-klaster-pimpinan');
+        const urlSimulasi = mapEl?.dataset.urlSimulasi || '/api/simulasi-dbscan';
 
         if (btn) btn.disabled = true;
         if (textBtn) textBtn.textContent = 'Mengkalkulasi DBSCAN...';
 
-        fetch('/api/simulasi-dbscan', {
+        fetch(urlSimulasi, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -517,7 +528,10 @@
                 cakupan_data: cakupan
             })
         })
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
         .then(res => {
             if (btn) btn.disabled = false;
             if (textBtn) textBtn.textContent = 'Jalankan Analisis Spasial';
@@ -527,99 +541,124 @@
                 return;
             }
 
-            hasilTerakhir = res.data;
-            perbaruiTampilanHasil(res.data);
+            hasilTerakhir = res;
+            perbaruiTampilanHasil(res);
         })
         .catch(err => {
             if (btn) btn.disabled = false;
             if (textBtn) textBtn.textContent = 'Jalankan Analisis Spasial';
             console.error('Gagal analisis spasial:', err);
+            alert('Gagal menjalankan analisis spasial: ' + err.message);
         });
+    }
+
+    // Fokuskan peta ke sentra yang diklik di daftar rekomendasi
+    function fokusSentraPimpinan(clusterId, lat, lng) {
+        if (!map || !lat || !lng) return;
+        map.flyTo([lat, lng], 15, { duration: 0.6 });
+        const marker = centerMarkersMap[clusterId];
+        if (marker) {
+            setTimeout(() => marker.openPopup(), 350);
+        }
     }
 
     // Render Hasil Analisis ke Peta & Metrik
     function perbaruiTampilanHasil(data) {
+        if (!data) return;
+
         // 1. Update Metrik Ringkasan
-        document.getElementById('metric-total-klaster').textContent = `${data.total_clusters} Sentra`;
-        document.getElementById('metric-total-noise').textContent = `${data.total_noise} Titik`;
-        document.getElementById('metric-silhouette').textContent = parseFloat(data.silhouette_score).toFixed(3);
-        document.getElementById('metric-waktu-eksekusi').textContent = `${data.execution_time_ms} ms`;
+        document.getElementById('metric-total-klaster').textContent = `${data.total_clusters ?? 0} Sentra`;
+        document.getElementById('metric-total-noise').textContent = `${data.total_noise ?? 0} Titik`;
+        document.getElementById('metric-silhouette').textContent = (data.silhouette_score !== null && data.silhouette_score !== undefined)
+            ? parseFloat(data.silhouette_score).toFixed(3)
+            : '-';
+        document.getElementById('metric-waktu-eksekusi').textContent = `${data.execution_time_ms ?? 0} ms`;
 
         // Bersihkan layer lama
         layerConvexHulls.clearLayers();
         layerCenterPins.clearLayers();
         layerMarkers.clearLayers();
+        centerMarkersMap = {};
 
-        // 2. Render Poligon Convex Hull untuk Tiap Sentra
-        if (data.clusters && data.clusters.length > 0) {
-            data.clusters.forEach(klaster => {
-                const warna = WARNA_KLASTER[(klaster.cluster_id - 1) % WARNA_KLASTER.length];
+        // Konversi clusters dari Object berindeks ID klaster ke Array
+        const clustersArray = Array.isArray(data.clusters)
+            ? data.clusters
+            : Object.values(data.clusters || {});
 
-                if (klaster.convex_hull && klaster.convex_hull.length >= 3) {
-                    const latLngs = klaster.convex_hull.map(pt => [pt.latitude, pt.longitude]);
-                    const polygon = L.polygon(latLngs, {
-                        color: warna,
-                        weight: 2,
-                        opacity: 0.85,
-                        fillColor: warna,
-                        fillOpacity: 0.18,
-                        dashArray: '4, 4'
-                    });
+        // 2. Render Poligon Convex Hull & Pin Pusat untuk Tiap Sentra
+        clustersArray.forEach(klaster => {
+            const warna = WARNA_KLASTER[(klaster.cluster_id - 1) % WARNA_KLASTER.length];
+            const namaSentra = klaster.nama_sentra || `Sentra #${klaster.cluster_id}`;
+            const totalTitik = klaster.total_titik ?? 0;
 
-                    polygon.bindPopup(`
-                        <div class="p-3 text-xs">
-                            <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1.5" style="background-color: ${warna};">
-                                Sentra Resmi #${klaster.cluster_id}
-                            </span>
-                            <h4 class="font-bold text-slate-900 text-sm">${klaster.nama_cluster}</h4>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mt-2">Kawasan Klaster</span>
-                            <p class="text-[11px] text-slate-600 mt-0.5">Memuat <strong>${klaster.total_points}</strong> unit usaha pariwisata</p>
+            if (klaster.convex_hull && klaster.convex_hull.length >= 3) {
+                const latLngs = klaster.convex_hull.map(pt =>
+                    Array.isArray(pt) ? [pt[0], pt[1]] : [pt.latitude, pt.longitude]
+                );
+                const polygon = L.polygon(latLngs, {
+                    color: warna,
+                    weight: 2,
+                    opacity: 0.85,
+                    fillColor: warna,
+                    fillOpacity: 0.18,
+                    dashArray: '4, 4'
+                });
+
+                polygon.bindPopup(`
+                    <div class="p-3 text-xs">
+                        <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1.5" style="background-color: ${warna};">
+                            Sentra Resmi #${klaster.cluster_id}
+                        </span>
+                        <h4 class="font-bold text-slate-900 text-sm">${namaSentra}</h4>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mt-2">Kawasan Klaster</span>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Memuat <strong>${totalTitik}</strong> unit usaha pariwisata</p>
+                    </div>
+                `);
+
+                layerConvexHulls.addLayer(polygon);
+            }
+
+            // 3. Render Titik Pusat Sentra (Center Pin)
+            if (klaster.center && klaster.center.latitude && klaster.center.longitude) {
+                const pinIcon = L.divIcon({
+                    className: 'sentra-center-pin-marker',
+                    html: `<div class="sentra-pimpinan-pin" style="background-color: ${warna};">${klaster.cluster_id}</div>`,
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 13]
+                });
+
+                const centerMarker = L.marker([klaster.center.latitude, klaster.center.longitude], {
+                    icon: pinIcon,
+                    zIndexOffset: 1000
+                });
+
+                centerMarker.bindPopup(`
+                    <div class="p-3 text-xs">
+                        <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1.5" style="background-color: ${warna};">
+                            Titik Pusat Sentra #${klaster.cluster_id}
+                        </span>
+                        <h4 class="font-bold text-slate-900 text-sm">${namaSentra}</h4>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Titik pusat sebaran klaster ke-${klaster.cluster_id}</p>
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                            <span class="text-slate-500">Anggota Sentra:</span>
+                            <strong class="text-slate-800">${totalTitik} usaha</strong>
                         </div>
-                    `);
+                    </div>
+                `);
 
-                    layerConvexHulls.addLayer(polygon);
-                }
-
-                // 3. Render Titik Pusat Sentra (Center Pin)
-                if (klaster.center && klaster.center.latitude && klaster.center.longitude) {
-                    const pinIcon = L.divIcon({
-                        className: 'sentra-center-pin-marker',
-                        html: `<div class="sentra-pimpinan-pin" style="background-color: ${warna};">${klaster.cluster_id}</div>`,
-                        iconSize: [26, 26],
-                        iconAnchor: [13, 13]
-                    });
-
-                    const centerMarker = L.marker([klaster.center.latitude, klaster.center.longitude], {
-                        icon: pinIcon,
-                        zIndexOffset: 1000
-                    });
-
-                    centerMarker.bindPopup(`
-                        <div class="p-3 text-xs">
-                            <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1.5" style="background-color: ${warna};">
-                                Titik Pusat Sentra #${klaster.cluster_id}
-                            </span>
-                            <h4 class="font-bold text-slate-900 text-sm">${klaster.nama_cluster}</h4>
-                            <p class="text-[11px] text-slate-600 mt-0.5">Titik pusat sebaran klaster ke-${klaster.cluster_id}</p>
-                            <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                                <span class="text-slate-500">Anggota Sentra:</span>
-                                <strong class="text-slate-800">${klaster.total_points} usaha</strong>
-                            </div>
-                        </div>
-                    `);
-
-                    layerCenterPins.addLayer(centerMarker);
-                }
-            });
-        }
+                layerCenterPins.addLayer(centerMarker);
+                centerMarkersMap[klaster.cluster_id] = centerMarker;
+            }
+        });
 
         // 4. Render Titik-Titik Usaha
         if (data.points && data.points.length > 0) {
             data.points.forEach(p => {
-                const isNoise = p.cluster_id === 0;
-                const warna = isNoise 
-                    ? WARNA_NOISE 
-                    : WARNA_KLASTER[(p.cluster_id - 1) % WARNA_KLASTER.length];
+                const clusterId = Number(p.cluster_id);
+                const isNoise = clusterId <= 0;
+                const warna = isNoise
+                    ? WARNA_NOISE
+                    : WARNA_KLASTER[(clusterId - 1) % WARNA_KLASTER.length];
 
                 const marker = L.circleMarker([p.latitude, p.longitude], {
                     radius: isNoise ? 3.5 : 5,
@@ -636,7 +675,7 @@
                         <span class="text-[11px] text-slate-500 block mt-0.5">${p.judul_kbli || '-'}</span>
                         <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
                             <span class="font-mono ${isNoise ? 'text-slate-500' : 'text-ampera-800 font-bold'}">
-                                ${isNoise ? 'Luar Sentra (Noise)' : 'Sentra #' + p.cluster_id}
+                                ${isNoise ? 'Luar Sentra (Noise)' : 'Sentra #' + clusterId}
                             </span>
                             <span class="uppercase text-slate-400 font-bold">${p.tipe_titik || 'titik'}</span>
                         </div>
@@ -648,15 +687,15 @@
         }
 
         // 5. Render Daftar Rekomendasi Kebijakan
-        renderRekomendasiKebijakan(data);
+        renderRekomendasiKebijakan(data, clustersArray);
     }
 
     // Generator Rekomendasi Kebijakan Berbasis Klaster
-    function renderRekomendasiKebijakan(data) {
+    function renderRekomendasiKebijakan(data, clustersArray) {
         const kontainer = document.getElementById('kontainer-rekomendasi');
         if (!kontainer) return;
 
-        if (!data.clusters || data.clusters.length === 0) {
+        if (!clustersArray || clustersArray.length === 0) {
             kontainer.innerHTML = `
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">
                     Tidak ada klaster yang terbentuk pada parameter ini. Coba perbesar nilai radius (&epsilon;) atau turunkan MinPts.
@@ -666,27 +705,33 @@
         }
 
         let html = '';
-        data.clusters.forEach(k => {
+        clustersArray.forEach(k => {
             const warna = WARNA_KLASTER[(k.cluster_id - 1) % WARNA_KLASTER.length];
-            
-            // Logika Rekomendasi Sederhana & Strategis
+            const namaSentra = k.nama_sentra || `Sentra #${k.cluster_id}`;
+            const totalTitik = k.total_titik ?? 0;
+            const lat = k.center?.latitude || 0;
+            const lng = k.center?.longitude || 0;
+
+            // Logika Rekomendasi Strategis berdasarkan sektor & kapasitas
             let arahan = 'Fasilitasi kemitraan promosi digital dan monitoring izin usaha berkala.';
-            if (k.nama_cluster.toLowerCase().includes('kuliner') || k.nama_cluster.toLowerCase().includes('kafe')) {
+            const namaLower = namaSentra.toLowerCase();
+            if (namaLower.includes('kuliner') || namaLower.includes('kafe') || namaLower.includes('makanan') || namaLower.includes('minuman') || namaLower.includes('restoran')) {
                 arahan = 'Prioritas penataan zona parkir terpadu, pembinaan sertifikasi higienis, dan promosi event festival kuliner dinas.';
-            } else if (k.nama_cluster.toLowerCase().includes('hotel') || k.nama_cluster.toLowerCase().includes('penginapan')) {
-                arahan = 'Koordinasi dengan asosiasi PHRI untuk paket staycation heritage Palembang dan penyelarasan pajak daerah.';
-            } else if (k.total_points >= 20) {
-                arahan = 'Kawasan berkepadatan tinggi: pertimbangkan penetapan jalur pejalan kaki terpadu (*pedestrian walk*) dan papan penunjuk arah pariwisata.';
+            } else if (namaLower.includes('hotel') || namaLower.includes('penginapan') || namaLower.includes('akomodasi')) {
+                arahan = 'Koordinasi dengan asosiasi PHRI untuk paket wisata heritage Palembang dan penyelarasan pajak daerah.';
+            } else if (totalTitik >= 20) {
+                arahan = 'Kawasan berkepadatan tinggi: pertimbangkan penetapan jalur pejalan kaki terpadu (<em>pedestrian walk</em>) dan papan penunjuk arah pariwisata.';
             }
 
             html += `
-                <div class="p-3.5 rounded-xl border border-slate-200 hover:border-ampera-800 transition duration-150 space-y-1.5 bg-white">
-                    <div class="flex items-center justify-between text-xs">
-                        <div class="flex items-center space-x-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${warna};"></span>
-                            <strong class="text-slate-900">${k.nama_cluster}</strong>
+                <div onclick="fokusSentraPimpinan(${k.cluster_id}, ${lat}, ${lng})"
+                     class="p-3.5 rounded-xl border border-slate-200 hover:border-ampera-800 transition duration-150 space-y-1.5 bg-white cursor-pointer">
+                    <div class="flex items-center justify-between text-xs gap-2">
+                        <div class="flex items-center space-x-1.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${warna};"></span>
+                            <strong class="text-slate-900 truncate">${namaSentra}</strong>
                         </div>
-                        <span class="font-mono text-[11px] font-bold text-slate-600">${k.total_points} unit</span>
+                        <span class="font-mono text-[11px] font-bold text-slate-600 shrink-0">${totalTitik} unit</span>
                     </div>
                     <p class="text-[11px] text-slate-600 leading-relaxed bg-slate-50 p-2 rounded-lg border border-slate-100">
                         <strong class="text-slate-700">Arahan Kebijakan:</strong> ${arahan}
@@ -700,7 +745,7 @@
             html += `
                 <div class="p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs space-y-1">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-slate-700">Usaha Luar Sentra (*Noise*): ${data.total_noise} unit</span>
+                        <span class="font-bold text-slate-700">Usaha Luar Sentra (<em>Noise</em>): ${data.total_noise} unit</span>
                         <span class="text-[10px] text-slate-400">Tersebar</span>
                     </div>
                     <p class="text-[11px] text-slate-500 leading-relaxed">
@@ -722,11 +767,14 @@
 
         const eps = document.getElementById('input-eps-pimpinan').value;
         const minpts = document.getElementById('input-minpts-pimpinan').value;
+        const silText = (hasilTerakhir.silhouette_score !== null && hasilTerakhir.silhouette_score !== undefined)
+            ? parseFloat(hasilTerakhir.silhouette_score).toFixed(3)
+            : '-';
 
         document.getElementById('modal-ringkasan-eps').textContent = `${eps} meter`;
         document.getElementById('modal-ringkasan-minpts').textContent = `${minpts} unit usaha`;
-        document.getElementById('modal-ringkasan-klaster').textContent = `${hasilTerakhir.total_clusters} Sentra`;
-        document.getElementById('modal-ringkasan-silhouette').textContent = parseFloat(hasilTerakhir.silhouette_score).toFixed(3);
+        document.getElementById('modal-ringkasan-klaster').textContent = `${hasilTerakhir.total_clusters ?? 0} Sentra`;
+        document.getElementById('modal-ringkasan-silhouette').textContent = silText;
 
         document.getElementById('modal-input-nama-konfig').value = `Sentra Resmi Dinas Pariwisata Kota Palembang (Eps: ${eps}m, MinPts: ${minpts})`;
         document.getElementById('modal-input-catatan').value = '';
@@ -772,7 +820,10 @@
                 cakupan_data: cakupan
             })
         })
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
         .then(res => {
             if (btn) btn.disabled = false;
             if (textBtn) textBtn.textContent = 'Sahkan & Kunci Sekarang';
@@ -795,15 +846,22 @@
 
             // Update Banner Status Terkunci di Header
             const textNamaKonfig = document.getElementById('text-nama-konfig-aktif');
+            const textParamKonfig = document.getElementById('text-param-konfig-aktif');
             if (textNamaKonfig) {
                 textNamaKonfig.textContent = res.data.nama_konfigurasi;
+                textNamaKonfig.classList.remove('text-amber-800');
+                textNamaKonfig.classList.add('text-slate-900');
+            }
+            if (textParamKonfig) {
+                textParamKonfig.textContent = `ε: ${parseInt(res.data.parameter_eps)}m • MinPts: ${res.data.parameter_minpts} • ${res.data.total_cluster} Sentra`;
+                textParamKonfig.className = 'text-[11px] text-emerald-700 font-mono';
             }
         })
         .catch(err => {
             if (btn) btn.disabled = false;
             if (textBtn) textBtn.textContent = 'Sahkan & Kunci Sekarang';
             console.error('Error penguncian sentra:', err);
-            alert('Terjadi kesalahan jaringan saat mengunci sentra.');
+            alert('Terjadi kesalahan jaringan saat mengunci sentra: ' + err.message);
         });
     }
 

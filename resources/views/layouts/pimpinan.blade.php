@@ -77,17 +77,13 @@
             <!-- Menu Navigasi Utama Pimpinan (Selaras Desain Admin) -->
             <nav class="p-3.5 space-y-1">
                 
-                <div class="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-white/50">
-                    Ruang Eksekutif
-                </div>
-
                 <!-- 1. Dashboard Eksekutif -->
                 <a href="{{ route('pimpinan.dashboard') }}" 
                    class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('pimpinan.dashboard') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('pimpinan.dashboard') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
-                    <span>Dashboard Eksekutif</span>
+                    <span>Dashboard</span>
                 </a>
 
                 <!-- 2. Penetapan Sentra (DBSCAN) -->
@@ -97,28 +93,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                     </svg>
                     <span>Penetapan Sentra (DBSCAN)</span>
-                </a>
-
-                <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-white/50">
-                    Dokumentasi &amp; Publik
-                </div>
-
-                <!-- 3. Cetak Lembar Dokumen Resmi -->
-                <a href="{{ route('pimpinan.laporan.cetak') }}" target="_blank"
-                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-white/80 hover:bg-white/10 hover:text-white transition duration-150">
-                    <svg class="w-4 h-4 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
-                    <span>Cetak Dokumen Resmi</span>
-                </a>
-
-                <!-- 4. Portal Peta Publik -->
-                <a href="{{ route('beranda') }}" target="_blank"
-                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-white/80 hover:bg-white/10 hover:text-white transition duration-150">
-                    <svg class="w-4 h-4 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
-                    <span>Lihat Web Publik</span>
                 </a>
 
             </nav>
