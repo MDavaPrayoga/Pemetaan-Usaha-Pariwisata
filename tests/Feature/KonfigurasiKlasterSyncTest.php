@@ -353,6 +353,15 @@ class KonfigurasiKlasterSyncTest extends TestCase
             ->assertOk()
             ->assertSee('200m (Resmi)', false)
             ->assertSee('3 (Resmi)', false)
+            ->assertSee('id="btn-lokasi-saya"', false)
+            ->assertSee('id="panel-kepadatan-lokasi"', false)
             ->assertDontSee('300m (Resmi)', false);
+
+        $this->get(route('peta.sebaran'))
+            ->assertOk()
+            ->assertSee('id="btn-lokasi-saya"', false)
+            ->assertSee('id="panel-kepadatan-lokasi"', false)
+            ->assertSee('data-pct="100"', false)
+            ->assertSee('Semua Kecamatan (1)', false);
     }
 }

@@ -143,8 +143,19 @@
         @endif
     </div>
 
-    <!-- Kanan: Aksi Cepat (Pusatkan Peta & Wewenang Pimpinan) -->
+    <!-- Kanan: Aksi Cepat (Lokasi Saya, Pusatkan Peta & Wewenang Pimpinan) -->
     <div class="flex items-center space-x-1.5 shrink-0">
+        <!-- Cek Kepadatan Lokasi Saat Ini (GPS / Pilih Peta) -->
+        <button id="btn-lokasi-saya"
+                type="button"
+                title="Lihat kepadatan usaha dari lokasi Anda saat ini"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 transition flex items-center space-x-1.5 shadow-sm cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3" />
+            </svg>
+            <span>Lokasi Saya</span>
+        </button>
+
         <!-- Pusatkan Peta -->
         <button id="btn-recenter-map" 
                 type="button" 
@@ -408,6 +419,11 @@
         <!-- Peta Leaflet -->
         <div id="map-zonasi" class="w-full h-full"></div>
 
+        <!-- Floating Panel: Kepadatan Lokasi Saat Ini (GPS / Pilih Peta) -->
+        <div id="panel-kepadatan-lokasi"
+             class="hidden flex-col absolute top-3 left-14 right-3 sm:right-auto sm:w-80 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl overflow-hidden z-30 pointer-events-auto"
+             style="max-height: calc(100% - 1.5rem);"></div>
+
         <!-- Widget Legenda Spasial Peta (Kanan Bawah) -->
         <div id="widget-legenda-zonasi" 
              class="hidden sm:block absolute bottom-4 right-4 z-20 bg-white/95 backdrop-blur-md shadow-md rounded-xl border border-slate-200/90 p-3 text-xs w-64">
@@ -556,6 +572,7 @@
 
     let dataHasilTerakhir = null;
     let poligonSentraMap = {}; // cluster_id => L.polygon
+    let kepadatanLokasiCtrlZonasi = null;
 
     // Inisialisasi Peta Leaflet
     function inisialisasiPetaZonasi() {
@@ -783,6 +800,22 @@
 
         // 7. Modal Pimpinan
         inisialisasiModalPimpinan();
+
+        // 8. Fitur Deteksi Kepadatan Lokasi Saat Ini (GPS & Pilih Peta)
+        if (typeof window.createKepadatanLokasiController === 'function') {
+            kepadatanLokasiCtrlZonasi = window.createKepadatanLokasiController({
+                buttonId: 'btn-lokasi-saya',
+                panelId: 'panel-kepadatan-lokasi',
+                defaultRadius: 500,
+                getMap: () => map,
+                getAllMaps: () => [map],
+                getPoints: () => (dataHasilTerakhir?.points || []),
+                getClusters: () => (dataHasilTerakhir?.clusters || null),
+                onSelectPoint: (_idUsaha, lat, lng) => {
+                    if (map) map.flyTo([lat, lng], 17);
+                }
+            });
+        }
     });
 
     /**
@@ -1129,6 +1162,10 @@
 
         // 4. Render Daftar Ranking Sentra di Sidebar Kiri
         renderDaftarSentraSidebar(clusters, totalPoints);
+
+        if (kepadatanLokasiCtrlZonasi) {
+            kepadatanLokasiCtrlZonasi.refresh();
+        }
     }
 
     /**

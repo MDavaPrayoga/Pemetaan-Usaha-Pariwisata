@@ -188,6 +188,17 @@
 
     <!-- Right: Quick Actions -->
     <div class="flex items-center space-x-1.5 shrink-0">
+        <!-- Cek Kepadatan Lokasi Saat Ini (GPS / Pilih Peta) -->
+        <button id="btn-lokasi-saya"
+                type="button"
+                title="Lihat kepadatan usaha dari lokasi Anda saat ini"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 transition flex items-center space-x-1.5 shadow-sm cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3" />
+            </svg>
+            <span>Lokasi Saya</span>
+        </button>
+
         <!-- Pusatkan Peta -->
         <button id="btn-recenter-map" 
                 type="button" 
@@ -354,6 +365,11 @@
                 <span>Sinkronisasi data spasial...</span>
             </div>
 
+            <!-- Floating Panel: Kepadatan Lokasi Saat Ini (GPS / Pilih Peta) -->
+            <div id="panel-kepadatan-lokasi"
+                 class="hidden flex-col absolute top-3 left-14 right-3 sm:right-auto sm:w-80 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl overflow-hidden z-30 pointer-events-auto"
+                 style="max-height: calc(100% - 1.5rem);"></div>
+
             <!-- Floating Visualization Style Switcher (Top Right on Map) -->
             <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-xl p-1 z-20 flex items-center space-x-1 text-xs pointer-events-auto">
                 <!-- Style 1: Klaster Rapi (Default) -->
@@ -442,6 +458,7 @@
             <div id="list-ranking-kecamatan" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar divide-y divide-slate-100 p-2 space-y-1">
                 @php
                     $sortedKecamatans = collect($statistikKecamatan)->sortByDesc('total')->values();
+                    $maxUsahaKecamatan = max(1, (int) ($sortedKecamatans->max('total') ?? 1));
                 @endphp
                 @foreach($sortedKecamatans as $idx => $item)
                     <div class="item-kecamatan p-2.5 rounded-lg hover:bg-slate-50 transition cursor-pointer group"
@@ -463,7 +480,7 @@
                         <!-- Progress Bar Kepadatan -->
                         <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden mb-1.5">
                             @php
-                                $pctBar = round(($item['total'] / 263) * 100, 1);
+                                $pctBar = round(($item['total'] / $maxUsahaKecamatan) * 100, 1);
                             @endphp
                             <div class="bar-kepadatan h-1.5 rounded-full bg-ampera-900" data-pct="{{ $pctBar }}"></div>
                         </div>
@@ -566,6 +583,7 @@
     let markersById = {};
     let activeTab = 'sebaran';
     let gayaVisualisasiAktif = 'klaster'; // 'klaster' | 'titik'
+    let kepadatanLokasiCtrl = null;
 
     // Choropleth Map State
     let mapChoropleth = null;
@@ -1119,6 +1137,10 @@
 
         // Render scrollable place directory list
         renderDaftarTempatUsaha();
+
+        if (kepadatanLokasiCtrl) {
+            kepadatanLokasiCtrl.refresh();
+        }
     }
 
     // Render Markers into Layers (Cluster and Circle Dots)
@@ -1650,6 +1672,26 @@
                 window.bukaModalLaporUsaha(item.id_usaha, item.nama_usaha, item.alamat);
             }
         };
+
+        // Inisialisasi fitur deteksi kepadatan dari lokasi pengguna saat ini (GPS & Pilih Peta)
+        if (typeof window.createKepadatanLokasiController === 'function') {
+            kepadatanLokasiCtrl = window.createKepadatanLokasiController({
+                buttonId: 'btn-lokasi-saya',
+                panelId: 'panel-kepadatan-lokasi',
+                defaultRadius: 500,
+                getMap: () => mapSebaran,
+                getAllMaps: () => [mapSebaran],
+                getPoints: () => dataTerfilter,
+                onBeforeOpen: () => {
+                    if (activeTab !== 'sebaran') {
+                        btnTabSebaran.click();
+                    }
+                },
+                onSelectPoint: (idUsaha) => {
+                    fokusKeTitikUsaha(idUsaha);
+                }
+            });
+        }
     });
 </script>
 @endsection
