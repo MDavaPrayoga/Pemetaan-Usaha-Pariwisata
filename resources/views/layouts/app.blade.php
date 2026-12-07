@@ -182,7 +182,7 @@
                         <span class="text-[11px] text-ampera-200 block leading-tight mt-0.5">Dinas Pariwisata</span>
                     </div>
                     <p class="text-xs text-white/80 leading-relaxed">
-                        Sistem informasi geospasial resmi untuk pemetaan persebaran dan kawasan pusat usaha pariwisata di 18 kecamatan Kota Palembang.
+                        Sistem informasi geospasial resmi untuk pemetaan persebaran dan kawasan pusat usaha pariwisata di Kota Palembang.
                     </p>
                 </div>
 
@@ -283,7 +283,7 @@
 
             <!-- Bottom Copyright Bar -->
             <div class="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-white/60 space-y-2 sm:space-y-0">
-                <p>© 2026 Pemerintah Kota Palembang — Dinas Pariwisata. Seluruh hak cipta dilindungi undang-undang.</p>
+                <p>© {{ date('Y') }} Pemerintah Kota Palembang — Dinas Pariwisata. Seluruh hak cipta dilindungi undang-undang.</p>
                 <div class="flex items-center space-x-2">
                     <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
                     <span class="text-white/90">{{ number_format($globalTotalVerified ?? 1421, 0, ',', '.') }} Titik Usaha Terverifikasi Geospasial</span>

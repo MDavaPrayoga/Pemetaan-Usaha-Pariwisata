@@ -306,7 +306,7 @@
                     <div>
                         <label for="select-kecamatan" class="block text-[11px] font-semibold text-slate-500 mb-1">Kecamatan</label>
                         <select id="select-kecamatan" class="w-full text-xs rounded-lg border border-slate-300 bg-white px-2 py-1.5 focus:border-ampera-900 focus:ring-1 focus:ring-ampera-900 outline-none text-slate-700">
-                            <option value="">Semua Kecamatan (18)</option>
+                            <option value="">Semua Kecamatan ({{ $daftarKecamatan->count() }})</option>
                             @foreach($daftarKecamatan as $kc)
                                 <option value="{{ $kc->id_kecamatan }}" {{ $initialKecamatan == $kc->id_kecamatan ? 'selected' : '' }}>
                                     {{ $kc->nama_kecamatan }} ({{ $kc->total_verified }})
@@ -422,10 +422,10 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">Peringkat Kepadatan Usaha</h2>
-                        <p class="text-[11px] text-slate-500">Distribusi {{ number_format($totalUsahaVerified, 0, ',', '.') }} usaha di 18 kecamatan</p>
+                        <p class="text-[11px] text-slate-500">Distribusi {{ number_format($totalUsahaVerified, 0, ',', '.') }} usaha di {{ $daftarKecamatan->count() }} kecamatan</p>
                     </div>
                     <div class="flex items-center space-x-1.5">
-                        <span class="text-[10px] bg-ampera-900/10 text-ampera-900 font-bold px-2 py-0.5 rounded-full border border-ampera-900/20">18 Wilayah</span>
+                        <span class="text-[10px] bg-ampera-900/10 text-ampera-900 font-bold px-2 py-0.5 rounded-full border border-ampera-900/20">{{ $daftarKecamatan->count() }} Wilayah</span>
                         <button type="button" 
                                 onclick="document.getElementById('btn-toggle-sidebar').click()" 
                                 title="Sembunyikan panel samping" 

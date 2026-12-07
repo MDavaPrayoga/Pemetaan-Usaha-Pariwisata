@@ -197,7 +197,7 @@
         </div>
         <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Cakupan:</span>
-            <strong class="text-slate-700">18 Kecamatan</strong>
+            <strong class="text-slate-700">{{ $totalKecamatanMaster }} Kecamatan</strong>
         </div>
     </div>
 
@@ -431,11 +431,11 @@
             <div class="mt-3 p-2.5 print:p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
                 <div class="flex items-center justify-between text-[11px]">
                     <span class="text-slate-500">Cakupan Wilayah:</span>
-                    <strong class="text-slate-800">18 dari 18 Kecamatan</strong>
+                    <strong class="text-slate-800">{{ $kecamatanAdaAntrean }} dari {{ $totalKecamatanMaster }} Kecamatan</strong>
                 </div>
                 <div class="flex items-center justify-between text-[11px]">
                     <span class="text-slate-500">Rata-rata Antrean per Kecamatan:</span>
-                    <strong class="text-slate-800">~77 Izin Usaha</strong>
+                    <strong class="text-slate-800">~{{ number_format($rataRataAntrean, 0, ',', '.') }} Izin Usaha</strong>
                 </div>
             </div>
         </div>
@@ -450,13 +450,13 @@
         <div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-2">
                 <div>
-                    <h2 class="text-sm font-bold text-slate-900">Sebaran Antrean Belum Berkoordinat (18 Kecamatan)</h2>
+                    <h2 class="text-sm font-bold text-slate-900">Sebaran Antrean Belum Berkoordinat ({{ $totalKecamatanMaster }} Kecamatan)</h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Rincian lengkap izin yang belum memiliki titik koordinat di seluruh 18 kecamatan se-Kota Palembang.
+                        Rincian lengkap izin yang belum memiliki titik koordinat di seluruh {{ $totalKecamatanMaster }} kecamatan se-Kota Palembang.
                     </p>
                 </div>
                 <span class="text-[11px] bg-amber-50 text-amber-800 font-semibold px-2 py-0.5 rounded border border-amber-200 shrink-0">
-                    Seluruh 18 Kecamatan
+                    Seluruh {{ $totalKecamatanMaster }} Kecamatan
                 </span>
             </div>
 
@@ -506,7 +506,13 @@
 
         <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
             <div class="text-[11px] text-amber-900 font-medium">
-                Kecamatan tertinggi antrean: <strong>Ilir Barat I (220)</strong> dan <strong>Sukarami (185)</strong>
+                @if($duaKecamatanTeratas->count() >= 2)
+                    Kecamatan tertinggi antrean: <strong>{{ $duaKecamatanTeratas[0]->nama_kecamatan }} ({{ number_format($duaKecamatanTeratas[0]->unverified_count, 0, ',', '.') }})</strong> dan <strong>{{ $duaKecamatanTeratas[1]->nama_kecamatan }} ({{ number_format($duaKecamatanTeratas[1]->unverified_count, 0, ',', '.') }})</strong>
+                @elseif($duaKecamatanTeratas->count() === 1)
+                    Kecamatan tertinggi antrean: <strong>{{ $duaKecamatanTeratas[0]->nama_kecamatan }} ({{ number_format($duaKecamatanTeratas[0]->unverified_count, 0, ',', '.') }})</strong>
+                @else
+                    Seluruh kecamatan telah terverifikasi
+                @endif
             </div>
             <div class="text-[11px] text-slate-500">
                 Total Antrean: <strong>{{ number_format(array_sum($chartTopKecamatanUnverified), 0, ',', '.') }} Izin (100%)</strong>
@@ -541,7 +547,7 @@
     <div class="lg:col-span-6 bg-white rounded-xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
         <div>
             <div class="flex items-center justify-between mb-2">
-                <h2 class="text-sm font-bold text-slate-900">Kesiapan Koordinat per 11 Jenis Usaha (KBLI)</h2>
+                <h2 class="text-sm font-bold text-slate-900">Kesiapan Koordinat per {{ $kbliList->count() }} Jenis Usaha (KBLI)</h2>
                 <span class="text-[11px] bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded">
                     Sektor Wisata
                 </span>
@@ -560,11 +566,17 @@
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-            <div class="flex items-center space-x-3">
+            <div class="flex items-center space-x-3 shrink-0">
                 <span class="inline-flex items-center"><span class="w-2.5 h-2.5 rounded bg-emerald-600 mr-1.5"></span>Ada Titik</span>
                 <span class="inline-flex items-center"><span class="w-2.5 h-2.5 rounded bg-amber-500 mr-1.5"></span>Belum Ada Titik</span>
             </div>
-            <span class="text-[11px] text-slate-500">Biro Wisata tertinggal 66,9%</span>
+            <span class="text-[11px] text-slate-500 truncate max-w-60 text-right">
+                @if($kbliTertinggal)
+                    {{ $kbliTertinggal->judul_kbli }} tertinggal {{ number_format($persenKbliTertinggal, 1, ',', '.') }}%
+                @else
+                    Seluruh sektor telah berkoordinat
+                @endif
+            </span>
         </div>
     </div>
 
@@ -591,11 +603,19 @@
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-            <div class="flex items-center space-x-3">
+            <div class="flex items-center space-x-3 shrink-0">
                 <span class="inline-flex items-center"><span class="w-2.5 h-2.5 rounded bg-emerald-600 mr-1.5"></span>Buka ({{ number_format($totalBuka, 0, ',', '.') }})</span>
                 <span class="inline-flex items-center"><span class="w-2.5 h-2.5 rounded bg-rose-600 mr-1.5"></span>Tutup Tetap ({{ number_format($totalTutupPermanen, 0, ',', '.') }})</span>
             </div>
-            <span class="text-[11px] text-slate-500">Restoran (66) &amp; Kafe (27) paling rentan</span>
+            <span class="text-[11px] text-slate-500 truncate max-w-64 text-right">
+                @if($duaKbliRentan->count() >= 2)
+                    {{ $duaKbliRentan[0]->judul_kbli }} ({{ number_format($duaKbliRentan[0]->tutup_count, 0, ',', '.') }}) &amp; {{ $duaKbliRentan[1]->judul_kbli }} ({{ number_format($duaKbliRentan[1]->tutup_count, 0, ',', '.') }}) paling rentan
+                @elseif($duaKbliRentan->count() === 1)
+                    {{ $duaKbliRentan[0]->judul_kbli }} ({{ number_format($duaKbliRentan[0]->tutup_count, 0, ',', '.') }}) paling rentan
+                @else
+                    Belum ada usaha tutup permanen
+                @endif
+            </span>
         </div>
     </div>
 
@@ -605,11 +625,11 @@
 <div class="print-only bg-white rounded-xl p-4 border border-slate-200 print-avoid-break">
     <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-200">
         <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900">Rekapitulasi Kesiapan &amp; Status Operasional 11 Subsektor Usaha (KBLI)</h2>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900">Rekapitulasi Kesiapan &amp; Status Operasional {{ $kbliList->count() }} Subsektor Usaha (KBLI)</h2>
             <p class="text-[9px] text-slate-500 mt-0.5">Rincian sebaran titik koordinat presisi dan kondisi operasional lapangan per subsektor pariwisata.</p>
         </div>
         <span class="text-[9px] bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded border border-slate-200 uppercase tracking-wide">
-            11 Subsektor Usaha
+            {{ $kbliList->count() }} Subsektor Usaha
         </span>
     </div>
 

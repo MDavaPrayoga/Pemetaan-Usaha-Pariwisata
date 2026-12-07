@@ -120,7 +120,9 @@ class AdminDashboardController extends Controller
             ->take(5)
             ->get();
 
-        return compact(
+        $insightDashboard = $this->hitungInsightDashboard($topKecamatanUnverified, $kbliList, $totalUnverified);
+
+        return array_merge(compact(
             'totalSemua',
             'totalVerified',
             'totalUnverified',
@@ -146,6 +148,6 @@ class AdminDashboardController extends Controller
             'konfigurasiAktif',
             'totalLaporanMenunggu',
             'laporanTerbaru'
-        );
+        ), $insightDashboard);
     }
 }

@@ -59,9 +59,10 @@ class PimpinanKlasterController extends Controller
             ->take(5)
             ->get();
 
-        // 3. Master Data Pendukung
+        // 3. Master Data Pendukung & Ringkasan Rekomendasi Live
         $daftarKbli = Kbli::orderBy('judul_kbli', 'asc')->get();
         $daftarKecamatan = Kecamatan::orderBy('nama_kecamatan', 'asc')->get();
+        $paketRekomendasi = $this->konfigurasiKlasterService->hitungPaketRekomendasi();
 
         return view('pimpinan.klaster', compact(
             'user',
@@ -69,7 +70,8 @@ class PimpinanKlasterController extends Controller
             'konfigurasiAktif',
             'riwayatKonfigurasi',
             'daftarKbli',
-            'daftarKecamatan'
+            'daftarKecamatan',
+            'paketRekomendasi'
         ));
     }
 

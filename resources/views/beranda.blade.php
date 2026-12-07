@@ -40,7 +40,7 @@
 
             <!-- Subtitle (1 Kalimat Ringkas & Jelas) -->
             <p class="text-base sm:text-lg text-white/90 leading-relaxed mb-8 drop-shadow-sm font-normal max-w-2xl mx-auto">
-                Jelajahi sebaran ribuan tempat usaha kuliner, penginapan, dan perjalanan wisata resmi di 18 kecamatan Kota Palembang.
+                Jelajahi sebaran tempat usaha kuliner, penginapan, dan perjalanan wisata resmi di {{ $daftarKecamatan->count() }} kecamatan Kota Palembang.
             </p>
 
             <!-- Action Buttons (Centered) -->
@@ -157,19 +157,29 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
         
         <!-- Grafik 1 (Kiri Atas): Tren Pertumbuhan Izin Usaha Pariwisata Tahunan -->
+        @php
+            $hasTrenTahun = !empty($chartTahunLabels) && !empty($chartTahunData);
+            $tahunAwalTren = $hasTrenTahun ? $chartTahunLabels[0] : date('Y');
+            $tahunAkhirTren = $hasTrenTahun ? $chartTahunLabels[array_key_last($chartTahunLabels)] : date('Y');
+            $idxPuncakTahun = $hasTrenTahun ? array_search(max($chartTahunData), $chartTahunData, true) : false;
+            $tahunPuncak = $idxPuncakTahun !== false ? ($chartTahunLabels[$idxPuncakTahun] ?? '-') : '-';
+            $totalPuncakTahun = $idxPuncakTahun !== false ? ($chartTahunData[$idxPuncakTahun] ?? 0) : 0;
+        @endphp
         <div class="lg:col-span-7 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col min-w-0">
             <div>
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
                     <div>
                         <div class="flex items-center space-x-2">
                             <h3 class="text-base font-bold text-slate-900">Tren Pertumbuhan Izin Usaha Tahunan</h3>
-                            <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200">2021 – 2026</span>
+                            <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200">{{ $hasTrenTahun ? "{$tahunAwalTren} – {$tahunAkhirTren}" : '-' }}</span>
                         </div>
                         <p class="text-xs text-slate-500 mt-1">Dinamika penerbitan Nomor Induk Berusaha (NIB) sektor pariwisata pada sistem OSS-RBA.</p>
                     </div>
                     <div class="text-left sm:text-right shrink-0">
                         <span class="text-xs font-medium text-slate-500">Puncak Izin</span>
-                        <div class="text-sm font-bold text-cluster-1">Tahun 2022 (420 Izin)</div>
+                        <div class="text-sm font-bold text-cluster-1">
+                            {{ $hasTrenTahun ? "Tahun {$tahunPuncak} (" . number_format($totalPuncakTahun, 0, ',', '.') . ' Izin)' : '-' }}
+                        </div>
                     </div>
                 </div>
 
@@ -185,27 +195,27 @@
             <div class="mt-auto pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-500">
                 <div class="flex items-center space-x-2">
                     <span class="w-2 h-2 rounded-full bg-cluster-1 shrink-0"></span>
-                    <span><strong>2021:</strong> Perdana OSS-RBA</span>
+                    <span><strong>{{ $hasTrenTahun ? $tahunAwalTren : '-' }}:</strong> Awal pencatatan ({{ $hasTrenTahun ? number_format($chartTahunData[0] ?? 0, 0, ',', '.') : 0 }} izin)</span>
                 </div>
                 <div class="flex items-center space-x-2">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                    <span><strong>2022:</strong> Lonjakan izin pasca-pandemi</span>
+                    <span><strong>{{ $hasTrenTahun ? $tahunPuncak : '-' }}:</strong> Puncak tertinggi ({{ $hasTrenTahun ? number_format($totalPuncakTahun, 0, ',', '.') : 0 }} izin)</span>
                 </div>
                 <div class="flex items-center space-x-2">
                     <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
-                    <span><strong>2023–2026:</strong> Pertumbuhan stabil</span>
+                    <span><strong>{{ $hasTrenTahun ? $tahunAkhirTren : '-' }}:</strong> Tahun terbaru ({{ $hasTrenTahun ? number_format($chartTahunData[array_key_last($chartTahunData)] ?? 0, 0, ',', '.') : 0 }} izin)</span>
                 </div>
             </div>
         </div>
 
-        <!-- Grafik 2 (Kanan Atas): Komposisi Bidang Usaha Pariwisata (11 KBLI Riil) -->
+        <!-- Grafik 2 (Kanan Atas): Komposisi Bidang Usaha Pariwisata (KBLI Riil) -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-slate-200 flex flex-col min-w-0">
             <div>
                 <div class="flex items-center justify-between mb-1">
                     <h3 class="text-base font-bold text-slate-900">Komposisi Bidang Usaha</h3>
-                    <span class="text-xs bg-ampera-50 text-cluster-1 px-2.5 py-1 rounded-md font-medium">Berdasarkan 11 KBLI</span>
+                    <span class="text-xs bg-ampera-50 text-cluster-1 px-2.5 py-1 rounded-md font-medium">Berdasarkan {{ count($chartSektor['labels']) }} KBLI</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">Proporsi 11 klasifikasi baku lapangan usaha (KBLI) terverifikasi di Kota Palembang.</p>
+                <p class="text-xs text-slate-500 mb-3">Proporsi {{ count($chartSektor['labels']) }} klasifikasi baku lapangan usaha (KBLI) terverifikasi di Kota Palembang.</p>
                 
                 <div class="relative h-48 sm:h-52 w-full min-w-0">
                     <canvas id="chartSektor" 
@@ -235,18 +245,18 @@
             </div>
 
             <div class="mt-auto pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center">
-                Total <strong>{{ number_format(array_sum($chartSektor['data']), 0, ',', '.') }} Titik Usaha</strong> dari 11 KBLI Resmi DPMPTSP Palembang
+                Total <strong>{{ number_format(array_sum($chartSektor['data']), 0, ',', '.') }} Titik Usaha</strong> dari {{ count($chartSektor['labels']) }} KBLI Resmi DPMPTSP Palembang
             </div>
         </div>
 
     </div>
 
-    <!-- Baris 2 (Bawah): Peringkat Kepadatan 18 Kecamatan (Lebar Penuh) -->
+    <!-- Baris 2 (Bawah): Peringkat Kepadatan Kecamatan (Lebar Penuh) -->
     <div class="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-slate-200 min-w-0">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
             <div>
                 <div class="flex items-center space-x-2">
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900">Peringkat Kepadatan Usaha di 18 Kecamatan</h3>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900">Peringkat Kepadatan Usaha di {{ $daftarKecamatan->count() }} Kecamatan</h3>
                     <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-2.5 py-0.5 rounded-full border border-slate-200">Katalog Faktual</span>
                 </div>
                 <p class="text-xs text-slate-500 mt-1">Distribusi sebaran tempat usaha pariwisata yang aktif dan berizin di seluruh kecamatan Kota Palembang.</p>
@@ -264,11 +274,17 @@
                     data-values='{!! json_encode($chartKecamatanData) !!}'></canvas>
         </div>
 
+        @php
+            $totalKecBeranda = count($chartKecamatanLabels);
+            $idxKecTerendah = !empty($chartKecamatanData) ? array_search(min($chartKecamatanData), $chartKecamatanData, true) : false;
+            $namaKecTerendah = $idxKecTerendah !== false ? ($chartKecamatanLabels[$idxKecTerendah] ?? '-') : '-';
+            $totalKecTerendah = $idxKecTerendah !== false ? ($chartKecamatanData[$idxKecTerendah] ?? 0) : 0;
+        @endphp
         <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <span>Sumber: Dinas Penanaman Modal & Pelayanan Terpadu Satu Pintu (DPMPTSP) Kota Palembang</span>
             <div class="flex items-center space-x-4">
-                <span>Total: <strong>18 Kecamatan</strong></span>
-                <span>Konsentrasi Terendah: <strong>Sematang Borang (2 Usaha)</strong></span>
+                <span>Total: <strong>{{ $totalKecBeranda }} Kecamatan</strong></span>
+                <span>Konsentrasi Terendah: <strong>{{ $namaKecTerendah }} ({{ number_format($totalKecTerendah, 0, ',', '.') }} Usaha)</strong></span>
             </div>
         </div>
     </div>
@@ -287,7 +303,7 @@
                 <span>Direktori Terpadu Publik</span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Daftar Tempat Usaha Pariwisata</h2>
-            <p class="text-sm text-slate-600 mt-1">Katalog ringkas tempat usaha pariwisata terverifikasi faktual di 18 kecamatan Kota Palembang.</p>
+            <p class="text-sm text-slate-600 mt-1">Katalog ringkas tempat usaha pariwisata terverifikasi faktual di {{ $daftarKecamatan->count() }} kecamatan Kota Palembang.</p>
         </div>
 
         <!-- Filter & Search Bar 1 Baris Sejajar -->
@@ -307,7 +323,7 @@
             <div class="lg:col-span-4">
                 <select id="filter-kbli-select" 
                         class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700 truncate">
-                    <option value="">Semua Bidang KBLI (11 KBLI)</option>
+                    <option value="">Semua Bidang KBLI ({{ $daftarKbli->count() }} KBLI)</option>
                     @foreach($daftarKbli as $k)
                         <option value="{{ $k->id_kbli }}">{{ $k->kode_kbli }} - {{ $k->judul_kbli }}</option>
                     @endforeach
@@ -318,7 +334,7 @@
             <div class="lg:col-span-3">
                 <select id="filter-kecamatan-select" 
                         class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cluster-1 focus:border-cluster-1 outline-none transition duration-150 text-slate-700">
-                    <option value="">Semua Kecamatan (18 Kecamatan)</option>
+                    <option value="">Semua Kecamatan ({{ $daftarKecamatan->count() }} Kecamatan)</option>
                     @foreach($daftarKecamatan as $kec)
                         <option value="{{ $kec->id_kecamatan }}">{{ $kec->nama_kecamatan }}</option>
                     @endforeach

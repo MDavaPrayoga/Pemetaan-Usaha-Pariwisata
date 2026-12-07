@@ -121,7 +121,7 @@
         <!-- Pill Parameter Aktif -->
         <div class="hidden sm:inline-flex items-center space-x-1.5 bg-ampera-50 text-ampera-900 border border-ampera-200/80 px-2.5 py-1 rounded-lg text-xs font-medium">
             <span class="w-1.5 h-1.5 rounded-full bg-ampera-600 animate-pulse"></span>
-            <span>&epsilon;: <strong id="bar-eps" class="font-mono">{{ $konfigurasiAktif->parameter_eps ?? 300 }}m</strong></span>
+            <span>&epsilon;: <strong id="bar-eps" class="font-mono">{{ (int)($konfigurasiAktif->parameter_eps ?? 300) }}m</strong></span>
             <span class="text-ampera-300">•</span>
             <span>MinPts: <strong id="bar-minpts" class="font-mono">{{ $konfigurasiAktif->parameter_minpts ?? 4 }}</strong></span>
         </div>
@@ -177,7 +177,27 @@
     <!-- ============================================================== -->
     <!-- SIDEBAR KIRI: KONTROL PARAMETER DBSCAN & DIREKTORI SENTRA      -->
     <!-- ============================================================== -->
-    <aside id="sidebar-zonasi" 
+    @php
+        $epsZonasiAwal = (int)($konfigurasiAktif->parameter_eps ?? 300);
+        $epsZonasiSlider = max(100, min(1000, $epsZonasiAwal));
+        $minPtsZonasiAwal = (int)($konfigurasiAktif->parameter_minpts ?? 4);
+        $minPtsZonasiSlider = max(2, min(20, $minPtsZonasiAwal));
+        $cakupanZonasiResmi = ($konfigurasiAktif && $konfigurasiAktif->cakupan_data === 'semua_data') ? 'semua' : 'buka';
+
+        $presetEpsList = collect([200, 300, 500, 750]);
+        if (!$presetEpsList->contains($epsZonasiAwal)) {
+            $presetEpsList = collect([$epsZonasiAwal, 300, 500, 750])->unique()->sort()->values();
+        }
+
+        $presetMinPtsList = collect([3, 4, 6, 10]);
+        if (!$presetMinPtsList->contains($minPtsZonasiAwal)) {
+            $presetMinPtsList = collect([$minPtsZonasiAwal, 3, 6, 10])->unique()->sort()->values();
+        }
+    @endphp
+    <aside id="sidebar-zonasi"
+           data-default-eps="{{ $epsZonasiAwal }}"
+           data-default-minpts="{{ $minPtsZonasiAwal }}"
+           data-default-cakupan="{{ $cakupanZonasiResmi }}"
            class="hidden md:flex w-full md:w-96 bg-white border-r border-slate-200 flex-col h-full min-h-0 z-40 md:z-20 shrink-0 shadow-xl md:shadow-sm absolute md:relative inset-y-0 left-0 transition-all duration-200">
         
         <!-- Header Sidebar dengan Tombol Panah Tutup -->
@@ -218,14 +238,14 @@
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cakupan Basis Data</label>
                     <div class="grid grid-cols-2 gap-2">
                         <label class="cursor-pointer">
-                            <input type="radio" name="cakupan_data" value="buka" checked class="peer sr-only">
+                            <input type="radio" name="cakupan_data" value="buka" {{ $cakupanZonasiResmi === 'buka' ? 'checked' : '' }} class="peer sr-only">
                             <div class="text-center p-1.5 rounded-lg border border-slate-200 peer-checked:border-ampera-700 peer-checked:bg-ampera-50/70 peer-checked:text-ampera-900 transition">
                                 <span class="block text-xs font-bold leading-tight">Usaha Buka</span>
                                 <span class="block text-[10px] text-slate-500 font-mono">{{ number_format($totalUsahaBuka, 0, ',', '.') }} Titik</span>
                             </div>
                         </label>
                         <label class="cursor-pointer">
-                            <input type="radio" name="cakupan_data" value="semua" class="peer sr-only">
+                            <input type="radio" name="cakupan_data" value="semua" {{ $cakupanZonasiResmi === 'semua' ? 'checked' : '' }} class="peer sr-only">
                             <div class="text-center p-1.5 rounded-lg border border-slate-200 peer-checked:border-ampera-700 peer-checked:bg-ampera-50/70 peer-checked:text-ampera-900 transition">
                                 <span class="block text-xs font-bold leading-tight">Semua Usaha</span>
                                 <span class="block text-[10px] text-slate-500 font-mono">{{ number_format($totalUsahaVerified, 0, ',', '.') }} Total</span>
@@ -257,12 +277,6 @@
                 </div>
 
                 <!-- Parameter Epsilon (eps): Ketik Angka & Slider -->
-                @php
-                    $epsZonasiAwal = (int)($konfigurasiAktif->parameter_eps ?? 300);
-                    $epsZonasiSlider = max(100, min(1000, $epsZonasiAwal));
-                    $minPtsZonasiAwal = (int)($konfigurasiAktif->parameter_minpts ?? 4);
-                    $minPtsZonasiSlider = max(2, min(20, $minPtsZonasiAwal));
-                @endphp
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <label for="input-eps" class="text-[11px] font-semibold text-slate-600">Radius Jarak (&epsilon;)</label>
@@ -275,12 +289,16 @@
                     </div>
                     <input id="slider-eps" type="range" min="100" max="1000" step="50" value="{{ $epsZonasiSlider }}" 
                            class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
-                    <div class="flex items-center gap-1 mt-1.5">
+                    <div class="flex items-center gap-1 mt-1.5 flex-wrap">
                         <span class="text-[10px] text-slate-400">Preset:</span>
-                        <button type="button" class="btn-preset-eps text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition" data-val="200">200m</button>
-                        <button type="button" class="btn-preset-eps text-[10px] font-mono px-1.5 py-0.5 rounded bg-ampera-50 border border-ampera-200 text-ampera-800 font-bold transition" data-val="300">300m (Resmi)</button>
-                        <button type="button" class="btn-preset-eps text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition" data-val="500">500m</button>
-                        <button type="button" class="btn-preset-eps text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition" data-val="750">750m</button>
+                        @foreach($presetEpsList as $presetEps)
+                            @php $isResmiEps = $konfigurasiAktif && $presetEps === $epsZonasiAwal; @endphp
+                            <button type="button"
+                                    class="btn-preset-eps text-[10px] font-mono px-1.5 py-0.5 rounded border transition {{ $isResmiEps ? 'bg-ampera-50 border-ampera-200 text-ampera-800 font-bold' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700' }}"
+                                    data-val="{{ $presetEps }}">
+                                {{ $presetEps }}m{{ $isResmiEps ? ' (Resmi)' : '' }}
+                            </button>
+                        @endforeach
                     </div>
                 </div>
 
@@ -297,12 +315,16 @@
                     </div>
                     <input id="slider-minpts" type="range" min="2" max="20" step="1" value="{{ $minPtsZonasiSlider }}" 
                            class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
-                    <div class="flex items-center gap-1 mt-1.5">
+                    <div class="flex items-center gap-1 mt-1.5 flex-wrap">
                         <span class="text-[10px] text-slate-400">Preset:</span>
-                        <button type="button" class="btn-preset-minpts text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition" data-val="3">3</button>
-                        <button type="button" class="btn-preset-minpts text-[10px] font-mono px-1.5 py-0.5 rounded bg-ampera-50 border border-ampera-200 text-ampera-800 font-bold transition" data-val="4">4 (Resmi)</button>
-                        <button type="button" class="btn-preset-minpts text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition" data-val="6">6</button>
-                        <button type="button" class="btn-preset-minpts text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition" data-val="10">10</button>
+                        @foreach($presetMinPtsList as $presetPts)
+                            @php $isResmiPts = $konfigurasiAktif && $presetPts === $minPtsZonasiAwal; @endphp
+                            <button type="button"
+                                    class="btn-preset-minpts text-[10px] font-mono px-1.5 py-0.5 rounded border transition {{ $isResmiPts ? 'bg-ampera-50 border-ampera-200 text-ampera-800 font-bold' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700' }}"
+                                    data-val="{{ $presetPts }}">
+                                {{ $presetPts }}{{ $isResmiPts ? ' (Resmi)' : '' }}
+                            </button>
+                        @endforeach
                     </div>
                 </div>
 
@@ -474,7 +496,7 @@
             <div>
                 <label for="input-nama-konfigurasi" class="block font-bold text-slate-800 mb-1">Nama / Label Konfigurasi Resmi</label>
                 <input type="text" id="input-nama-konfigurasi" required
-                       value="Pusat Usaha Wisata Palembang 2026 (Standar Acuan Dinas)"
+                       value="Pusat Usaha Wisata Palembang {{ date('Y') }} (Standar Acuan Dinas)"
                        class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
             </div>
 
@@ -633,11 +655,21 @@
         }
     }
 
+    function getDefaultZonasi() {
+        const el = document.getElementById('sidebar-zonasi');
+        return {
+            eps: parseInt(el?.dataset.defaultEps || '300', 10),
+            minPts: parseInt(el?.dataset.defaultMinpts || '4', 10),
+            cakupan: el?.dataset.defaultCakupan || 'buka'
+        };
+    }
+
     // Registrasi Event Handlers
     document.addEventListener('DOMContentLoaded', function () {
-        
+        const defaults = getDefaultZonasi();
+
         // 1. Epsilon (Ketik Angka & Slider Live Update)
-        ikatParamZonasi('input-eps', 'slider-eps', 'bar-eps', 'm', 10, 10000, 100, 1000, 300);
+        ikatParamZonasi('input-eps', 'slider-eps', 'bar-eps', 'm', 10, 10000, 100, 1000, defaults.eps);
 
         document.querySelectorAll('.btn-preset-eps').forEach(btn => {
             btn.addEventListener('click', function () {
@@ -647,7 +679,7 @@
         });
 
         // 2. MinPts (Ketik Angka & Slider Live Update)
-        ikatParamZonasi('input-minpts', 'slider-minpts', 'bar-minpts', '', 2, 50, 2, 20, 4);
+        ikatParamZonasi('input-minpts', 'slider-minpts', 'bar-minpts', '', 2, 50, 2, 20, defaults.minPts);
 
         document.querySelectorAll('.btn-preset-minpts').forEach(btn => {
             btn.addEventListener('click', function () {
@@ -666,14 +698,15 @@
         const btnReset = document.getElementById('btn-reset-param');
         if (btnReset) {
             btnReset.addEventListener('click', function () {
-                sinkronkanParamZonasi('input-eps', 'slider-eps', 'bar-eps', 'm', 300, 100, 1000);
-                sinkronkanParamZonasi('input-minpts', 'slider-minpts', 'bar-minpts', '', 4, 2, 20);
+                const currentDefaults = getDefaultZonasi();
+                sinkronkanParamZonasi('input-eps', 'slider-eps', 'bar-eps', 'm', currentDefaults.eps, 100, 1000);
+                sinkronkanParamZonasi('input-minpts', 'slider-minpts', 'bar-minpts', '', currentDefaults.minPts, 2, 20);
 
                 document.getElementById('filter-kbli').value = '';
                 document.getElementById('filter-kecamatan').value = '';
 
-                const radBuka = document.querySelector('input[name="cakupan_data"][value="buka"]');
-                if (radBuka) radBuka.checked = true;
+                const radResmi = document.querySelector(`input[name="cakupan_data"][value="${currentDefaults.cakupan}"]`);
+                if (radResmi) radResmi.checked = true;
 
                 jalankanSimulasiDbscan();
             });
@@ -761,8 +794,9 @@
         const iconLoading = document.getElementById('icon-simulasi-loading');
         const textTombol = document.getElementById('text-tombol-simulasi');
 
-        const epsMeter = normalisasiParamZonasi('input-eps', 'slider-eps', 'bar-eps', 'm', 10, 10000, 100, 1000, 300);
-        const minPts = normalisasiParamZonasi('input-minpts', 'slider-minpts', 'bar-minpts', '', 2, 50, 2, 20, 4);
+        const defaults = getDefaultZonasi();
+        const epsMeter = normalisasiParamZonasi('input-eps', 'slider-eps', 'bar-eps', 'm', 10, 10000, 100, 1000, defaults.eps);
+        const minPts = normalisasiParamZonasi('input-minpts', 'slider-minpts', 'bar-minpts', '', 2, 50, 2, 20, defaults.minPts);
         const idKbli = document.getElementById('filter-kbli').value;
         const idKecamatan = document.getElementById('filter-kecamatan').value;
         const cakupanEl = document.querySelector('input[name="cakupan_data"]:checked');

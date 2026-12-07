@@ -246,7 +246,7 @@
             <div>
                 <label for="id_kbli" class="block text-[11px] font-bold text-slate-600 mb-1">Subsektor KBLI</label>
                 <select id="id_kbli" name="id_kbli" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white">
-                    <option value="">Semua KBLI (11 Subsektor)</option>
+                    <option value="">Semua KBLI ({{ $daftarKbli->count() }} Subsektor)</option>
                     @foreach($daftarKbli as $k)
                         <option value="{{ $k->id_kbli }}" {{ request('id_kbli') == $k->id_kbli ? 'selected' : '' }}>
                             {{ $k->judul_kbli }}

@@ -105,7 +105,9 @@ class PimpinanDashboardController extends Controller
             ->latest('id_konfigurasi')
             ->first();
 
-        return view('pimpinan.dashboard', compact(
+        $insightDashboard = $this->hitungInsightDashboard($topKecamatanUnverified, $kbliList, $totalUnverified);
+
+        return view('pimpinan.dashboard', array_merge(compact(
             'user',
             'totalSemua',
             'totalVerified',
@@ -130,7 +132,7 @@ class PimpinanDashboardController extends Controller
             'chartKbliBuka',
             'chartKbliTutup',
             'konfigurasiAktif'
-        ));
+        ), $insightDashboard));
     }
 
     /**

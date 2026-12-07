@@ -306,4 +306,53 @@ class KonfigurasiKlasterSyncTest extends TestCase
         $this->assertSame(0, $konfigSetelahLaporan->total_cluster);
         $this->assertSame(2, $konfigSetelahLaporan->total_noise);
     }
+
+    public function test_tampilan_dashboard_klaster_dan_zonasi_merender_angka_dinamis(): void
+    {
+        $this->aktifkanKonfigurasiAwal();
+
+        // Tambah 1 usaha unverified dan 1 usaha verified Tutup Permanen agar semua insight dashboard terisi dinamis
+        UsahaPariwisata::create([
+            'id_kbli' => $this->idKbli,
+            'id_kecamatan' => $this->idKecamatan,
+            'nib' => '1112223334445',
+            'nama_perusahaan' => 'Hotel Antrean Uji',
+            'nama_proyek' => 'Hotel Antrean Uji',
+            'status_spasial' => 'unverified',
+            'status_operasional' => 'Buka',
+        ]);
+        $this->buatUsahaVerified('Hotel Tutup Uji', -2.99100, 104.76100, 'Tutup Permanen');
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('1 dari 1 Kecamatan', false)
+            ->assertSee('~1 Izin Usaha', false)
+            ->assertSee('Ilir Barat I (1)', false)
+            ->assertSee('Hotel Bintang tertinggal 25,0%', false)
+            ->assertSee('Hotel Bintang (1) paling rentan', false)
+            ->assertDontSee('~77 Izin Usaha')
+            ->assertDontSee('Ilir Barat I (220)')
+            ->assertDontSee('Biro Wisata tertinggal 66,9%')
+            ->assertDontSee('Restoran (66)');
+
+        $this->actingAs($this->pimpinan)
+            ->get(route('pimpinan.dashboard'))
+            ->assertOk()
+            ->assertSee('1 dari 1 Kecamatan', false)
+            ->assertSee('Hotel Bintang tertinggal 25,0%', false)
+            ->assertSee('Hotel Bintang (1) paling rentan', false);
+
+        $this->actingAs($this->pimpinan)
+            ->get(route('pimpinan.klaster.index'))
+            ->assertOk()
+            ->assertSee('0 Sentra', false)
+            ->assertDontSee('52 Sentra', false);
+
+        $this->get(route('peta.zonasi'))
+            ->assertOk()
+            ->assertSee('200m (Resmi)', false)
+            ->assertSee('3 (Resmi)', false)
+            ->assertDontSee('300m (Resmi)', false);
+    }
 }

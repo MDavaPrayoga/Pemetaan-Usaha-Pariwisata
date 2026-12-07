@@ -148,75 +148,35 @@
             </div>
         </div>
 
-        <!-- TAB 1: REKOMENDASI KETENTUAN SIAP PAKAI (Default Terbuka, Ringkas & Fokus) -->
+        <!-- TAB 1: REKOMENDASI KETENTUAN SIAP PAKAI (Default Terbuka, Hitung Langsung dari DB) -->
         <div id="panel-tab-rekomendasi" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            
-            <!-- Pilihan 1: Paling Rapi (Disarankan Terbaik) -->
-            <button type="button"
-                    id="preset-card-ketat"
-                    onclick="terapkanRekomendasi(150, 5, 'buka')"
-                    class="text-left p-4 rounded-xl border border-slate-200 hover:border-ampera-800 bg-slate-50/70 hover:bg-white transition duration-150 space-y-2 cursor-pointer">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white">
-                        Disarankan (Terbaik)
-                    </span>
-                    <span id="badge-aktif-ketat" class="hidden px-2 py-0.5 rounded text-[10px] font-bold bg-ampera-50 text-ampera-800 border border-ampera-200">
-                        Ditampilkan
-                    </span>
-                </div>
-                <div>
-                    <strong class="text-sm font-bold text-slate-900 block">Sentra Ketat &amp; Rapi</strong>
-                    <span class="text-xs font-mono font-bold text-emerald-700 block mt-0.5">52 Sentra &bull; Mutu Kuat (0,601)</span>
-                </div>
-                <p class="text-[11px] text-slate-600 leading-snug">
-                    Batas antar-sentra paling tegas dan tidak saling bertumpuk (150m, min. 5 usaha).
-                </p>
-            </button>
-
-            <!-- Pilihan 2: Jangkauan Luas & Seimbang -->
-            <button type="button"
-                    id="preset-card-seimbang"
-                    onclick="terapkanRekomendasi(250, 5, 'buka')"
-                    class="text-left p-4 rounded-xl border border-slate-200 hover:border-ampera-800 bg-slate-50/70 hover:bg-white transition duration-150 space-y-2 cursor-pointer">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                        Jangkauan Luas
-                    </span>
-                    <span id="badge-aktif-seimbang" class="hidden px-2 py-0.5 rounded text-[10px] font-bold bg-ampera-50 text-ampera-800 border border-ampera-200">
-                        Ditampilkan
-                    </span>
-                </div>
-                <div>
-                    <strong class="text-sm font-bold text-slate-900 block">Sentra Koridor Wilayah</strong>
-                    <span class="text-xs font-mono font-bold text-sky-700 block mt-0.5">42 Sentra &bull; Mutu Cukup Baik (0,431)</span>
-                </div>
-                <p class="text-[11px] text-slate-600 leading-snug">
-                    Menjangkau &plusmn;75% pelaku usaha aktif ke dalam sentra binaan (250m, min. 5 usaha).
-                </p>
-            </button>
-
-            <!-- Pilihan 3: Cakupan Maksimal -->
-            <button type="button"
-                    id="preset-card-maksimal"
-                    onclick="terapkanRekomendasi(300, 4, 'buka')"
-                    class="text-left p-4 rounded-xl border border-slate-200 hover:border-ampera-800 bg-slate-50/70 hover:bg-white transition duration-150 space-y-2 cursor-pointer">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200/70 text-slate-700 border border-slate-300/70">
-                        Cakupan Maksimal
-                    </span>
-                    <span id="badge-aktif-maksimal" class="hidden px-2 py-0.5 rounded text-[10px] font-bold bg-ampera-50 text-ampera-800 border border-ampera-200">
-                        Ditampilkan
-                    </span>
-                </div>
-                <div>
-                    <strong class="text-sm font-bold text-slate-900 block">Gabungan Pusat Kota</strong>
-                    <span class="text-xs font-mono font-bold text-amber-700 block mt-0.5">42 Sentra &bull; Mutu Rapat (0,067)</span>
-                </div>
-                <p class="text-[11px] text-slate-600 leading-snug">
-                    Mencakup &plusmn;84% usaha, namun kawasan tengah kota berdekatan (300m, min. 4 usaha).
-                </p>
-            </button>
-
+            @foreach($paketRekomendasi as $paket)
+                <button type="button"
+                        id="preset-card-{{ $paket['key'] }}"
+                        data-eps="{{ $paket['eps'] }}"
+                        data-minpts="{{ $paket['min_pts'] }}"
+                        data-cakupan="{{ $paket['cakupan'] }}"
+                        onclick="terapkanRekomendasiDariKartu(this)"
+                        class="text-left p-4 rounded-xl border border-slate-200 hover:border-ampera-800 bg-slate-50/70 hover:bg-white transition duration-150 space-y-2 cursor-pointer">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $paket['lencana_class'] }}">
+                            {{ $paket['lencana'] }}
+                        </span>
+                        <span id="badge-aktif-{{ $paket['key'] }}" class="hidden px-2 py-0.5 rounded text-[10px] font-bold bg-ampera-50 text-ampera-800 border border-ampera-200">
+                            Ditampilkan
+                        </span>
+                    </div>
+                    <div>
+                        <strong class="text-sm font-bold text-slate-900 block">{{ $paket['judul'] }}</strong>
+                        <span class="text-xs font-mono font-bold {{ $paket['mutu_class'] }} block mt-0.5">
+                            {{ $paket['total_clusters'] }} Sentra &bull; {{ $paket['mutu_label'] }} ({{ $paket['silhouette_text'] }})
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-snug">
+                        {{ $paket['deskripsi'] }}
+                    </p>
+                </button>
+            @endforeach
         </div>
 
         <!-- TAB 2: PENGATURAN MANUAL PARAMETER DBSCAN (Tersembunyi Default) -->
@@ -497,7 +457,7 @@
                         <input type="text" 
                                id="modal-input-nama-konfig" 
                                class="w-full text-xs rounded-xl border border-slate-300 p-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800"
-                               placeholder="Contoh: Sentra Pariwisata Resmi Kota Palembang Tahun 2026">
+                               placeholder="Contoh: Sentra Pariwisata Resmi Kota Palembang Tahun {{ date('Y') }}">
                     </div>
 
                     <!-- Identitas Pejabat yang Mengesahkan -->
@@ -691,6 +651,15 @@
     }
 
     // Terapkan 1-klik paket rekomendasi untuk Kepala Bidang
+    function terapkanRekomendasiDariKartu(el) {
+        if (!el || !el.dataset) return;
+        terapkanRekomendasi(
+            parseInt(el.dataset.eps, 10),
+            parseInt(el.dataset.minpts, 10),
+            el.dataset.cakupan || 'buka'
+        );
+    }
+
     function terapkanRekomendasi(eps, minPts, cakupan) {
         sinkronkanParameter('input-eps-pimpinan', 'slider-eps-pimpinan', eps, 100, 1000);
         sinkronkanParameter('input-minpts-pimpinan', 'slider-minpts-pimpinan', minPts, 2, 10);

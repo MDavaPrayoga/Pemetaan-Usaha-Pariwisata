@@ -50,6 +50,90 @@ class KonfigurasiKlasterService
     }
 
     /**
+     * Menghitung ringkasan langsung untuk 3 paket rekomendasi Pimpinan dari data usaha aktif terkini.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function hitungPaketRekomendasi(): array
+    {
+        $datasetBuka = $this->bangunDataset('buka_saja');
+        $totalAktif = count($datasetBuka);
+
+        $definisiPaket = [
+            'ketat' => [
+                'eps' => 150,
+                'min_pts' => 5,
+                'cakupan' => 'buka',
+                'judul' => 'Sentra Ketat & Rapi',
+                'lencana' => 'Disarankan (Terbaik)',
+                'lencana_class' => 'bg-emerald-600 text-white',
+            ],
+            'seimbang' => [
+                'eps' => 250,
+                'min_pts' => 5,
+                'cakupan' => 'buka',
+                'judul' => 'Sentra Koridor Wilayah',
+                'lencana' => 'Jangkauan Luas',
+                'lencana_class' => 'bg-sky-50 text-sky-700 border border-sky-200',
+            ],
+            'maksimal' => [
+                'eps' => 300,
+                'min_pts' => 4,
+                'cakupan' => 'buka',
+                'judul' => 'Gabungan Pusat Kota',
+                'lencana' => 'Cakupan Maksimal',
+                'lencana_class' => 'bg-slate-200/70 text-slate-700 border border-slate-300/70',
+            ],
+        ];
+
+        $paketHasil = [];
+        foreach ($definisiPaket as $kunci => $cfg) {
+            $res = $this->dbscanService->run($datasetBuka, $cfg['eps'] / 1000.0, $cfg['min_pts'], (float) $cfg['eps']);
+            $score = $res['silhouette_score'];
+
+            [$mutuLabel, $mutuClass] = match (true) {
+                $score === null => ['Belum Cukup', 'text-slate-500'],
+                $score >= 0.50 => ['Mutu Kuat', 'text-emerald-700'],
+                $score >= 0.25 => ['Mutu Cukup Baik', 'text-sky-700'],
+                $score >= 0.00 => ['Mutu Rapat', 'text-amber-700'],
+                default => ['Bertumpuk', 'text-rose-700'],
+            };
+
+            $persenTercakup = $totalAktif > 0
+                ? round((($totalAktif - $res['total_noise']) / $totalAktif) * 100, 1)
+                : 0.0;
+            $persenText = number_format($persenTercakup, 1, ',', '.');
+
+            $deskripsi = match ($kunci) {
+                'ketat' => ($score !== null && $score >= 0.50)
+                    ? "Batas antar-sentra paling tegas dan rapi, mencakup {$persenText}% pelaku usaha aktif (150m, min. 5 usaha)."
+                    : "Pendekatan sentra ketat, mencakup {$persenText}% pelaku usaha aktif (150m, min. 5 usaha).",
+                'seimbang' => "Menjangkau {$persenText}% pelaku usaha aktif ke dalam sentra binaan (250m, min. 5 usaha).",
+                'maksimal' => ($score !== null && $score >= 0.25)
+                    ? "Mencakup {$persenText}% pelaku usaha aktif dengan batas kawasan tetap terjaga baik (300m, min. 4 usaha)."
+                    : "Mencakup {$persenText}% usaha aktif, namun kawasan tengah kota berdekatan (300m, min. 4 usaha).",
+            };
+
+            $paketHasil[$kunci] = [
+                'key' => $kunci,
+                'eps' => $cfg['eps'],
+                'min_pts' => $cfg['min_pts'],
+                'cakupan' => $cfg['cakupan'],
+                'judul' => $cfg['judul'],
+                'lencana' => $cfg['lencana'],
+                'lencana_class' => $cfg['lencana_class'],
+                'total_clusters' => $res['total_clusters'],
+                'silhouette_text' => $score !== null ? number_format((float) $score, 3, ',', '.') : '-',
+                'mutu_label' => $mutuLabel,
+                'mutu_class' => $mutuClass,
+                'deskripsi' => $deskripsi,
+            ];
+        }
+
+        return $paketHasil;
+    }
+
+    /**
      * Mengesahkan dan mengaktifkan konfigurasi klaster resmi baru beserta keanggotaan titiknya.
      *
      * @return array{konfigurasi: KonfigurasiKlaster, hasil: array<string, mixed>}
