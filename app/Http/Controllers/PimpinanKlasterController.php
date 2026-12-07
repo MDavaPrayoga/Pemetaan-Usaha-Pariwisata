@@ -89,7 +89,6 @@ class PimpinanKlasterController extends Controller
             'parameter_minpts' => 'required|integer|min:2|max:50',
             'cakupan_data' => 'nullable|string|in:buka_saja,semua_data,buka,semua',
             'nama_konfigurasi' => 'nullable|string|max:150',
-            'catatan_kebijakan' => 'nullable|string|max:500',
         ]);
 
         $epsMeter = (float) $request->parameter_eps;

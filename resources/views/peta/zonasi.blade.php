@@ -256,15 +256,24 @@
                     </div>
                 </div>
 
-                <!-- Slider Parameter Epsilon (eps) -->
+                <!-- Parameter Epsilon (eps): Ketik Angka & Slider -->
+                @php
+                    $epsZonasiAwal = (int)($konfigurasiAktif->parameter_eps ?? 300);
+                    $epsZonasiSlider = max(100, min(1000, $epsZonasiAwal));
+                    $minPtsZonasiAwal = (int)($konfigurasiAktif->parameter_minpts ?? 4);
+                    $minPtsZonasiSlider = max(2, min(20, $minPtsZonasiAwal));
+                @endphp
                 <div>
-                    <div class="flex items-center justify-between mb-1">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
                         <label for="input-eps" class="text-[11px] font-semibold text-slate-600">Radius Jarak (&epsilon;)</label>
-                        <span id="label-eps" class="text-xs font-mono font-bold text-ampera-800 bg-ampera-50 border border-ampera-200 px-2 py-0.5 rounded">
-                            {{ $konfigurasiAktif->parameter_eps ?? 300 }} meter
-                        </span>
+                        <div class="flex items-center space-x-1 shrink-0">
+                            <input id="input-eps" type="number" min="10" max="10000" step="1" value="{{ $epsZonasiAwal }}"
+                                   title="Ketik jarak 10–10000 meter"
+                                   class="w-16 px-1.5 py-0.5 text-right text-xs font-mono font-bold text-ampera-800 bg-ampera-50/70 border border-ampera-200 rounded outline-none focus:border-ampera-800 focus:bg-white">
+                            <span class="text-[11px] font-semibold text-slate-500">meter</span>
+                        </div>
                     </div>
-                    <input id="input-eps" type="range" min="100" max="1000" step="50" value="{{ $konfigurasiAktif->parameter_eps ?? 300 }}" 
+                    <input id="slider-eps" type="range" min="100" max="1000" step="50" value="{{ $epsZonasiSlider }}" 
                            class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
                     <div class="flex items-center gap-1 mt-1.5">
                         <span class="text-[10px] text-slate-400">Preset:</span>
@@ -275,15 +284,18 @@
                     </div>
                 </div>
 
-                <!-- Slider Parameter MinPts -->
+                <!-- Parameter MinPts: Ketik Angka & Slider -->
                 <div>
-                    <div class="flex items-center justify-between mb-1">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
                         <label for="input-minpts" class="text-[11px] font-semibold text-slate-600">Kerapatan Minimal (MinPts)</label>
-                        <span id="label-minpts" class="text-xs font-mono font-bold text-ampera-800 bg-ampera-50 border border-ampera-200 px-2 py-0.5 rounded">
-                            {{ $konfigurasiAktif->parameter_minpts ?? 4 }} usaha
-                        </span>
+                        <div class="flex items-center space-x-1 shrink-0">
+                            <input id="input-minpts" type="number" min="2" max="50" step="1" value="{{ $minPtsZonasiAwal }}"
+                                   title="Ketik jumlah minimal 2–50 usaha"
+                                   class="w-14 px-1.5 py-0.5 text-right text-xs font-mono font-bold text-ampera-800 bg-ampera-50/70 border border-ampera-200 rounded outline-none focus:border-ampera-800 focus:bg-white">
+                            <span class="text-[11px] font-semibold text-slate-500">usaha</span>
+                        </div>
                     </div>
-                    <input id="input-minpts" type="range" min="2" max="20" step="1" value="{{ $konfigurasiAktif->parameter_minpts ?? 4 }}" 
+                    <input id="slider-minpts" type="range" min="2" max="20" step="1" value="{{ $minPtsZonasiSlider }}" 
                            class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
                     <div class="flex items-center gap-1 mt-1.5">
                         <span class="text-[10px] text-slate-400">Preset:</span>
@@ -564,48 +576,83 @@
         window.addEventListener('DOMContentLoaded', inisialisasiPetaZonasi);
     }
 
+    // Helper sinkronisasi input angka & slider pada sidebar zonasi
+    function sinkronkanParamZonasi(inputId, sliderId, barId, barSuffix, nilai, sliderMin, sliderMax) {
+        const inputEl = document.getElementById(inputId);
+        const sliderEl = document.getElementById(sliderId);
+        const barEl = document.getElementById(barId);
+        if (inputEl) inputEl.value = nilai;
+        if (sliderEl) sliderEl.value = Math.min(sliderMax, Math.max(sliderMin, nilai));
+        if (barEl) barEl.textContent = `${nilai}${barSuffix}`;
+    }
+
+    function normalisasiParamZonasi(inputId, sliderId, barId, barSuffix, minVal, maxVal, sliderMin, sliderMax, fallback) {
+        const inputEl = document.getElementById(inputId);
+        let parsed = inputEl ? Math.round(Number(inputEl.value)) : NaN;
+        if (!Number.isFinite(parsed) || (inputEl && inputEl.value.trim() === '')) {
+            parsed = fallback;
+        }
+        const clamped = Math.min(maxVal, Math.max(minVal, parsed));
+        sinkronkanParamZonasi(inputId, sliderId, barId, barSuffix, clamped, sliderMin, sliderMax);
+        return clamped;
+    }
+
+    function ikatParamZonasi(inputId, sliderId, barId, barSuffix, minVal, maxVal, sliderMin, sliderMax, fallback) {
+        const inputEl = document.getElementById(inputId);
+        const sliderEl = document.getElementById(sliderId);
+        const barEl = document.getElementById(barId);
+
+        if (sliderEl && inputEl) {
+            sliderEl.addEventListener('input', function () {
+                const val = parseInt(this.value, 10);
+                inputEl.value = val;
+                if (barEl) barEl.textContent = `${val}${barSuffix}`;
+            });
+        }
+
+        if (inputEl && sliderEl) {
+            inputEl.addEventListener('input', function () {
+                const parsed = Number(this.value);
+                if (this.value.trim() !== '' && Number.isFinite(parsed)) {
+                    const rounded = Math.round(parsed);
+                    sliderEl.value = Math.min(sliderMax, Math.max(sliderMin, rounded));
+                    if (barEl) barEl.textContent = `${rounded}${barSuffix}`;
+                }
+            });
+
+            inputEl.addEventListener('blur', function () {
+                normalisasiParamZonasi(inputId, sliderId, barId, barSuffix, minVal, maxVal, sliderMin, sliderMax, fallback);
+            });
+
+            inputEl.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    jalankanSimulasiDbscan();
+                }
+            });
+        }
+    }
+
     // Registrasi Event Handlers
     document.addEventListener('DOMContentLoaded', function () {
         
-        // 1. Slider Epsilon Live Update
-        const sliderEps = document.getElementById('input-eps');
-        const labelEps = document.getElementById('label-eps');
-        const barEps = document.getElementById('bar-eps');
-        if (sliderEps && labelEps) {
-            sliderEps.addEventListener('input', function () {
-                const meter = parseInt(this.value);
-                labelEps.textContent = `${meter} meter`;
-                if (barEps) barEps.textContent = `${meter}m`;
-            });
-        }
+        // 1. Epsilon (Ketik Angka & Slider Live Update)
+        ikatParamZonasi('input-eps', 'slider-eps', 'bar-eps', 'm', 10, 10000, 100, 1000, 300);
 
         document.querySelectorAll('.btn-preset-eps').forEach(btn => {
             btn.addEventListener('click', function () {
-                const val = this.getAttribute('data-val');
-                sliderEps.value = val;
-                labelEps.textContent = `${val} meter`;
-                if (barEps) barEps.textContent = `${val}m`;
+                const val = parseInt(this.getAttribute('data-val'), 10);
+                sinkronkanParamZonasi('input-eps', 'slider-eps', 'bar-eps', 'm', val, 100, 1000);
             });
         });
 
-        // 2. Slider MinPts Live Update
-        const sliderMinPts = document.getElementById('input-minpts');
-        const labelMinPts = document.getElementById('label-minpts');
-        const barMinPts = document.getElementById('bar-minpts');
-        if (sliderMinPts && labelMinPts) {
-            sliderMinPts.addEventListener('input', function () {
-                const pts = parseInt(this.value);
-                labelMinPts.textContent = `${pts} usaha`;
-                if (barMinPts) barMinPts.textContent = `${pts}`;
-            });
-        }
+        // 2. MinPts (Ketik Angka & Slider Live Update)
+        ikatParamZonasi('input-minpts', 'slider-minpts', 'bar-minpts', '', 2, 50, 2, 20, 4);
 
         document.querySelectorAll('.btn-preset-minpts').forEach(btn => {
             btn.addEventListener('click', function () {
-                const val = this.getAttribute('data-val');
-                sliderMinPts.value = val;
-                labelMinPts.textContent = `${val} usaha`;
-                if (barMinPts) barMinPts.textContent = `${val}`;
+                const val = parseInt(this.getAttribute('data-val'), 10);
+                sinkronkanParamZonasi('input-minpts', 'slider-minpts', 'bar-minpts', '', val, 2, 20);
             });
         });
 
@@ -619,12 +666,8 @@
         const btnReset = document.getElementById('btn-reset-param');
         if (btnReset) {
             btnReset.addEventListener('click', function () {
-                sliderEps.value = 300;
-                sliderMinPts.value = 4;
-                labelEps.textContent = '300 meter';
-                labelMinPts.textContent = '4 usaha';
-                if (barEps) barEps.textContent = '300m';
-                if (barMinPts) barMinPts.textContent = '4';
+                sinkronkanParamZonasi('input-eps', 'slider-eps', 'bar-eps', 'm', 300, 100, 1000);
+                sinkronkanParamZonasi('input-minpts', 'slider-minpts', 'bar-minpts', '', 4, 2, 20);
 
                 document.getElementById('filter-kbli').value = '';
                 document.getElementById('filter-kecamatan').value = '';
@@ -718,8 +761,8 @@
         const iconLoading = document.getElementById('icon-simulasi-loading');
         const textTombol = document.getElementById('text-tombol-simulasi');
 
-        const epsMeter = parseFloat(document.getElementById('input-eps').value);
-        const minPts = parseInt(document.getElementById('input-minpts').value);
+        const epsMeter = normalisasiParamZonasi('input-eps', 'slider-eps', 'bar-eps', 'm', 10, 10000, 100, 1000, 300);
+        const minPts = normalisasiParamZonasi('input-minpts', 'slider-minpts', 'bar-minpts', '', 2, 50, 2, 20, 4);
         const idKbli = document.getElementById('filter-kbli').value;
         const idKecamatan = document.getElementById('filter-kecamatan').value;
         const cakupanEl = document.querySelector('input[name="cakupan_data"]:checked');

@@ -96,118 +96,243 @@
         <button type="button" onclick="const a = document.getElementById('alert-sukses-kunci'); a.classList.add('hidden'); a.classList.remove('flex');" class="text-emerald-500 hover:text-emerald-800 text-base font-bold cursor-pointer">&times;</button>
     </div>
 
-    <!-- 1. Panel Kontrol Parameter DBSCAN & Aksi Pengesahan -->
+    <!-- 1. Panel Rekomendasi Ketentuan & Kendali Penetapan Sentra (Mode Tab Terpisah) -->
     <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
         
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3 border-b border-slate-100">
-            <div>
-                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">Panel Kendali Parameter DBSCAN</h2>
-                <p class="text-[11px] text-slate-500 mt-0.5">Atur parameter jarak jangkauan radius (&epsilon;) dan kepadatan minimal (MinPts)</p>
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3.5 border-b border-slate-100">
+            <!-- Pemilih Mode Tab: Rekomendasi vs Manual -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 self-start" role="tablist">
+                    <button type="button"
+                            id="tab-btn-rekomendasi"
+                            onclick="pilihModePanel('rekomendasi')"
+                            role="tab"
+                            aria-selected="true"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-ampera-900 shadow-xs transition cursor-pointer">
+                        Rekomendasi Ketentuan
+                    </button>
+                    <button type="button"
+                            id="tab-btn-manual"
+                            onclick="pilihModePanel('manual')"
+                            role="tab"
+                            aria-selected="false"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        Pengaturan Manual
+                    </button>
+                </div>
+                <span id="subtitle-mode-panel" class="text-[11px] text-slate-500">
+                    Pilih salah satu ketentuan acuan siap pakai untuk ditampilkan di peta
+                </span>
             </div>
             
-            <!-- Tombol Kunci Resmi Eksklusif Pimpinan -->
-            <div class="flex items-center space-x-2">
+            <!-- Tombol Aksi -->
+            <div class="flex items-center space-x-2 shrink-0">
+                <!-- Indikator Loading Global Saat Kalkulasi Berjalan -->
+                <div id="status-loading-analisis" class="hidden items-center space-x-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
+                    <svg class="w-3.5 h-3.5 animate-spin text-amber-700 shrink-0" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Menghitung sentra...</span>
+                </div>
                 <button type="button" 
                         id="btn-jalankan-analisis"
                         onclick="jalankanAnalisisPimpinan()"
-                        class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-xs transition duration-150 cursor-pointer">
-                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="hidden items-center space-x-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-xs transition duration-150 cursor-pointer">
+                    <svg class="w-4 h-4 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span id="text-tombol-analisis">Jalankan Analisis Spasial</span>
                 </button>
-                <button type="button" 
-                        id="btn-buka-modal-kunci"
-                        onclick="bukaModalKunciSentra()"
-                        class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-800 hover:bg-ampera-700 shadow-xs transition duration-150 cursor-pointer">
-                    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
-                    <span>Sahkan &amp; Kunci Sentra</span>
-                </button>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- TAB 1: REKOMENDASI KETENTUAN SIAP PAKAI (Default Terbuka, Ringkas & Fokus) -->
+        <div id="panel-tab-rekomendasi" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             
-            <!-- Parameter 1: Epsilon (Radius Jarak) -->
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                    <label for="input-eps-pimpinan" class="font-bold text-slate-800">
-                        Jarak Radius (&epsilon; / Epsilon):
-                    </label>
-                    <span id="label-eps-pimpinan" class="font-mono font-bold text-ampera-800 text-sm">
-                        {{ (int)($konfigurasiAktif->parameter_eps ?? 300) }} meter
+            <!-- Pilihan 1: Paling Rapi (Disarankan Terbaik) -->
+            <button type="button"
+                    id="preset-card-ketat"
+                    onclick="terapkanRekomendasi(150, 5, 'buka')"
+                    class="text-left p-4 rounded-xl border border-slate-200 hover:border-ampera-800 bg-slate-50/70 hover:bg-white transition duration-150 space-y-2 cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white">
+                        Disarankan (Terbaik)
+                    </span>
+                    <span id="badge-aktif-ketat" class="hidden px-2 py-0.5 rounded text-[10px] font-bold bg-ampera-50 text-ampera-800 border border-ampera-200">
+                        Ditampilkan
                     </span>
                 </div>
+                <div>
+                    <strong class="text-sm font-bold text-slate-900 block">Sentra Ketat &amp; Rapi</strong>
+                    <span class="text-xs font-mono font-bold text-emerald-700 block mt-0.5">52 Sentra &bull; Mutu Kuat (0,601)</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-snug">
+                    Batas antar-sentra paling tegas dan tidak saling bertumpuk (150m, min. 5 usaha).
+                </p>
+            </button>
+
+            <!-- Pilihan 2: Jangkauan Luas & Seimbang -->
+            <button type="button"
+                    id="preset-card-seimbang"
+                    onclick="terapkanRekomendasi(250, 5, 'buka')"
+                    class="text-left p-4 rounded-xl border border-slate-200 hover:border-ampera-800 bg-slate-50/70 hover:bg-white transition duration-150 space-y-2 cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                        Jangkauan Luas
+                    </span>
+                    <span id="badge-aktif-seimbang" class="hidden px-2 py-0.5 rounded text-[10px] font-bold bg-ampera-50 text-ampera-800 border border-ampera-200">
+                        Ditampilkan
+                    </span>
+                </div>
+                <div>
+                    <strong class="text-sm font-bold text-slate-900 block">Sentra Koridor Wilayah</strong>
+                    <span class="text-xs font-mono font-bold text-sky-700 block mt-0.5">42 Sentra &bull; Mutu Cukup Baik (0,431)</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-snug">
+                    Menjangkau &plusmn;75% pelaku usaha aktif ke dalam sentra binaan (250m, min. 5 usaha).
+                </p>
+            </button>
+
+            <!-- Pilihan 3: Cakupan Maksimal -->
+            <button type="button"
+                    id="preset-card-maksimal"
+                    onclick="terapkanRekomendasi(300, 4, 'buka')"
+                    class="text-left p-4 rounded-xl border border-slate-200 hover:border-ampera-800 bg-slate-50/70 hover:bg-white transition duration-150 space-y-2 cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200/70 text-slate-700 border border-slate-300/70">
+                        Cakupan Maksimal
+                    </span>
+                    <span id="badge-aktif-maksimal" class="hidden px-2 py-0.5 rounded text-[10px] font-bold bg-ampera-50 text-ampera-800 border border-ampera-200">
+                        Ditampilkan
+                    </span>
+                </div>
+                <div>
+                    <strong class="text-sm font-bold text-slate-900 block">Gabungan Pusat Kota</strong>
+                    <span class="text-xs font-mono font-bold text-amber-700 block mt-0.5">42 Sentra &bull; Mutu Rapat (0,067)</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-snug">
+                    Mencakup &plusmn;84% usaha, namun kawasan tengah kota berdekatan (300m, min. 4 usaha).
+                </p>
+            </button>
+
+        </div>
+
+        <!-- TAB 2: PENGATURAN MANUAL PARAMETER DBSCAN (Tersembunyi Default) -->
+        <div id="panel-tab-manual" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <!-- Parameter 1: Epsilon (Radius Jarak) -->
+            @php
+                $epsAwal = (int)($konfigurasiAktif->parameter_eps ?? 300);
+                $epsSliderAwal = max(100, min(1000, $epsAwal));
+            @endphp
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <label for="input-eps-pimpinan" class="font-bold text-slate-800">
+                        Batas Jarak Antar-Usaha (&epsilon;):
+                    </label>
+                    <div class="flex items-center space-x-1.5 shrink-0">
+                        <input type="number"
+                               id="input-eps-pimpinan"
+                               min="10"
+                               max="10000"
+                               step="1"
+                               value="{{ $epsAwal }}"
+                               title="Ketik jarak 10–10000 meter"
+                               class="w-20 px-2 py-1 text-right font-mono font-bold text-ampera-800 text-xs bg-white border border-slate-300 rounded-lg outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                        <span class="font-semibold text-slate-600 text-[11px]">meter</span>
+                    </div>
+                </div>
+                <p class="text-[10.5px] text-slate-500 leading-snug">
+                    Geser pengatur atau ketik langsung jarak maksimal antar-usaha (10–10.000 m).
+                </p>
                 <input type="range" 
-                       id="input-eps-pimpinan" 
+                       id="slider-eps-pimpinan" 
                        min="100" 
                        max="1000" 
                        step="25" 
-                       value="{{ (int)($konfigurasiAktif->parameter_eps ?? 300) }}"
+                       value="{{ $epsSliderAwal }}"
                        class="w-full accent-ampera-800 cursor-pointer">
                 <div class="flex items-center justify-between text-[10px] text-slate-400">
                     <span>100m (Sangat Rapat)</span>
                     <span>1000m (Sangat Luas)</span>
                 </div>
-                <!-- Preset Cepat -->
-                <div class="flex items-center space-x-1.5 pt-1">
-                    <span class="text-[10px] text-slate-400">Preset:</span>
-                    <button type="button" onclick="setEpsPreset(300)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">300m</button>
-                    <button type="button" onclick="setEpsPreset(500)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">500m</button>
-                    <button type="button" onclick="setEpsPreset(750)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">750m</button>
+                <!-- Preset Cepat Sejajar 1 Baris -->
+                <div class="flex items-center space-x-1 pt-1 whitespace-nowrap">
+                    <span class="text-[10px] text-slate-400 mr-0.5">Cepat:</span>
+                    <button type="button" onclick="setEpsPreset(150)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">150m</button>
+                    <button type="button" onclick="setEpsPreset(250)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">250m</button>
+                    <button type="button" onclick="setEpsPreset(300)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">300m</button>
+                    <button type="button" onclick="setEpsPreset(500)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">500m</button>
                 </div>
             </div>
 
             <!-- Parameter 2: MinPts (Kepadatan Minimum) -->
+            @php
+                $minPtsAwal = (int)($konfigurasiAktif->parameter_minpts ?? 4);
+                $minPtsSliderAwal = max(2, min(10, $minPtsAwal));
+            @endphp
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center justify-between gap-2 text-xs">
                     <label for="input-minpts-pimpinan" class="font-bold text-slate-800">
-                        Kepadatan Minimal (MinPts):
+                        Minimal Usaha per Sentra (MinPts):
                     </label>
-                    <span id="label-minpts-pimpinan" class="font-mono font-bold text-ampera-800 text-sm">
-                        {{ $konfigurasiAktif->parameter_minpts ?? 4 }} usaha
-                    </span>
+                    <div class="flex items-center space-x-1.5 shrink-0">
+                        <input type="number"
+                               id="input-minpts-pimpinan"
+                               min="2"
+                               max="50"
+                               step="1"
+                               value="{{ $minPtsAwal }}"
+                               title="Ketik jumlah minimal 2–50 usaha"
+                               class="w-16 px-2 py-1 text-right font-mono font-bold text-ampera-800 text-xs bg-white border border-slate-300 rounded-lg outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                        <span class="font-semibold text-slate-600 text-[11px]">usaha</span>
+                    </div>
                 </div>
+                <p class="text-[10.5px] text-slate-500 leading-snug">
+                    Geser pengatur atau ketik langsung jumlah minimal usaha pembentuk sentra (2–50 usaha).
+                </p>
                 <input type="range" 
-                       id="input-minpts-pimpinan" 
+                       id="slider-minpts-pimpinan" 
                        min="2" 
                        max="10" 
                        step="1" 
-                       value="{{ $konfigurasiAktif->parameter_minpts ?? 4 }}"
+                       value="{{ $minPtsSliderAwal }}"
                        class="w-full accent-ampera-800 cursor-pointer">
                 <div class="flex items-center justify-between text-[10px] text-slate-400">
-                    <span>2 (Inklusif)</span>
-                    <span>10 (Sangat Selektif)</span>
+                    <span>2 (Kelompok Kecil)</span>
+                    <span>10 (Kelompok Padat)</span>
                 </div>
-                <!-- Preset Cepat -->
-                <div class="flex items-center space-x-1.5 pt-1">
-                    <span class="text-[10px] text-slate-400">Preset:</span>
-                    <button type="button" onclick="setMinPtsPreset(3)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">3 unit</button>
-                    <button type="button" onclick="setMinPtsPreset(4)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">4 unit</button>
-                    <button type="button" onclick="setMinPtsPreset(5)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700">5 unit</button>
+                <!-- Preset Cepat Sejajar 1 Baris -->
+                <div class="flex items-center space-x-1 pt-1 whitespace-nowrap">
+                    <span class="text-[10px] text-slate-400 mr-0.5">Cepat:</span>
+                    <button type="button" onclick="setMinPtsPreset(3)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">3 usaha</button>
+                    <button type="button" onclick="setMinPtsPreset(4)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">4 usaha</button>
+                    <button type="button" onclick="setMinPtsPreset(5)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">5 usaha</button>
                 </div>
             </div>
 
             <!-- Parameter 3: Cakupan Data Usaha -->
+            @php
+                $cakupanAktif = ($konfigurasiAktif && $konfigurasiAktif->cakupan_data === 'semua_data') ? 'semua' : 'buka';
+            @endphp
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <label class="font-bold text-slate-800 text-xs block">
                     Cakupan Basis Data Usaha:
                 </label>
                 <div class="space-y-1.5 text-xs">
                     <label class="flex items-center space-x-2 text-slate-700 cursor-pointer">
-                        <input type="radio" name="cakupan_pimpinan" value="buka" checked class="accent-ampera-800">
-                        <span>Hanya Usaha Berstatus Aktif Buka (Rekomendasi)</span>
+                        <input type="radio" name="cakupan_pimpinan" value="buka" {{ $cakupanAktif === 'buka' ? 'checked' : '' }} class="accent-ampera-800">
+                        <span>Hanya Usaha Aktif Buka (Rekomendasi)</span>
                     </label>
                     <label class="flex items-center space-x-2 text-slate-700 cursor-pointer">
-                        <input type="radio" name="cakupan_pimpinan" value="semua" class="accent-ampera-800">
+                        <input type="radio" name="cakupan_pimpinan" value="semua" {{ $cakupanAktif === 'semua' ? 'checked' : '' }} class="accent-ampera-800">
                         <span>Seluruh Usaha (Termasuk Tutup Sementara)</span>
                     </label>
                 </div>
-                <p class="text-[10.5px] text-slate-500 pt-1">
-                    Hanya data dengan koordinat GPS terverifikasi yang dianalisis oleh algoritma spasial.
+                <p class="text-[10.5px] text-slate-500 pt-1 leading-snug">
+                    Hanya data dengan koordinat GPS terverifikasi yang diproses. Nilai mutu (<em>Silhouette</em>) ideal adalah <strong>&ge; 0,25</strong>.
                 </p>
             </div>
 
@@ -215,31 +340,31 @@
 
     </div>
 
-    <!-- 2. Strip Metrik Hasil Kalkulasi Real-Time (4 Box Selaras Admin) -->
+    <!-- 2. Strip Metrik Hasil Kalkulasi Real-Time (Dengan Interpretasi Bahasa Kebijakan) -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs text-center">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Sentra Terdeteksi</span>
             <span id="metric-total-klaster" class="text-xl sm:text-2xl font-black text-ampera-900 font-mono block mt-1">-</span>
-            <span class="text-[10px] text-slate-400 mt-0.5 block">Kawasan Aglomerasi</span>
+            <span id="label-cakupan-terklaster" class="text-[10.5px] text-slate-500 mt-0.5 block">Kawasan Aglomerasi</span>
         </div>
 
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs text-center">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Titik Luar (Noise)</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Usaha di Luar Sentra</span>
             <span id="metric-total-noise" class="text-xl sm:text-2xl font-black text-slate-600 font-mono block mt-1">-</span>
-            <span class="text-[10px] text-slate-400 mt-0.5 block">Usaha Tersebar</span>
+            <span id="label-cakupan-noise" class="text-[10.5px] text-slate-500 mt-0.5 block">Usaha Mandiri / Tersebar</span>
         </div>
 
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs text-center">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Silhouette Score</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Skor Mutu Pemisahan</span>
             <span id="metric-silhouette" class="text-xl sm:text-2xl font-black text-emerald-700 font-mono block mt-1">-</span>
-            <span class="text-[10px] text-slate-400 mt-0.5 block">Kerapatan Klaster</span>
+            <span id="label-mutu-silhouette" class="text-[10.5px] text-slate-500 mt-0.5 block">Silhouette Coefficient</span>
         </div>
 
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs text-center">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Waktu Komputasi</span>
             <span id="metric-waktu-eksekusi" class="text-xl sm:text-2xl font-black text-slate-700 font-mono block mt-1">-</span>
-            <span class="text-[10px] text-slate-400 mt-0.5 block">Waktu Pemrosesan</span>
+            <span class="text-[10.5px] text-slate-500 mt-0.5 block">Kecepatan Pemrosesan</span>
         </div>
 
     </div>
@@ -290,14 +415,15 @@
             </div>  
 
             <!-- Tombol Bawah -->
-            <div class="pt-4 border-t border-slate-100">
+            <div class="pt-4 mt-4 border-t border-slate-100">
                 <button type="button" 
+                        id="btn-buka-modal-kunci"
                         onclick="bukaModalKunciSentra()"
                         class="w-full inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-ampera-800 hover:bg-ampera-700 transition duration-150 shadow-xs cursor-pointer">
                     <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
-                    <span>Sahkan &amp; Kunci Konfigurasi Ini</span>
+                    <span>Sahkan &amp; Kunci Sentra</span>
                 </button>
             </div>
         </div>
@@ -341,11 +467,11 @@
                     </span>
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <div>
-                            <span class="text-slate-500 text-[11px]">Radius Jarak (&epsilon;):</span>
+                            <span class="text-slate-500 text-[11px]">Batas Jarak (&epsilon;):</span>
                             <strong id="modal-ringkasan-eps" class="text-slate-900 font-mono block">300 meter</strong>
                         </div>
                         <div>
-                            <span class="text-slate-500 text-[11px]">Kepadatan MinPts:</span>
+                            <span class="text-slate-500 text-[11px]">Minimal Usaha (MinPts):</span>
                             <strong id="modal-ringkasan-minpts" class="text-slate-900 font-mono block">4 unit usaha</strong>
                         </div>
                         <div>
@@ -353,9 +479,12 @@
                             <strong id="modal-ringkasan-klaster" class="text-ampera-800 font-mono block">-</strong>
                         </div>
                         <div>
-                            <span class="text-slate-500 text-[11px]">Silhouette Score:</span>
+                            <span class="text-slate-500 text-[11px]">Mutu Pemisahan (Silhouette):</span>
                             <strong id="modal-ringkasan-silhouette" class="text-emerald-700 font-mono block">-</strong>
                         </div>
+                    </div>
+                    <div id="modal-ringkasan-kelayakan" class="pt-2 border-t border-amber-200/70 text-[11px] font-semibold text-slate-700">
+                        Status Kelayakan: -
                     </div>
                 </div>
 
@@ -369,16 +498,6 @@
                                id="modal-input-nama-konfig" 
                                class="w-full text-xs rounded-xl border border-slate-300 p-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800"
                                placeholder="Contoh: Sentra Pariwisata Resmi Kota Palembang Tahun 2026">
-                    </div>
-
-                    <div>
-                        <label for="modal-input-catatan" class="block font-bold text-slate-700 mb-1">
-                            Catatan &amp; Arahan Kebijakan Pimpinan <span class="text-slate-400 font-normal">(Opsional)</span>:
-                        </label>
-                        <textarea id="modal-input-catatan" 
-                                  rows="2"
-                                  class="w-full text-xs rounded-xl border border-slate-300 p-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800"
-                                  placeholder="Contoh: Prioritaskan penataan kantong parkir pada Sentra Kuliner IB I dan fasilitasi legalitas perizinan pada kawasan rintisan."></textarea>
                     </div>
 
                     <!-- Identitas Pejabat yang Mengesahkan -->
@@ -475,45 +594,254 @@
         window.addEventListener('DOMContentLoaded', inisialisasiPeta);
     }
 
-    // Handler Preset & Slider
+    // Switcher Tab Panel: Rekomendasi Ketentuan vs Pengaturan Manual
+    function pilihModePanel(mode) {
+        const panelRekom = document.getElementById('panel-tab-rekomendasi');
+        const panelManual = document.getElementById('panel-tab-manual');
+        const tabBtnRekom = document.getElementById('tab-btn-rekomendasi');
+        const tabBtnManual = document.getElementById('tab-btn-manual');
+        const btnJalankan = document.getElementById('btn-jalankan-analisis');
+        const subtitle = document.getElementById('subtitle-mode-panel');
+
+        const activeTabCls = ['bg-white', 'text-ampera-900', 'font-bold', 'shadow-xs'];
+        const idleTabCls = ['text-slate-600', 'hover:text-slate-900', 'font-semibold'];
+
+        if (mode === 'manual') {
+            panelRekom.classList.add('hidden');
+            panelRekom.classList.remove('grid');
+            panelManual.classList.remove('hidden');
+            panelManual.classList.add('grid');
+
+            if (btnJalankan) {
+                btnJalankan.classList.remove('hidden');
+                btnJalankan.classList.add('inline-flex');
+            }
+            if (subtitle) subtitle.textContent = 'Sesuaikan batas jarak dan jumlah usaha secara bebas lalu jalankan analisis';
+
+            tabBtnManual.classList.remove(...idleTabCls);
+            tabBtnManual.classList.add(...activeTabCls);
+            tabBtnManual.setAttribute('aria-selected', 'true');
+
+            tabBtnRekom.classList.remove(...activeTabCls);
+            tabBtnRekom.classList.add(...idleTabCls);
+            tabBtnRekom.setAttribute('aria-selected', 'false');
+        } else {
+            panelManual.classList.add('hidden');
+            panelManual.classList.remove('grid');
+            panelRekom.classList.remove('hidden');
+            panelRekom.classList.add('grid');
+
+            if (btnJalankan) {
+                btnJalankan.classList.add('hidden');
+                btnJalankan.classList.remove('inline-flex');
+            }
+            if (subtitle) subtitle.textContent = 'Pilih salah satu ketentuan acuan siap pakai untuk ditampilkan di peta';
+
+            tabBtnRekom.classList.remove(...idleTabCls);
+            tabBtnRekom.classList.add(...activeTabCls);
+            tabBtnRekom.setAttribute('aria-selected', 'true');
+
+            tabBtnManual.classList.remove(...activeTabCls);
+            tabBtnManual.classList.add(...idleTabCls);
+            tabBtnManual.setAttribute('aria-selected', 'false');
+        }
+    }
+
+    // Menyorot kartu rekomendasi yang sesuai dengan parameter aktif
+    function perbaruiSorotanRekomendasi(eps, minPts, cakupan) {
+        const items = [
+            { key: 'ketat', eps: 150, minPts: 5, card: document.getElementById('preset-card-ketat'), badge: document.getElementById('badge-aktif-ketat') },
+            { key: 'seimbang', eps: 250, minPts: 5, card: document.getElementById('preset-card-seimbang'), badge: document.getElementById('badge-aktif-seimbang') },
+            { key: 'maksimal', eps: 300, minPts: 4, card: document.getElementById('preset-card-maksimal'), badge: document.getElementById('badge-aktif-maksimal') },
+        ];
+
+        items.forEach(item => {
+            if (!item.card) return;
+            const isMatch = cakupan === 'buka' && Number(eps) === item.eps && Number(minPts) === item.minPts;
+
+            if (isMatch) {
+                item.card.classList.remove('border-slate-200', 'bg-slate-50/70');
+                item.card.classList.add('border-ampera-800', 'bg-white', 'ring-1', 'ring-ampera-800');
+                if (item.badge) item.badge.classList.remove('hidden');
+            } else {
+                item.card.classList.remove('border-ampera-800', 'bg-white', 'ring-1', 'ring-ampera-800');
+                item.card.classList.add('border-slate-200', 'bg-slate-50/70');
+                if (item.badge) item.badge.classList.add('hidden');
+            }
+        });
+    }
+
+    // Sinkronkan pasangan input angka & slider manual
+    function sinkronkanParameter(inputId, sliderId, nilai, sliderMin, sliderMax) {
+        const inputEl = document.getElementById(inputId);
+        const sliderEl = document.getElementById(sliderId);
+        if (inputEl) inputEl.value = nilai;
+        if (sliderEl) sliderEl.value = Math.min(sliderMax, Math.max(sliderMin, nilai));
+    }
+
+    function normalisasiParameter(inputId, sliderId, minVal, maxVal, sliderMin, sliderMax, fallback) {
+        const inputEl = document.getElementById(inputId);
+        let parsed = inputEl ? Math.round(Number(inputEl.value)) : NaN;
+        if (!Number.isFinite(parsed) || (inputEl && inputEl.value.trim() === '')) {
+            parsed = fallback;
+        }
+        const clamped = Math.min(maxVal, Math.max(minVal, parsed));
+        sinkronkanParameter(inputId, sliderId, clamped, sliderMin, sliderMax);
+        return clamped;
+    }
+
+    // Terapkan 1-klik paket rekomendasi untuk Kepala Bidang
+    function terapkanRekomendasi(eps, minPts, cakupan) {
+        sinkronkanParameter('input-eps-pimpinan', 'slider-eps-pimpinan', eps, 100, 1000);
+        sinkronkanParameter('input-minpts-pimpinan', 'slider-minpts-pimpinan', minPts, 2, 10);
+
+        const radio = document.querySelector(`input[name="cakupan_pimpinan"][value="${cakupan}"]`);
+        if (radio) radio.checked = true;
+
+        perbaruiSorotanRekomendasi(eps, minPts, cakupan);
+        jalankanAnalisisPimpinan();
+    }
+
+    // Handler Preset, Slider, & Input Angka Langsung
     function setEpsPreset(val) {
-        document.getElementById('input-eps-pimpinan').value = val;
-        document.getElementById('label-eps-pimpinan').textContent = `${val} meter`;
+        sinkronkanParameter('input-eps-pimpinan', 'slider-eps-pimpinan', val, 100, 1000);
         jalankanAnalisisPimpinan();
     }
 
     function setMinPtsPreset(val) {
-        document.getElementById('input-minpts-pimpinan').value = val;
-        document.getElementById('label-minpts-pimpinan').textContent = `${val} usaha`;
+        sinkronkanParameter('input-minpts-pimpinan', 'slider-minpts-pimpinan', val, 2, 10);
         jalankanAnalisisPimpinan();
     }
 
-    document.getElementById('input-eps-pimpinan').addEventListener('input', function() {
-        document.getElementById('label-eps-pimpinan').textContent = `${this.value} meter`;
-    });
+    function ikatSinkronisasiSliderDanKetikan(inputId, sliderId, minVal, maxVal, sliderMin, sliderMax, fallback) {
+        const inputEl = document.getElementById(inputId);
+        const sliderEl = document.getElementById(sliderId);
 
-    document.getElementById('input-minpts-pimpinan').addEventListener('input', function() {
-        document.getElementById('label-minpts-pimpinan').textContent = `${this.value} usaha`;
-    });
+        if (sliderEl && inputEl) {
+            sliderEl.addEventListener('input', function() {
+                inputEl.value = this.value;
+            });
+        }
+
+        if (inputEl && sliderEl) {
+            inputEl.addEventListener('input', function() {
+                const parsed = Number(this.value);
+                if (this.value.trim() !== '' && Number.isFinite(parsed)) {
+                    sliderEl.value = Math.min(sliderMax, Math.max(sliderMin, Math.round(parsed)));
+                }
+            });
+
+            inputEl.addEventListener('blur', function() {
+                normalisasiParameter(inputId, sliderId, minVal, maxVal, sliderMin, sliderMax, fallback);
+            });
+
+            inputEl.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    jalankanAnalisisPimpinan();
+                }
+            });
+        }
+    }
+
+    ikatSinkronisasiSliderDanKetikan('input-eps-pimpinan', 'slider-eps-pimpinan', 10, 10000, 100, 1000, 300);
+    ikatSinkronisasiSliderDanKetikan('input-minpts-pimpinan', 'slider-minpts-pimpinan', 2, 50, 2, 10, 4);
 
     document.querySelectorAll('input[name="cakupan_pimpinan"]').forEach(radio => {
         radio.addEventListener('change', jalankanAnalisisPimpinan);
     });
 
+    // Helper klasifikasi status kelayakan dari nilai Silhouette
+    function evaluasiMutuSilhouette(score) {
+        if (score === null || score === undefined || Number.isNaN(Number(score))) {
+            return {
+                text: 'Belum Cukup Kawasan',
+                colorClass: 'text-slate-500',
+                kelayakan: 'Belum cukup sentra terbentuk untuk dihitung mutunya.'
+            };
+        }
+        const s = Number(score);
+        if (s >= 0.50) {
+            return {
+                text: 'Sangat Rapi & Kuat (Ideal Disahkan)',
+                colorClass: 'text-emerald-700 font-semibold',
+                kelayakan: 'Sangat layak disahkan: batas antar-sentra terpisah tegas dan sangat rapi.'
+            };
+        } else if (s >= 0.25) {
+            return {
+                text: 'Cukup Baik (Layak Disahkan)',
+                colorClass: 'text-sky-700 font-semibold',
+                kelayakan: 'Layak disahkan: pembagian kawasan sentra cukup jelas dan seimbang.'
+            };
+        } else if (s >= 0.00) {
+            return {
+                text: 'Cenderung Rapat (Saran 150m–250m)',
+                colorClass: 'text-amber-700 font-semibold',
+                kelayakan: 'Catatan: batas antar-sentra cenderung rapat. Pertimbangkan radius 150m atau 250m (Min. 5 usaha).'
+            };
+        }
+        return {
+            text: 'Tumpang Tindih (Perkecil Jarak)',
+            colorClass: 'text-rose-700 font-semibold',
+            kelayakan: 'Kurang ideal: banyak sentra bertumpuk. Disarankan memilih salah satu rekomendasi 150m–250m.'
+        };
+    }
+
+    // Atur status visual loading di mode Rekomendasi maupun Manual
+    function setStatusLoadingAnalisis(isLoading) {
+        const statusEl = document.getElementById('status-loading-analisis');
+        const btnKunci = document.getElementById('btn-buka-modal-kunci');
+        const btn = document.getElementById('btn-jalankan-analisis');
+        const textBtn = document.getElementById('text-tombol-analisis');
+        const panelRekom = document.getElementById('panel-tab-rekomendasi');
+
+        if (statusEl) {
+            if (isLoading) {
+                statusEl.classList.remove('hidden');
+                statusEl.classList.add('inline-flex');
+            } else {
+                statusEl.classList.add('hidden');
+                statusEl.classList.remove('inline-flex');
+            }
+        }
+
+        if (btn) {
+            btn.disabled = isLoading;
+            btn.classList.toggle('opacity-60', isLoading);
+            btn.classList.toggle('cursor-not-allowed', isLoading);
+        }
+
+        if (btnKunci) {
+            btnKunci.disabled = isLoading;
+            btnKunci.classList.toggle('opacity-60', isLoading);
+            btnKunci.classList.toggle('cursor-not-allowed', isLoading);
+        }
+
+        if (panelRekom) {
+            panelRekom.classList.toggle('pointer-events-none', isLoading);
+            panelRekom.classList.toggle('opacity-75', isLoading);
+        }
+
+        ['badge-aktif-ketat', 'badge-aktif-seimbang', 'badge-aktif-maksimal'].forEach(id => {
+            const badge = document.getElementById(id);
+            if (badge && !badge.classList.contains('hidden')) {
+                badge.textContent = isLoading ? 'Menghitung...' : 'Ditampilkan';
+            }
+        });
+    }
+
     // Panggil Endpoint API simulasi DBSCAN
     function jalankanAnalisisPimpinan() {
-        const epsMeter = parseFloat(document.getElementById('input-eps-pimpinan').value);
-        const minPts = parseInt(document.getElementById('input-minpts-pimpinan').value);
+        const epsMeter = normalisasiParameter('input-eps-pimpinan', 'slider-eps-pimpinan', 10, 10000, 100, 1000, 300);
+        const minPts = normalisasiParameter('input-minpts-pimpinan', 'slider-minpts-pimpinan', 2, 50, 2, 10, 4);
         const cakupanEl = document.querySelector('input[name="cakupan_pimpinan"]:checked');
         const cakupan = cakupanEl ? cakupanEl.value : 'buka';
 
-        const btn = document.getElementById('btn-jalankan-analisis');
-        const textBtn = document.getElementById('text-tombol-analisis');
+        perbaruiSorotanRekomendasi(epsMeter, minPts, cakupan);
+        setStatusLoadingAnalisis(true);
+
         const mapEl = document.getElementById('map-klaster-pimpinan');
         const urlSimulasi = mapEl?.dataset.urlSimulasi || '/api/simulasi-dbscan';
-
-        if (btn) btn.disabled = true;
-        if (textBtn) textBtn.textContent = 'Mengkalkulasi DBSCAN...';
 
         fetch(urlSimulasi, {
             method: 'POST',
@@ -533,8 +861,7 @@
             return res.json();
         })
         .then(res => {
-            if (btn) btn.disabled = false;
-            if (textBtn) textBtn.textContent = 'Jalankan Analisis Spasial';
+            setStatusLoadingAnalisis(false);
 
             if (!res.success) {
                 alert('Peringatan: ' + (res.message || 'Kalkulasi gagal.'));
@@ -545,8 +872,7 @@
             perbaruiTampilanHasil(res);
         })
         .catch(err => {
-            if (btn) btn.disabled = false;
-            if (textBtn) textBtn.textContent = 'Jalankan Analisis Spasial';
+            setStatusLoadingAnalisis(false);
             console.error('Gagal analisis spasial:', err);
             alert('Gagal menjalankan analisis spasial: ' + err.message);
         });
@@ -566,12 +892,34 @@
     function perbaruiTampilanHasil(data) {
         if (!data) return;
 
-        // 1. Update Metrik Ringkasan
+        // 1. Update Metrik Ringkasan & Interpretasi Kebijakan
+        const totalPoints = data.total_points ?? 0;
+        const totalNoise = data.total_noise ?? 0;
+        const totalClustered = Math.max(0, totalPoints - totalNoise);
+        const pctClustered = totalPoints > 0 ? ((totalClustered / totalPoints) * 100).toFixed(1) : '0.0';
+        const pctNoise = totalPoints > 0 ? ((totalNoise / totalPoints) * 100).toFixed(1) : '0.0';
+
         document.getElementById('metric-total-klaster').textContent = `${data.total_clusters ?? 0} Sentra`;
-        document.getElementById('metric-total-noise').textContent = `${data.total_noise ?? 0} Titik`;
-        document.getElementById('metric-silhouette').textContent = (data.silhouette_score !== null && data.silhouette_score !== undefined)
-            ? parseFloat(data.silhouette_score).toFixed(3)
-            : '-';
+        const lblClustered = document.getElementById('label-cakupan-terklaster');
+        if (lblClustered) lblClustered.textContent = `${totalClustered.toLocaleString('id-ID')} usaha masuk sentra (${pctClustered}%)`;
+
+        document.getElementById('metric-total-noise').textContent = `${totalNoise} Titik`;
+        const lblNoise = document.getElementById('label-cakupan-noise');
+        if (lblNoise) lblNoise.textContent = `${pctNoise}% usaha di luar sentra`;
+
+        const silEl = document.getElementById('metric-silhouette');
+        const lblSil = document.getElementById('label-mutu-silhouette');
+        const mutu = evaluasiMutuSilhouette(data.silhouette_score);
+        if (silEl) {
+            silEl.textContent = (data.silhouette_score !== null && data.silhouette_score !== undefined)
+                ? parseFloat(data.silhouette_score).toFixed(3)
+                : '-';
+        }
+        if (lblSil) {
+            lblSil.textContent = mutu.text;
+            lblSil.className = `text-[10.5px] mt-0.5 block ${mutu.colorClass}`;
+        }
+
         document.getElementById('metric-waktu-eksekusi').textContent = `${data.execution_time_ms ?? 0} ms`;
 
         // Bersihkan layer lama
@@ -776,8 +1124,14 @@
         document.getElementById('modal-ringkasan-klaster').textContent = `${hasilTerakhir.total_clusters ?? 0} Sentra`;
         document.getElementById('modal-ringkasan-silhouette').textContent = silText;
 
+        const mutu = evaluasiMutuSilhouette(hasilTerakhir.silhouette_score);
+        const kelayakanEl = document.getElementById('modal-ringkasan-kelayakan');
+        if (kelayakanEl) {
+            kelayakanEl.textContent = mutu.kelayakan;
+            kelayakanEl.className = `pt-2 border-t border-amber-200/70 text-[11px] ${mutu.colorClass}`;
+        }
+
         document.getElementById('modal-input-nama-konfig').value = `Sentra Resmi Dinas Pariwisata Kota Palembang (Eps: ${eps}m, MinPts: ${minpts})`;
-        document.getElementById('modal-input-catatan').value = '';
 
         document.getElementById('modal-kunci-sentra').classList.remove('hidden');
     }
@@ -796,7 +1150,6 @@
         const cakupan = cakupanEl ? cakupanEl.value : 'buka';
 
         const namaKonfig = document.getElementById('modal-input-nama-konfig').value.trim() || `Sentra Resmi Dinas Pariwisata (Eps: ${eps}m, MinPts: ${minpts})`;
-        const catatan = document.getElementById('modal-input-catatan').value.trim();
 
         const btn = document.getElementById('btn-submit-kunci-resmi');
         const textBtn = document.getElementById('text-btn-kunci-resmi');
@@ -816,7 +1169,6 @@
                 parameter_eps: eps,
                 parameter_minpts: minpts,
                 nama_konfigurasi: namaKonfig,
-                catatan_kebijakan: catatan,
                 cakupan_data: cakupan
             })
         })
