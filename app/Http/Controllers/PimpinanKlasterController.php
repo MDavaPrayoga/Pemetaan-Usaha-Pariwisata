@@ -6,21 +6,16 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use App\Models\UsahaPariwisata;
 use App\Models\Kecamatan;
 use App\Models\Kbli;
 use App\Models\KonfigurasiKlaster;
-use App\Models\AnggotaKlaster;
-use App\Services\DbscanService;
+use App\Services\KonfigurasiKlasterService;
 
 class PimpinanKlasterController extends Controller
 {
-    protected DbscanService $dbscanService;
-
-    public function __construct(DbscanService $dbscanService)
+    public function __construct(protected KonfigurasiKlasterService $konfigurasiKlasterService)
     {
-        $this->dbscanService = $dbscanService;
     }
 
     /**
@@ -92,68 +87,22 @@ class PimpinanKlasterController extends Controller
         ]);
 
         $epsMeter = (float) $request->parameter_eps;
-        $epsKm = $epsMeter / 1000.0;
         $minPts = (int) $request->parameter_minpts;
         $cakupan = in_array($request->cakupan_data, ['semua', 'semua_data']) ? 'semua_data' : 'buka_saja';
-
-        // Ambil dataset sesuai cakupan
-        $query = UsahaPariwisata::verified()->with(['kbli', 'kecamatan']);
-        if ($cakupan === 'buka_saja') {
-            $query->buka();
-        }
-
-        $dataset = $query->get()->map(function ($item) {
-            return [
-                'id_usaha' => $item->id_usaha,
-                'nama_usaha' => $item->nama_usaha,
-                'latitude' => (float) $item->latitude,
-                'longitude' => (float) $item->longitude,
-                'judul_kbli' => $item->kbli->judul_kbli ?? '-',
-                'nama_kecamatan' => $item->kecamatan->nama_kecamatan ?? '-',
-            ];
-        })->toArray();
-
-        // Eksekusi algoritma DBSCAN
-        $hasil = $this->dbscanService->run($dataset, $epsKm, $minPts, $epsMeter);
 
         $userId = Auth::user()?->id_user ?? 1;
         $namaKonfig = $request->nama_konfigurasi ?: ('Sentra Resmi Dinas Pariwisata (Eps: ' . (int)$epsMeter . 'm, MinPts: ' . $minPts . ')');
 
-        DB::beginTransaction();
         try {
-            // Nonaktifkan konfigurasi lama
-            KonfigurasiKlaster::where('is_active', true)->update(['is_active' => false]);
-
-            // Simpan konfigurasi baru yang disahkan Pimpinan
-            $konfigurasi = KonfigurasiKlaster::create([
-                'id_user' => $userId,
-                'nama_konfigurasi' => $namaKonfig,
-                'parameter_eps' => $epsMeter,
-                'parameter_minpts' => $minPts,
-                'cakupan_data' => $cakupan,
-                'total_cluster' => $hasil['total_clusters'],
-                'total_noise' => $hasil['total_noise'],
-                'silhouette_score' => $hasil['silhouette_score'],
-                'execution_time_ms' => $hasil['execution_time_ms'],
-                'is_active' => true,
-            ]);
-
-            // Simpan keanggotaan klaster secara massal
-            $batchAnggota = [];
-            foreach ($hasil['points'] as $p) {
-                $batchAnggota[] = [
-                    'id_konfigurasi' => $konfigurasi->id_konfigurasi,
-                    'id_usaha' => $p['id_usaha'],
-                    'cluster_label' => $p['cluster_id'],
-                    'tipe_titik' => in_array($p['tipe_titik'], ['core', 'border', 'noise']) ? $p['tipe_titik'] : 'noise',
-                ];
-            }
-
-            foreach (array_chunk($batchAnggota, 500) as $chunk) {
-                AnggotaKlaster::insert($chunk);
-            }
-
-            DB::commit();
+            $tersimpan = $this->konfigurasiKlasterService->terapkanKonfigurasiResmi(
+                $userId,
+                $namaKonfig,
+                $epsMeter,
+                $minPts,
+                $cakupan
+            );
+            $konfigurasi = $tersimpan['konfigurasi'];
+            $hasil = $tersimpan['hasil'];
 
             return response()->json([
                 'success' => true,
@@ -172,7 +121,6 @@ class PimpinanKlasterController extends Controller
                 ],
             ]);
         } catch (\Throwable $e) {
-            DB::rollBack();
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal mengesahkan konfigurasi klaster: ' . $e->getMessage(),

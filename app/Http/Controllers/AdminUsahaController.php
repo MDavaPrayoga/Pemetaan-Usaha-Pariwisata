@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use App\Models\UsahaPariwisata;
 use App\Models\Kbli;
 use App\Models\Kecamatan;
+use App\Services\KonfigurasiKlasterService;
 use Illuminate\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -19,6 +20,10 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 
 class AdminUsahaController extends Controller
 {
+    public function __construct(protected KonfigurasiKlasterService $konfigurasiKlasterService)
+    {
+    }
+
     /**
      * Menampilkan tabel kelola 2.809 data usaha pariwisata dengan filter terpadu dan pencarian cerdas.
      */
@@ -155,23 +160,14 @@ class AdminUsahaController extends Controller
             'status_operasional.required' => 'Status operasional lapangan wajib dipilih.',
         ]);
 
-        $validated['nama_perusahaan'] = $validated['nama_perusahaan'] ?: $validated['nama_proyek'];
-        $validated['jenis_perusahaan'] = $validated['jenis_perusahaan'] ?: 'Perorangan';
-        $validated['status_penanaman_modal'] = $validated['status_penanaman_modal'] ?: 'PMDN';
-        $validated['jenis_proyek'] = $validated['jenis_proyek'] ?: 'Utama';
+        $validated = $this->lengkapiAtributSpasialDanDefault($validated);
         $validated['sumber_data'] = 'Input Mandiri Administrator Dinas';
-        $validated['tanggal_pengajuan'] = $validated['tanggal_pengajuan'] ?: date('Y-m-d');
 
-        // Tentukan status spasial otomatis berdasarkan kelengkapan koordinat
-        if (!empty($validated['latitude']) && !empty($validated['longitude'])) {
-            $validated['status_spasial'] = 'verified';
-        } else {
-            $validated['status_spasial'] = 'unverified';
-            $validated['latitude'] = null;
-            $validated['longitude'] = null;
+        $usaha = UsahaPariwisata::create($validated);
+
+        if ($usaha->status_spasial === 'verified') {
+            $this->konfigurasiKlasterService->sinkronkanKonfigurasiAktif();
         }
-
-        UsahaPariwisata::create($validated);
 
         return redirect()->route('admin.usaha.index')->with('success', "Tempat usaha '{$validated['nama_proyek']}' berhasil didaftarkan ke sistem.");
     }
@@ -203,12 +199,41 @@ class AdminUsahaController extends Controller
             'status_operasional' => 'required|in:Buka,Tutup Sementara,Tutup Permanen',
         ]);
 
-        $validated['nama_perusahaan'] = $validated['nama_perusahaan'] ?: $validated['nama_proyek'];
-        $validated['jenis_perusahaan'] = $validated['jenis_perusahaan'] ?: ($usaha->jenis_perusahaan ?: 'Perorangan');
-        $validated['status_penanaman_modal'] = $validated['status_penanaman_modal'] ?: ($usaha->status_penanaman_modal ?: 'PMDN');
-        $validated['jenis_proyek'] = $validated['jenis_proyek'] ?: ($usaha->jenis_proyek ?: 'Utama');
+        $validated = $this->lengkapiAtributSpasialDanDefault($validated, $usaha);
 
-        // Tentukan status spasial otomatis berdasarkan kelengkapan koordinat
+        $wasVerified = $usaha->status_spasial === 'verified';
+        $isNowVerified = $validated['status_spasial'] === 'verified';
+        $perubahanSpasialAtauStatus = ($wasVerified || $isNowVerified)
+            && (
+                $wasVerified !== $isNowVerified
+                || (float) $usaha->latitude !== (float) ($validated['latitude'] ?? 0)
+                || (float) $usaha->longitude !== (float) ($validated['longitude'] ?? 0)
+                || $usaha->status_operasional !== $validated['status_operasional']
+            );
+
+        $usaha->update($validated);
+
+        if ($perubahanSpasialAtauStatus) {
+            $this->konfigurasiKlasterService->sinkronkanKonfigurasiAktif();
+        }
+
+        return redirect()->route('admin.usaha.index')->with('success', "Informasi profil usaha '{$usaha->nama_usaha}' berhasil diperbarui.");
+    }
+
+    /**
+     * Melengkapi atribut default dan status spasial (verified/unverified) dari data form usaha.
+     */
+    private function lengkapiAtributSpasialDanDefault(array $validated, ?UsahaPariwisata $existing = null): array
+    {
+        $validated['nama_perusahaan'] = ($validated['nama_perusahaan'] ?? null) ?: $validated['nama_proyek'];
+        $validated['jenis_perusahaan'] = ($validated['jenis_perusahaan'] ?? null) ?: ($existing?->jenis_perusahaan ?: 'Perorangan');
+        $validated['status_penanaman_modal'] = ($validated['status_penanaman_modal'] ?? null) ?: ($existing?->status_penanaman_modal ?: 'PMDN');
+        $validated['jenis_proyek'] = ($validated['jenis_proyek'] ?? null) ?: ($existing?->jenis_proyek ?: 'Utama');
+
+        if ($existing === null) {
+            $validated['tanggal_pengajuan'] = ($validated['tanggal_pengajuan'] ?? null) ?: date('Y-m-d');
+        }
+
         if (!empty($validated['latitude']) && !empty($validated['longitude'])) {
             $validated['status_spasial'] = 'verified';
         } else {
@@ -217,9 +242,7 @@ class AdminUsahaController extends Controller
             $validated['longitude'] = null;
         }
 
-        $usaha->update($validated);
-
-        return redirect()->route('admin.usaha.index')->with('success', "Informasi profil usaha '{$usaha->nama_usaha}' berhasil diperbarui.");
+        return $validated;
     }
 
     /**
@@ -246,6 +269,8 @@ class AdminUsahaController extends Controller
             'status_operasional' => $validated['status_operasional'],
         ]);
 
+        $this->konfigurasiKlasterService->sinkronkanKonfigurasiAktif();
+
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
@@ -271,7 +296,12 @@ class AdminUsahaController extends Controller
     {
         $usaha = UsahaPariwisata::findOrFail($id);
         $nama = $usaha->nama_usaha;
+        $wasVerified = $usaha->status_spasial === 'verified';
         $usaha->delete();
+
+        if ($wasVerified) {
+            $this->konfigurasiKlasterService->sinkronkanKonfigurasiAktif();
+        }
 
         return redirect()->back()->with('success', "Data usaha '{$nama}' berhasil dihapus dari sistem.");
     }
@@ -496,6 +526,10 @@ class AdminUsahaController extends Controller
             ]);
 
             $countTotal++;
+        }
+
+        if ($countVerified > 0) {
+            $this->konfigurasiKlasterService->sinkronkanKonfigurasiAktif();
         }
 
         return redirect()->route('admin.usaha.index')->with('success', "Berhasil mengimpor {$countTotal} data perizinan dari berkas Excel ({$countVerified} berkoordinat GPS terverifikasi, {$countUnverified} antrean belum berkoordinat).");

@@ -7,10 +7,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use App\Models\LaporanUsaha;
 use App\Models\UsahaPariwisata;
+use App\Services\KonfigurasiKlasterService;
 use Illuminate\Database\Eloquent\Builder;
 
 class AdminLaporanController extends Controller
 {
+    public function __construct(protected KonfigurasiKlasterService $konfigurasiKlasterService)
+    {
+    }
     /**
      * Menampilkan daftar antrean laporan pemutakhiran data usaha dari masyarakat.
      */
@@ -77,16 +81,26 @@ class AdminLaporanController extends Controller
         $laporan->tanggal_verifikasi = now();
         $laporan->save();
 
+        $perluSinkronKlaster = false;
+
         // Pemutakhiran otomatis status operasional usaha jika dicentang
         if ($request->boolean('update_status_usaha') && $laporan->usahaPariwisata) {
             $usaha = $laporan->usahaPariwisata;
-            if ($laporan->tipe_laporan === 'tutup_permanen') {
-                $usaha->status_operasional = 'Tutup Permanen';
+            $statusBaru = match ($laporan->tipe_laporan) {
+                'tutup_permanen' => 'Tutup Permanen',
+                'tutup_sementara' => 'Tutup Sementara',
+                default => null,
+            };
+
+            if ($statusBaru !== null && $usaha->status_operasional !== $statusBaru) {
+                $usaha->status_operasional = $statusBaru;
                 $usaha->save();
-            } elseif ($laporan->tipe_laporan === 'tutup_sementara') {
-                $usaha->status_operasional = 'Tutup Sementara';
-                $usaha->save();
+                $perluSinkronKlaster = $usaha->status_spasial === 'verified';
             }
+        }
+
+        if ($perluSinkronKlaster) {
+            $this->konfigurasiKlasterService->sinkronkanKonfigurasiAktif();
         }
 
         return redirect()->route('admin.notifikasi.index')
