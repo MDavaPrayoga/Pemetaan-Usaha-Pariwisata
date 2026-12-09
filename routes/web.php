@@ -82,7 +82,6 @@ Route::middleware(['auth', 'role:pimpinan'])->prefix('pimpinan')->name('pimpinan
 
     // 1. Dashboard Eksekutif & Pemantauan Strategis
     Route::get('/dashboard', [PimpinanDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/laporan/cetak', [PimpinanDashboardController::class, 'cetakLaporan'])->name('laporan.cetak');
 
     // 2. Meja Kerja Penetapan Sentra & Rekomendasi Kebijakan (Klasterisasi Spasial DBSCAN)
     Route::get('/klaster', [PimpinanKlasterController::class, 'index'])->name('klaster.index');

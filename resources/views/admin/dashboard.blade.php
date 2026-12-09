@@ -101,6 +101,45 @@
             grid-template-columns: 5fr 7fr !important;
             gap: 8px !important;
         }
+        /* Mode Hitam-Putih Resmi untuk Dokumen Cetak / PDF */
+        body, main, main *:not(canvas) {
+            color: #000000 !important;
+        }
+        main svg {
+            color: #1e293b !important;
+        }
+        main [class*="bg-emerald-"],
+        main [class*="bg-amber-"],
+        main [class*="bg-rose-"],
+        main [class*="bg-sky-"],
+        main [class*="bg-blue-"],
+        main [class*="bg-ampera-"] {
+            background-color: #ffffff !important;
+        }
+        main [class*="border-emerald-"],
+        main [class*="border-amber-"],
+        main [class*="border-rose-"],
+        main [class*="border-sky-"] {
+            border-color: #cbd5e1 !important;
+        }
+        main .print-badge-pill {
+            border: 1px solid #94a3b8 !important;
+        }
+        main .js-progress-bar {
+            background-color: #334155 !important;
+        }
+        main .print-monochrome-dot {
+            background-color: #1e293b !important;
+        }
+        main .print-donut-dot-verified {
+            background-color: #059669 !important;
+        }
+        main .print-donut-dot-unverified {
+            background-color: #f59e0b !important;
+        }
+        main .print-ttd-placeholder {
+            color: #64748b !important;
+        }
     }
     .print-only, .print-flex, .print-page-break {
         display: none;
@@ -111,35 +150,33 @@
 @section('content')
 
 <!-- Header Surat Resmi Kedinasan (Hanya Muncul Saat Print / PDF) -->
-<div class="print-only mb-3">
-    <div class="flex items-center justify-between pb-2">
+<div class="print-only mb-2">
+    <div class="flex items-center gap-3 pb-1.5">
         <!-- Logo Kiri: Pemkot Palembang (Dimensi Dikunci Agar Tidak Membesar) -->
-        <img src="{{ asset('images/palembang.png') }}" alt="Logo Pemkot Palembang" style="height: 52px; width: auto;" class="object-contain shrink-0">
-        
-        <!-- Identitas Instansi (Tengah) -->
-        <div class="text-center px-4 flex-1">
-            <h1 class="text-[11px] font-bold uppercase tracking-widest text-slate-800 leading-tight">Pemerintah Kota Palembang</h1>
-            <h2 class="text-sm font-extrabold uppercase text-slate-900 tracking-wide mt-0.5 leading-tight">Dinas Pariwisata</h2>
-            <p class="text-[9.5px] text-slate-600 leading-tight mt-0.5">Jl. Gubernur H. A Bastari, 15 Ulu, Kecamatan Seberang Ulu I, Kota Palembang, Sumatera Selatan 30252</p>
-            <p class="text-[8.5px] text-slate-500 mt-0.5">Laman Resmi: pariwisata.palembang.go.id &bull; Pos-el: dinaspariwisatapalembang@gmail.com</p>
-        </div>
+        <img src="{{ asset('images/kotapalembang.png') }}" alt="Logo Pemerintah Kota Palembang" style="height: 68px; width: auto;" class="object-contain shrink-0">
 
-        <!-- Logo Kanan: Charming Palembang (Dimensi Dikunci) -->
-        <img src="{{ asset('images/charmingwarna.png') }}" alt="Logo Charming Palembang" style="height: 38px; width: auto;" class="object-contain shrink-0">
+        <!-- Identitas Instansi -->
+        <div class="text-center flex-1 text-slate-900">
+            <h1 class="text-[12px] font-medium uppercase tracking-wider leading-tight">PEMERINTAH KOTA PALEMBANG</h1>
+            <h2 class="text-[16px] font-extrabold uppercase tracking-wide leading-tight">DINAS PARIWISATA</h2>
+            <p class="text-[9.5px] leading-snug mt-0.5">
+                Jalan Gubernur H.A. Bastari, 15 Ulu, Jakabaring, Palembang, Sumatera Selatan, 30257 /<br>
+                Gedung Mall Pelayanan Publik
+            </p>
+            <p class="text-[9.5px] leading-snug">Telepon/Faksimile : -</p>
+            <p class="text-[9.5px] leading-snug">
+                Laman : <span class="underline">www.charming-palembang.com</span> Pos-el : charmingpalembang@gmail.com
+            </p>
+        </div>
     </div>
-    
+
     <!-- Garis Ganda Kop Surat Kedinasan -->
     <div class="border-t-2 border-slate-900 mt-0.5"></div>
     <div class="border-t border-slate-900 mt-0.5 mb-2"></div>
 
-    <!-- Judul Dokumen Laporan & Metadata Resmi -->
-    <div class="text-center mb-1">
-        <h3 class="text-xs font-black uppercase tracking-wider text-slate-900 underline inline-block">Laporan Eksekutif Pemetaan &amp; Situasi Perizinan Usaha Pariwisata</h3>
-        <div class="flex items-center justify-between text-[9px] text-slate-600 mt-1 px-1">
-            <span>Nomor Dokumen: 556/DISPAR/SPASIAL/{{ date('Y') }}</span>
-            <span>Tanggal Cetak: {{ \Carbon\Carbon::now()->isoFormat('D MMMM Y, HH:mm') }} WIB</span>
-            <span>Sifat: Eksekutif Kedinasan</span>
-        </div>
+    <!-- Judul Dokumen Laporan -->
+    <div class="text-center mb-1.5">
+        <h3 class="text-xs font-black uppercase tracking-wider text-slate-900 underline inline-block">Laporan Pemetaan &amp; Situasi Perizinan Usaha Pariwisata</h3>
     </div>
 </div>
 
@@ -400,7 +437,7 @@
                 <div class="mt-4 space-y-2 text-xs print-donut-legend">
                     <div class="flex items-center justify-between p-2.5 print:p-1.5 rounded-lg bg-emerald-50 border border-emerald-100">
                         <div class="flex items-center space-x-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 print-donut-dot-verified shrink-0"></span>
                             <span class="font-medium text-emerald-950 text-[11px] leading-tight">Terverifikasi (Ada Titik GPS)</span>
                         </div>
                         <div class="font-mono font-bold text-emerald-800 text-[11px] shrink-0 ml-1">
@@ -410,7 +447,7 @@
 
                     <div class="flex items-center justify-between p-2.5 print:p-1.5 rounded-lg bg-amber-50 border border-amber-200">
                         <div class="flex items-center space-x-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 print-donut-dot-unverified shrink-0"></span>
                             <span class="font-medium text-amber-950 text-[11px] leading-tight">Belum Ada Titik (Antrean)</span>
                         </div>
                         <div class="font-mono font-bold text-amber-800 text-[11px] shrink-0 ml-1">
@@ -527,8 +564,8 @@
 <!-- Header Lanjutan Halaman 2 (Hanya Muncul Saat Print / PDF) -->
 <div class="print-only mb-3 pb-1.5 border-b border-slate-300 flex items-center justify-between text-[9.5px] text-slate-600">
     <div class="flex items-center space-x-2">
-        <img src="{{ asset('images/palembang.png') }}" alt="Logo Pemkot" style="height: 20px; width: auto;" class="object-contain shrink-0">
-        <span class="font-bold uppercase tracking-wider text-slate-800">Dinas Pariwisata Kota Palembang &mdash; Laporan Eksekutif Pemetaan Usaha</span>
+        <img src="{{ asset('images/kotapalembang.png') }}" alt="Logo Pemkot" style="height: 20px; width: auto;" class="object-contain shrink-0">
+        <span class="font-bold uppercase tracking-wider text-slate-800">Dinas Pariwisata Kota Palembang &mdash; Laporan Pemetaan &amp; Situasi Perizinan Usaha Pariwisata</span>
     </div>
     <span class="font-bold text-slate-700">Halaman 2 dari 2</span>
 </div>
@@ -691,9 +728,9 @@
     <div class="flex items-center justify-between mb-3">
         <div class="flex items-center space-x-2">
             <h2 class="text-sm font-bold text-slate-900">Pusat Usaha Wisata Resmi Kota Palembang</h2>
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500 print-monochrome-dot"></span>
         </div>
-        <span class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">
+        <span class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full print-badge-pill">
             Acuan Aktif Dinas
         </span>
     </div>
@@ -761,7 +798,7 @@
             <p class="font-bold mt-1">Kepala Dinas Pariwisata Kota Palembang</p>
             
             <!-- Ruang Tanda Tangan & Cap Stempel Resmi -->
-            <div class="h-16 flex items-center justify-center text-slate-300 text-[10px] italic">
+            <div class="h-16 flex items-center justify-center text-slate-300 text-[10px] italic print-ttd-placeholder">
                 (Ruang Cap Stempel &amp; Tanda Tangan)
             </div>
             

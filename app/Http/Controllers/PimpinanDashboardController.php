@@ -6,7 +6,6 @@ use App\Models\UsahaPariwisata;
 use App\Models\Kecamatan;
 use App\Models\Kbli;
 use App\Models\KonfigurasiKlaster;
-use App\Models\AnggotaKlaster;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Builder;
@@ -133,65 +132,6 @@ class PimpinanDashboardController extends Controller
             'chartKbliTutup',
             'konfigurasiAktif'
         ), $insightDashboard));
-    }
-
-    /**
-     * Menampilkan lembar cetak dokumen resmi pengesahan eksekutif A4.
-     */
-    public function cetakLaporan(): View
-    {
-        /** @var \App\Models\User|null $user */
-        $user = Auth::user();
-        $konfigurasiAktif = KonfigurasiKlaster::with('user')
-            ->where('is_active', true)
-            ->latest('id_konfigurasi')
-            ->first();
-
-        $totalUsaha = UsahaPariwisata::count();
-        $totalVerified = UsahaPariwisata::verified()->count();
-        $totalBuka = UsahaPariwisata::verified()->buka()->count();
-
-        $daftarSentra = collect();
-        if ($konfigurasiAktif) {
-            $anggota = AnggotaKlaster::where('id_konfigurasi', $konfigurasiAktif->id_konfigurasi)
-                ->where('cluster_label', '>', 0)
-                ->with(['usahaPariwisata.kecamatan', 'usahaPariwisata.kbli'])
-                ->get();
-
-            $daftarSentra = $anggota->groupBy('cluster_label')->map(function ($items, $clusterId) {
-                $totalAnggota = $items->count();
-                $kecamatanDominan = $items->pluck('usahaPariwisata.kecamatan.nama_kecamatan')
-                    ->filter()
-                    ->countBy()
-                    ->sortDesc()
-                    ->keys()
-                    ->first() ?? 'Kota Palembang';
-
-                $sektorDominan = $items->pluck('usahaPariwisata.kbli.judul_kbli')
-                    ->filter()
-                    ->countBy()
-                    ->sortDesc()
-                    ->keys()
-                    ->first() ?? 'Pariwisata';
-
-                return [
-                    'cluster_id' => $clusterId,
-                    'nama_sentra' => "Sentra {$sektorDominan} {$kecamatanDominan}",
-                    'total_anggota' => $totalAnggota,
-                    'kecamatan_utama' => $kecamatanDominan,
-                    'sektor_utama' => $sektorDominan,
-                ];
-            })->values();
-        }
-
-        return view('pimpinan.cetak_laporan', compact(
-            'user',
-            'konfigurasiAktif',
-            'totalUsaha',
-            'totalVerified',
-            'totalBuka',
-            'daftarSentra'
-        ));
     }
 }
 

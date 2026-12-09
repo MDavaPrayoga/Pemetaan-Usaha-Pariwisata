@@ -331,6 +331,10 @@ class KonfigurasiKlasterSyncTest extends TestCase
             ->assertSee('Ilir Barat I (1)', false)
             ->assertSee('Hotel Bintang tertinggal 25,0%', false)
             ->assertSee('Hotel Bintang (1) paling rentan', false)
+            ->assertSee('kotapalembang.png', false)
+            ->assertSee('Jalan Gubernur H.A. Bastari', false)
+            ->assertSee('Laporan Pemetaan &amp; Situasi Perizinan Usaha Pariwisata', false)
+            ->assertDontSee('Nomor Dokumen:', false)
             ->assertDontSee('~77 Izin Usaha')
             ->assertDontSee('Ilir Barat I (220)')
             ->assertDontSee('Biro Wisata tertinggal 66,9%')
@@ -341,7 +345,10 @@ class KonfigurasiKlasterSyncTest extends TestCase
             ->assertOk()
             ->assertSee('1 dari 1 Kecamatan', false)
             ->assertSee('Hotel Bintang tertinggal 25,0%', false)
-            ->assertSee('Hotel Bintang (1) paling rentan', false);
+            ->assertSee('Hotel Bintang (1) paling rentan', false)
+            ->assertSee('kotapalembang.png', false)
+            ->assertSee('Gedung Mall Pelayanan Publik', false)
+            ->assertDontSee('Nomor Dokumen:', false);
 
         $this->actingAs($this->pimpinan)
             ->get(route('pimpinan.klaster.index'))
