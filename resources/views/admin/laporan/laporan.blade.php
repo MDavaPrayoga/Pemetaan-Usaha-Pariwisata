@@ -127,9 +127,9 @@
 
 </div>
 
-<!-- 4. Bilah Filter & Pencarian Laporan -->
+<!-- 4. Bilah Filter & Pencarian Laporan (Otomatis Live Tanpa Tombol Submit) -->
 <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-    <form action="{{ route('admin.notifikasi.index') }}" method="GET" class="space-y-3">
+    <form id="filter-laporan-form" data-base-url="{{ route('admin.notifikasi.index') }}" action="{{ route('admin.notifikasi.index') }}" method="GET" class="space-y-3">
         
         <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
@@ -148,15 +148,9 @@
             </div>
             
             <div class="flex items-center space-x-2 shrink-0">
-                <button type="submit" 
-                        class="inline-flex items-center space-x-1.5 bg-ampera-800 hover:bg-ampera-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition shadow-xs cursor-pointer">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
-                    <span>Terapkan Filter</span>
-                </button>
                 <a href="{{ route('admin.notifikasi.index') }}" 
-                   class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3.5 rounded-xl border border-slate-200 transition"
+                   id="btn-reset-filter"
+                   class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-4 rounded-xl border border-slate-200 transition"
                    title="Reset Filter ke Awal">
                     Reset
                 </a>
@@ -193,7 +187,7 @@
 </div>
 
 <!-- 5. Tabel Antrean Laporan Pemutakhiran Warga -->
-<div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+<div id="laporan-table-container" class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
     
     <!-- Header Tabel -->
     <div class="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/50">
@@ -964,6 +958,21 @@
             closeModalSetujui();
             closeModalTolak();
             closeModalHapusLaporan();
+        }
+    });
+
+    // Inisialisasi live search & auto-filter dropdown tanpa reload halaman
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('filter-laporan-form');
+        if (typeof window.initLiveTableFilter === 'function' && form) {
+            window.initLiveTableFilter({
+                formId: 'filter-laporan-form',
+                containerId: 'laporan-table-container',
+                inputId: 'cari',
+                dropdownIds: ['status', 'tipe'],
+                resetId: 'btn-reset-filter',
+                baseUrl: form.dataset.baseUrl
+            });
         }
     });
 </script>

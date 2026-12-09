@@ -242,14 +242,6 @@
                         <span class="text-[10px] bg-ampera-900/10 text-ampera-900 font-mono font-bold px-2 py-0.5 rounded-full border border-ampera-900/20">
                             {{ number_format($totalUsahaVerified, 0, ',', '.') }} Titik
                         </span>
-                        <button type="button" 
-                                onclick="document.getElementById('btn-toggle-sidebar').click()" 
-                                title="Sembunyikan panel samping" 
-                                class="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200/80 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </button>
                     </div>
                 </div>
                 
@@ -442,14 +434,6 @@
                     </div>
                     <div class="flex items-center space-x-1.5">
                         <span class="text-[10px] bg-ampera-900/10 text-ampera-900 font-bold px-2 py-0.5 rounded-full border border-ampera-900/20">{{ $daftarKecamatan->count() }} Wilayah</span>
-                        <button type="button" 
-                                onclick="document.getElementById('btn-toggle-sidebar').click()" 
-                                title="Sembunyikan panel samping" 
-                                class="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -1571,6 +1555,17 @@
         const sidebarChoropleth = document.getElementById('sidebar-choropleth');
         const labelToggleSidebar = document.getElementById('label-toggle-sidebar');
 
+        function setSidebarElementVisible(el, visible) {
+            if (!el) return;
+            if (visible) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex', 'md:flex');
+            }
+        }
+
         function perbaruiStatusSidebar() {
             const currentSidebar = activeTab === 'sebaran' ? sidebarSebaran : sidebarChoropleth;
             if (!currentSidebar) return;
@@ -1588,30 +1583,17 @@
             toggleSidebarBtn.addEventListener('click', function() {
                 const currentSidebar = activeTab === 'sebaran' ? sidebarSebaran : sidebarChoropleth;
                 if (currentSidebar) {
-                    if (currentSidebar.classList.contains('hidden')) {
-                        currentSidebar.classList.remove('hidden');
-                        currentSidebar.classList.add('flex');
-                    } else {
-                        currentSidebar.classList.add('hidden');
-                        currentSidebar.classList.remove('flex');
-                    }
+                    const shouldShow = currentSidebar.classList.contains('hidden');
+                    setSidebarElementVisible(currentSidebar, shouldShow);
                 }
                 perbaruiStatusSidebar();
             });
         }
 
         // Set status awal: di layar ponsel tutup panel secara default agar peta langsung tampak
-        if (window.innerWidth >= 768) {
-            if (sidebarSebaran) {
-                sidebarSebaran.classList.remove('hidden');
-                sidebarSebaran.classList.add('flex');
-            }
-        } else {
-            if (sidebarSebaran) {
-                sidebarSebaran.classList.add('hidden');
-                sidebarSebaran.classList.remove('flex');
-            }
-        }
+        const isDesktopViewport = window.innerWidth >= 768;
+        setSidebarElementVisible(sidebarSebaran, isDesktopViewport);
+        setSidebarElementVisible(sidebarChoropleth, isDesktopViewport);
         perbaruiStatusSidebar();
 
         // Pemantau perubahan ukuran layar seketika (rotasi HP & resize responsif tanpa perlu refresh)
@@ -1625,16 +1607,9 @@
                 lastWidth = newWidth;
 
                 if (crossedBreakpoint) {
-                    const cur = activeTab === 'sebaran' ? sidebarSebaran : sidebarChoropleth;
-                    if (cur) {
-                        if (newWidth >= 768) {
-                            cur.classList.remove('hidden');
-                            cur.classList.add('flex');
-                        } else {
-                            cur.classList.add('hidden');
-                            cur.classList.remove('flex');
-                        }
-                    }
+                    const showOnViewport = newWidth >= 768;
+                    setSidebarElementVisible(sidebarSebaran, showOnViewport);
+                    setSidebarElementVisible(sidebarChoropleth, showOnViewport);
                     perbaruiStatusSidebar();
                 }
 
@@ -1647,8 +1622,7 @@
         document.querySelectorAll('.item-kecamatan').forEach(item => {
             item.addEventListener('click', function() {
                 if (window.innerWidth < 768 && sidebarChoropleth) {
-                    sidebarChoropleth.classList.add('hidden');
-                    sidebarChoropleth.classList.remove('flex');
+                    setSidebarElementVisible(sidebarChoropleth, false);
                     perbaruiStatusSidebar();
                 }
 

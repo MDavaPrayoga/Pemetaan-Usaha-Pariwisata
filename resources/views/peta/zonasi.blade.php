@@ -211,7 +211,7 @@
            data-default-cakupan="{{ $cakupanZonasiResmi }}"
            class="hidden md:flex w-full md:w-96 bg-white border-r border-slate-200 flex-col h-full min-h-0 z-40 md:z-20 shrink-0 shadow-xl md:shadow-sm absolute md:relative inset-y-0 left-0 transition-all duration-200">
         
-        <!-- Header Sidebar dengan Tombol Panah Tutup -->
+        <!-- Header Sidebar -->
         <div class="px-4 py-3 border-b border-slate-200/90 bg-white flex items-center justify-between shrink-0">
             <div>
                 <h2 class="text-xs font-bold text-slate-900 tracking-wider uppercase flex items-center space-x-1.5">
@@ -219,14 +219,6 @@
                 </h2>
                 <p class="text-[11px] text-slate-500">Delineasi Kawasan Pusat Usaha & Analisis Aglomerasi</p>
             </div>
-            <button id="btn-collapse-sidebar" 
-                    type="button" 
-                    title="Sembunyikan Panel" 
-                    class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-            </button>
         </div>
 
         <!-- Konten Sidebar Scrollable Mandiri -->
@@ -732,7 +724,6 @@
         // 5. Toggle Buka / Tutup Sidebar Kiri
         const sidebar = document.getElementById('sidebar-zonasi');
         const btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
-        const btnCollapseSidebar = document.getElementById('btn-collapse-sidebar');
         const labelToggleSidebar = document.getElementById('label-toggle-sidebar');
 
         function setSidebarVisible(visible) {
@@ -742,7 +733,7 @@
                 if (labelToggleSidebar) labelToggleSidebar.textContent = 'Tutup Panel';
             } else {
                 sidebar.classList.add('hidden');
-                sidebar.classList.remove('flex');
+                sidebar.classList.remove('flex', 'md:flex');
                 if (labelToggleSidebar) labelToggleSidebar.textContent = 'Buka Panel';
             }
             setTimeout(() => {
@@ -779,12 +770,6 @@
             btnToggleSidebar.addEventListener('click', function () {
                 const isHidden = sidebar.classList.contains('hidden');
                 setSidebarVisible(isHidden);
-            });
-        }
-
-        if (btnCollapseSidebar) {
-            btnCollapseSidebar.addEventListener('click', function () {
-                setSidebarVisible(false);
             });
         }
 

@@ -370,5 +370,23 @@ class KonfigurasiKlasterSyncTest extends TestCase
             ->assertSee('id="panel-kepadatan-lokasi"', false)
             ->assertSee('data-pct="100"', false)
             ->assertSee('Semua Kecamatan (1)', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.usaha.index'))
+            ->assertOk()
+            ->assertDontSee('Terapkan Filter', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.notifikasi.index'))
+            ->assertOk()
+            ->assertSee('id="filter-laporan-form"', false)
+            ->assertSee('id="laporan-table-container"', false)
+            ->assertDontSee('Terapkan Filter', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.pengguna.index'))
+            ->assertOk()
+            ->assertSee('id="filter-pengguna-form"', false)
+            ->assertSee('id="pengguna-table-container"', false);
     }
 }

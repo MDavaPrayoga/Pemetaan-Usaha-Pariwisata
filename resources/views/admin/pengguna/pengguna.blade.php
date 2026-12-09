@@ -122,8 +122,11 @@
     <!-- ========================================================================= -->
     <!-- 4. BILAH FILTER & PENCARIAN AKUN                                          -->
     <!-- ========================================================================= -->
+    <!-- ========================================================================= -->
+    <!-- 4. BAR PENCARIAN & FILTER PENGGUNA (Otomatis Live Tanpa Tombol Submit)    -->
+    <!-- ========================================================================= -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-        <form action="{{ route('admin.pengguna.index') }}" method="GET" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <form id="filter-pengguna-form" data-base-url="{{ route('admin.pengguna.index') }}" action="{{ route('admin.pengguna.index') }}" method="GET" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             
             <!-- Pencarian Teks Bebas -->
             <div class="relative flex-1">
@@ -133,6 +136,7 @@
                     </svg>
                 </div>
                 <input type="text" 
+                       id="cari-pengguna"
                        name="cari" 
                        value="{{ request('cari') }}" 
                        placeholder="Cari berdasarkan nama lengkap atau username..." 
@@ -141,8 +145,8 @@
 
             <!-- Filter Peran (Role) -->
             <div class="w-full sm:w-48">
-                <select name="role" 
-                        onchange="this.form.submit()" 
+                <select id="filter-role-pengguna"
+                        name="role" 
                         class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition cursor-pointer">
                     <option value="">Semua Peran</option>
                     <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
@@ -150,19 +154,14 @@
                 </select>
             </div>
 
-            <!-- Tombol Aksi Filter -->
-            <div class="flex items-center space-x-2">
-                <button type="submit" 
-                        class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer">
-                    Cari
-                </button>
-                @if(request()->hasAny(['cari', 'role']))
-                    <a href="{{ route('admin.pengguna.index') }}" 
-                       class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition cursor-pointer"
-                       title="Reset Filter Pencarian">
-                        Reset
-                    </a>
-                @endif
+            <!-- Tombol Reset Filter -->
+            <div class="flex items-center space-x-2 shrink-0">
+                <a href="{{ route('admin.pengguna.index') }}" 
+                   id="btn-reset-pengguna"
+                   class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition cursor-pointer"
+                   title="Reset Filter Pencarian">
+                    Reset
+                </a>
             </div>
 
         </form>
@@ -171,7 +170,7 @@
     <!-- ========================================================================= -->
     <!-- 5. TABEL DAFTAR AKUN PENGGUNA TERSTRUKTUR                                 -->
     <!-- ========================================================================= -->
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+    <div id="pengguna-table-container" class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
         
         <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
             <div class="flex items-center space-x-2">
@@ -323,7 +322,7 @@
                                     </svg>
                                     <p class="text-xs font-semibold">Tidak ditemukan akun pengguna yang sesuai dengan filter.</p>
                                     @if(request()->hasAny(['cari', 'role']))
-                                        <a href="{{ route('admin.pengguna.index') }}" class="text-[11px] font-bold text-ampera-800 hover:underline">
+                                        <a href="{{ route('admin.pengguna.index') }}" data-live-reset="true" class="text-[11px] font-bold text-ampera-800 hover:underline">
                                             Reset Pencarian
                                         </a>
                                     @endif
@@ -676,6 +675,21 @@
             closeModalTambahPengguna();
             closeModalEditPengguna();
             closeModalHapusPengguna();
+        }
+    });
+
+    // Inisialisasi live search & auto-filter role tanpa reload halaman
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('filter-pengguna-form');
+        if (typeof window.initLiveTableFilter === 'function' && form) {
+            window.initLiveTableFilter({
+                formId: 'filter-pengguna-form',
+                containerId: 'pengguna-table-container',
+                inputId: 'cari-pengguna',
+                dropdownIds: ['filter-role-pengguna'],
+                resetId: 'btn-reset-pengguna',
+                baseUrl: form.dataset.baseUrl
+            });
         }
     });
 </script>

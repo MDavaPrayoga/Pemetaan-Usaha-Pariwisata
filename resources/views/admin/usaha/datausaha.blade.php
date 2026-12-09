@@ -202,16 +202,9 @@
                        class="w-full text-xs rounded-xl border border-slate-300 pr-4 py-2.5 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-slate-50/50">
             </div>
             <div class="flex items-center space-x-2 shrink-0">
-                <button type="submit" 
-                        class="inline-flex items-center space-x-1.5 bg-ampera-800 hover:bg-ampera-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition shadow-xs cursor-pointer">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
-                    <span>Terapkan Filter</span>
-                </button>
                 <a href="{{ route('admin.usaha.index') }}" 
                    id="btn-reset-filter"
-                   class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3.5 rounded-xl border border-slate-200 transition"
+                   class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-4 rounded-xl border border-slate-200 transition"
                    title="Reset Filter ke Awal">
                     Reset
                 </a>
