@@ -57,4 +57,31 @@ class KonfigurasiKlaster extends Model
             'id_usaha'
         )->withPivot('cluster_label', 'tipe_titik');
     }
+
+    /**
+     * Menghitung total titik usaha yang dievaluasi pada konfigurasi ini.
+     */
+    public function getTotalPointsAttribute(): int
+    {
+        if (array_key_exists('anggota_klaster_count', $this->attributes)) {
+            $anggotaCount = (int) $this->attributes['anggota_klaster_count'];
+        } else {
+            $anggotaCount = (int) $this->anggotaKlaster()->count();
+        }
+
+        if ($anggotaCount > 0) {
+            return $anggotaCount;
+        }
+
+        if (((int) $this->total_cluster) > 0 || ((int) $this->total_noise) > 0) {
+            $query = UsahaPariwisata::verified();
+            if ($this->cakupan_data !== 'semua_data') {
+                $query->buka();
+            }
+
+            return (int) $query->count();
+        }
+
+        return 0;
+    }
 }

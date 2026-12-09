@@ -86,14 +86,16 @@
                     <span>Dashboard</span>
                 </a>
 
-                <!-- 2. Data Usaha -->
-                <a href="{{ route('admin.usaha.index') }}" 
-                   class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.usaha.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
-                    <svg class="w-4 h-4 {{ request()->routeIs('admin.usaha.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                    <span>Data Usaha</span>
-                </a>
+                <!-- 2. Data Usaha (Khusus Akses Administrator) -->
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('admin.usaha.index') }}" 
+                       class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.usaha.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.usaha.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                        <span>Data Usaha</span>
+                    </a>
+                @endif
 
                 <!-- 3. Laporan Masuk -->
                 <a href="{{ route('admin.notifikasi.index') }}" 
@@ -236,19 +238,19 @@
                         <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs">
                             @if(isset($laporanTerbaru) && count($laporanTerbaru) > 0)
                                 @foreach($laporanTerbaru as $lap)
-                                    <div class="p-3 hover:bg-slate-50 transition duration-150">
+                                    <a href="{{ route('admin.notifikasi.index') }}" class="block p-3 hover:bg-slate-50 transition duration-150">
                                         <div class="flex items-center justify-between mb-1">
                                             <span class="font-bold text-slate-800">{{ $lap->nama_pelapor ?? 'Masyarakat' }}</span>
-                                            <span class="text-[10px] text-slate-400">{{ date('d M Y, H:i', strtotime($lap->created_at)) }}</span>
+                                            <span class="text-[10px] text-slate-400">{{ $lap->created_at ? $lap->created_at->format('d M Y, H:i') : '-' }}</span>
                                         </div>
                                         <p class="text-[11px] text-slate-600 line-clamp-2">{{ $lap->deskripsi_laporan ?? 'Laporan verifikasi kondisi lapangan.' }}</p>
                                         <div class="mt-1.5 flex items-center justify-between text-[10px]">
-                                            <span class="font-semibold text-ampera-800">{{ $lap->usahaPariwisata->nama_perusahaan ?? 'Tempat Usaha' }}</span>
-                                            <span class="px-2 py-0.5 rounded-full font-semibold {{ $lap->status_laporan === 'menunggu' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">
+                                            <span class="font-semibold text-ampera-800">{{ $lap->usahaPariwisata->nama_usaha ?? $lap->usahaPariwisata->nama_perusahaan ?? 'Tempat Usaha' }}</span>
+                                            <span class="px-2 py-0.5 rounded-full font-semibold {{ $lap->status_laporan === 'menunggu' ? 'bg-amber-100 text-amber-800' : ($lap->status_laporan === 'ditolak' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800') }}">
                                                 {{ ucfirst($lap->status_laporan) }}
                                             </span>
                                         </div>
-                                    </div>
+                                    </a>
                                 @endforeach
                             @else
                                 <div class="p-6 text-center text-slate-400">
@@ -256,6 +258,11 @@
                                     <p class="text-[11px] mt-0.5">Semua masukan dari masyarakat telah diverifikasi.</p>
                                 </div>
                             @endif
+                        </div>
+                        <div class="px-3 py-2 bg-slate-50 border-t border-slate-100 text-center">
+                            <a href="{{ route('admin.notifikasi.index') }}" class="text-[11px] font-bold text-ampera-800 hover:text-ampera-900 hover:underline">
+                                Lihat Semua Laporan Masuk &rarr;
+                            </a>
                         </div>
                     </div>
                 </div>

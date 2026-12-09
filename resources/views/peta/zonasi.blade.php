@@ -850,6 +850,7 @@
             if (textTombol) textTombol.textContent = 'Deteksi Pusat Usaha';
 
             if (!res.success) {
+                bersihkanHasilKlaster(res.message);
                 alert('Peringatan: ' + (res.message || 'Kalkulasi gagal.'));
                 return;
             }
@@ -865,6 +866,46 @@
             console.error('Error DBSCAN:', err);
             alert('Gagal memproses kalkulasi spasial: ' + err.message);
         });
+    }
+
+    /**
+     * Membersihkan peta, KPI, dan daftar sentra jika kombinasi filter menghasilkan dataset kosong
+     */
+    function bersihkanHasilKlaster(pesan) {
+        dataHasilTerakhir = null;
+        if (layerConvexHulls) layerConvexHulls.clearLayers();
+        if (layerCenterPins) layerCenterPins.clearLayers();
+        if (layerCoreMarkers) layerCoreMarkers.clearLayers();
+        if (layerBorderMarkers) layerBorderMarkers.clearLayers();
+        if (layerNoiseMarkers) layerNoiseMarkers.clearLayers();
+        poligonSentraMap = {};
+
+        const setTxt = (id, txt) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = txt;
+        };
+        setTxt('kpi-total-sentra', '0');
+        setTxt('kpi-total-clustered', '0 (0%)');
+        setTxt('kpi-total-noise', '0 (0%)');
+        setTxt('kpi-execution-time', '0 ms');
+        setTxt('badge-total-sentra-list', '0 Kawasan');
+        setTxt('teks-status-acuan', '0 Pusat Usaha Terdeteksi (Dataset Kosong)');
+        setTxt('kpi-silhouette-val', '-');
+
+        const lblSilEl = document.getElementById('kpi-silhouette-label');
+        if (lblSilEl) {
+            lblSilEl.className = 'block text-[10px] font-semibold text-slate-400 truncate';
+            lblSilEl.textContent = pesan || 'Tidak ada data pada kombinasi filter ini';
+        }
+
+        const kontainer = document.getElementById('daftar-sentra-list');
+        if (kontainer) {
+            kontainer.innerHTML = '<div class="text-xs text-slate-400 italic py-3 text-center">Tidak ada data tempat usaha pada kombinasi filter sektor dan kecamatan ini.</div>';
+        }
+
+        if (kepadatanLokasiCtrlZonasi) {
+            kepadatanLokasiCtrlZonasi.refresh();
+        }
     }
 
     /**
@@ -906,10 +947,10 @@
             const sVal = parseFloat(res.silhouette_score);
             valSilEl.textContent = sVal.toFixed(4);
 
-            if (sVal >= 0.51) {
+            if (sVal >= 0.50) {
                 lblSilEl.className = 'block text-[10px] font-bold text-emerald-700 truncate';
                 lblSilEl.textContent = res.silhouette_label || 'Struktur Sangat Kuat';
-            } else if (sVal >= 0.26) {
+            } else if (sVal >= 0.25) {
                 lblSilEl.className = 'block text-[10px] font-bold text-amber-700 truncate';
                 lblSilEl.textContent = res.silhouette_label || 'Struktur Sedang';
             } else {

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 
 class AdminPenggunaController extends Controller
 {
@@ -60,6 +61,10 @@ class AdminPenggunaController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'username' => strtolower(trim((string) $request->username)),
+        ]);
+
         $request->validate([
             'nama_lengkap' => 'required|string|max:100',
             'nip' => 'nullable|string|max:30',
@@ -100,6 +105,10 @@ class AdminPenggunaController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $user = User::findOrFail($id);
+
+        $request->merge([
+            'username' => strtolower(trim((string) $request->username)),
+        ]);
 
         $request->validate([
             'nama_lengkap' => 'required|string|max:100',
@@ -177,8 +186,20 @@ class AdminPenggunaController extends Controller
             }
         }
 
+        // Pengaman 3: Dilarang menghapus akun yang masih memiliki riwayat pengesahan klaster (ON DELETE RESTRICT)
+        if ($user->konfigurasiKlaster()->exists()) {
+            return redirect()->route('admin.pengguna.index')
+                ->with('error', "Tindakan ditolak: Akun '{$user->nama_lengkap}' tercatat pernah mengesahkan konfigurasi sentra di basis data dan harus dipertahankan sebagai jejak audit.");
+        }
+
         $nama = $user->nama_lengkap;
-        $user->delete();
+
+        try {
+            $user->delete();
+        } catch (QueryException $e) {
+            return redirect()->route('admin.pengguna.index')
+                ->with('error', "Tindakan ditolak: Akun '{$nama}' masih terhubung dengan data riwayat sistem lain.");
+        }
 
         return redirect()->route('admin.pengguna.index')
             ->with('success', "Akun pengguna '{$nama}' berhasil dihapus dari sistem.");

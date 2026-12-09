@@ -100,6 +100,7 @@ class PimpinanDashboardController extends Controller
 
         // 5. Standar Acuan Resmi Kawasan Sentra Wisata (DBSCAN Palembang)
         $konfigurasiAktif = KonfigurasiKlaster::with('user')
+            ->withCount('anggotaKlaster')
             ->where('is_active', true)
             ->latest('id_konfigurasi')
             ->first();

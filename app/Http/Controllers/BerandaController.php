@@ -53,18 +53,24 @@ class BerandaController extends Controller
             'data'   => $komposisiKbli->pluck('total')->toArray(),
         ];
 
-        // 4. Tren Pertumbuhan Izin Usaha Pariwisata Tahunan (Grafik Garis / Area Chart)
-        $trenTahunan = DB::table('usaha_pariwisata')
+        // 4. Tren Pertumbuhan Izin Usaha Pariwisata Tahunan (mendukung format tanggal teks lama & ISO YYYY-MM-DD)
+        $tanggalList = DB::table('usaha_pariwisata')
             ->where('status_spasial', 'verified')
-            ->selectRaw("RIGHT(TRIM(tanggal_pengajuan), 4) as tahun, count(*) as total")
             ->whereNotNull('tanggal_pengajuan')
             ->where('tanggal_pengajuan', '!=', '')
-            ->groupBy('tahun')
-            ->orderBy('tahun', 'asc')
-            ->get();
+            ->pluck('tanggal_pengajuan');
 
-        $chartTahunLabels = $trenTahunan->pluck('tahun')->toArray();
-        $chartTahunData = $trenTahunan->pluck('total')->toArray();
+        $jumlahPerTahun = [];
+        foreach ($tanggalList as $tgl) {
+            if (preg_match('/\b((?:19|20)\d{2})\b/', trim((string) $tgl), $match)) {
+                $tahun = $match[1];
+                $jumlahPerTahun[$tahun] = ($jumlahPerTahun[$tahun] ?? 0) + 1;
+            }
+        }
+        ksort($jumlahPerTahun, SORT_NUMERIC);
+
+        $chartTahunLabels = array_map('strval', array_keys($jumlahPerTahun));
+        $chartTahunData = array_values($jumlahPerTahun);
 
         // 5. Data Awal Tabel Ringkas Tempat Usaha (Paginasi 15 Baris)
         $tabelUsaha = UsahaPariwisata::verified()->buka()

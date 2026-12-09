@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Laporan Pemutakhiran Data Warga — Panel Administrator')
-@section('header_title', 'Laporan Masuk Masyarakat')
+@section('topbar-title', 'Laporan Masuk Masyarakat')
 
 @section('content')
 
@@ -54,6 +54,22 @@
             <span class="font-medium">{{ session('info') }}</span>
         </div>
         <button type="button" onclick="this.parentElement.remove()" class="text-blue-500 hover:text-blue-800 font-bold ml-4 cursor-pointer">&times;</button>
+    </div>
+@endif
+
+@if(isset($errors) && $errors->any())
+    <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+        <div class="font-bold flex items-center space-x-1.5 text-rose-900">
+            <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span>Terdapat kesalahan pengisian data:</span>
+        </div>
+        <ul class="list-disc list-inside pl-1 text-[11px] text-rose-700 space-y-0.5">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
     </div>
 @endif
 
@@ -893,6 +909,8 @@
         document.getElementById('setujui-pelapor').textContent = pelapor;
         document.getElementById('setujui-usaha').textContent = usaha;
         document.getElementById('form-setujui-laporan').action = `/admin/notifikasi/${id}/setujui`;
+        const catatanSetujuEl = document.getElementById('catatan_admin_setuju');
+        if (catatanSetujuEl) catatanSetujuEl.value = '';
 
         const boxSync = document.getElementById('box-sync-status');
         const descSync = document.getElementById('sync-desc-text');

@@ -1415,7 +1415,7 @@
         setTimeout(() => {
             if (mapSebaran) {
                 mapSebaran.invalidateSize();
-                if (clusterGroup && clusterGroup.getLayers().length > 0) {
+                if (clusterGroup && typeof clusterGroup.getBounds === 'function' && clusterGroup.getLayers().length > 0) {
                     const bounds = clusterGroup.getBounds();
                     if (bounds && bounds.isValid()) {
                         mapSebaran.fitBounds(bounds, { padding: [30, 30] });

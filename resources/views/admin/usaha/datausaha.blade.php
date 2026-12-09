@@ -155,7 +155,7 @@
         <div>
             <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider block">Koordinat Terverifikasi</span>
             <p class="text-2xl font-extrabold text-emerald-700 mt-1 font-mono">{{ number_format($totalVerified, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-emerald-600 mt-0.5 font-medium">Tampil di peta publik ({{ round(($totalVerified / $totalSemua) * 100, 1) }}%)</p>
+            <p class="text-[11px] text-emerald-600 mt-0.5 font-medium">Tampil di peta publik ({{ $totalSemua > 0 ? round(($totalVerified / $totalSemua) * 100, 1) : 0 }}%)</p>
         </div>
         <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-700">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -170,7 +170,7 @@
         <div>
             <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Belum Ada Titik (Antrean)</span>
             <p class="text-2xl font-extrabold text-amber-700 mt-1 font-mono">{{ number_format($totalUnverified, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-amber-600 mt-0.5 font-medium">Butuh penentuan titik ({{ round(($totalUnverified / $totalSemua) * 100, 1) }}%)</p>
+            <p class="text-[11px] text-amber-600 mt-0.5 font-medium">Butuh penentuan titik ({{ $totalSemua > 0 ? round(($totalUnverified / $totalSemua) * 100, 1) : 0 }}%)</p>
         </div>
         <div class="p-2.5 rounded-lg bg-amber-50 text-amber-700">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -781,6 +781,7 @@
                                 <option value="Persekutuan Komanditer (CV / Commanditaire Vennootschap)">Persekutuan Komanditer (CV)</option>
                                 <option value="Perseroan Terbatas (PT) Perorangan">PT Perorangan</option>
                                 <option value="Koperasi">Koperasi</option>
+                                <option value="Persekutuan dan Perkumpulan">Persekutuan dan Perkumpulan</option>
                                 <option value="Yayasan">Yayasan</option>
                                 <option value="Perusahaan Umum Daerah (Perumda)">Perumda</option>
                                 <option value="Badan Hukum Lainnya">Badan Hukum Lainnya</option>
@@ -1063,6 +1064,7 @@
                                 <option value="Persekutuan Komanditer (CV / Commanditaire Vennootschap)">Persekutuan Komanditer (CV)</option>
                                 <option value="Perseroan Terbatas (PT) Perorangan">PT Perorangan</option>
                                 <option value="Koperasi">Koperasi</option>
+                                <option value="Persekutuan dan Perkumpulan">Persekutuan dan Perkumpulan</option>
                                 <option value="Yayasan">Yayasan</option>
                                 <option value="Perusahaan Umum Daerah (Perumda)">Perumda</option>
                                 <option value="Badan Hukum Lainnya">Badan Hukum Lainnya</option>
@@ -1660,7 +1662,9 @@
     function openMapPicker(btn) {
         const id = btn.dataset.id;
         const nama = btn.dataset.nama || 'Usaha Pariwisata';
-        const alamat = btn.dataset.alamat || 'Alamat belum tercatat';
+        const rawAlamat = (btn.dataset.alamat || '').trim();
+        const isPlaceholderAlamat = rawAlamat === '' || rawAlamat === 'Alamat belum tercatat' || rawAlamat === 'Alamat belum tercatat lengkap';
+        const alamat = isPlaceholderAlamat ? 'Alamat belum tercatat lengkap' : rawAlamat;
         const kec = btn.dataset.kecamatan ? 'Kec. ' + btn.dataset.kecamatan : '';
         const lat = parseFloat(btn.dataset.lat);
         const lng = parseFloat(btn.dataset.lng);
@@ -1672,7 +1676,7 @@
         document.getElementById('picker-status').value = ['Buka', 'Tutup Sementara', 'Tutup Permanen'].includes(status) ? status : 'Buka';
 
         // Reset input pencarian & feedback
-        document.getElementById('picker-search-input').value = alamat !== 'Alamat belum tercatat' ? alamat : '';
+        document.getElementById('picker-search-input').value = isPlaceholderAlamat ? '' : rawAlamat;
         document.getElementById('search-status-feedback').innerHTML = '';
 
         // Set action route form
@@ -1748,6 +1752,8 @@
 
     // Modal Tambah Usaha
     function openModalTambah() {
+        const form = document.getElementById('form-tambah-usaha');
+        if (form) form.reset();
         switchTambahTab(1);
         document.getElementById('modal-tambah-usaha').classList.remove('hidden');
     }
@@ -1877,6 +1883,22 @@
     // Modal UI Konfirmasi Simpan & Perbarui Usaha Kustom
     let targetFormToSubmit = null;
 
+    function validasiFormMultiTab(form, switchTabFn) {
+        if (!form) return false;
+        const firstInvalid = form.querySelector(':invalid');
+        if (firstInvalid) {
+            const pane = firstInvalid.closest('[id$="-pane-1"], [id$="-pane-2"], [id$="-pane-3"]');
+            if (pane && pane.classList.contains('hidden')) {
+                const match = pane.id.match(/-pane-(\d+)$/);
+                if (match && typeof switchTabFn === 'function') {
+                    switchTabFn(parseInt(match[1], 10));
+                }
+            }
+            firstInvalid.focus();
+        }
+        return form.reportValidity();
+    }
+
     function konfirmasiSimpan(tipe) {
         const modal = document.getElementById('modal-confirm-simpan');
         const title = document.getElementById('modal-simpan-title');
@@ -1885,14 +1907,14 @@
 
         if (tipe === 'edit') {
             const form = document.getElementById('form-edit-usaha');
-            if (!form.reportValidity()) return;
+            if (!validasiFormMultiTab(form, switchEditTab)) return;
             targetFormToSubmit = form;
             title.textContent = 'Konfirmasi Perbarui Usaha';
             desc.textContent = 'Apakah Anda yakin ingin menyimpan perubahan data tempat usaha ini ke basis data?';
             btnSubmit.textContent = 'Ya, Perbarui';
         } else if (tipe === 'tambah') {
             const form = document.getElementById('form-tambah-usaha');
-            if (!form.reportValidity()) return;
+            if (!validasiFormMultiTab(form, switchTambahTab)) return;
             targetFormToSubmit = form;
             title.textContent = 'Konfirmasi Simpan Usaha Baru';
             desc.textContent = 'Apakah Anda yakin data tempat usaha baru yang dimasukkan sudah benar dan ingin menyimpannya?';
@@ -1921,15 +1943,23 @@
         }
     }
 
-    // Menutup modal dengan tombol ESC
+    // Menutup modal dengan tombol ESC (prioritaskan dialog konfirmasi teratas)
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
+            const modalSimpan = document.getElementById('modal-confirm-simpan');
+            if (modalSimpan && !modalSimpan.classList.contains('hidden')) {
+                tutupModalSimpan();
+                return;
+            }
+            const modalHapus = document.getElementById('modal-hapus-usaha');
+            if (modalHapus && !modalHapus.classList.contains('hidden')) {
+                tutupModalHapus();
+                return;
+            }
             closeMapPicker();
             closeModalTambah();
             closeModalEdit();
             closeModalDetail();
-            tutupModalHapus();
-            tutupModalSimpan();
         }
     });
 
@@ -2164,7 +2194,7 @@
                                 </td>
                                 <td class="py-3 px-3 text-slate-600 max-w-xs">
                                     <div class="font-semibold text-slate-800 text-[11.5px]">${escapeHtml(u.nama_kecamatan)}</div>
-                                    <div class="text-[11px] text-slate-500 truncate mt-0.5" title="${escapeHtml(u.alamat)}">${escapeHtml(u.alamat)}</div>
+                                    <div class="text-[11px] text-slate-500 truncate mt-0.5" title="${escapeHtml(u.alamat || 'Alamat belum tercatat lengkap')}">${escapeHtml(u.alamat || 'Alamat belum tercatat lengkap')}</div>
                                 </td>
                                 <td class="py-3 px-3 whitespace-nowrap">
                                     ${gpsHtml}
@@ -2187,12 +2217,12 @@
                                                 data-kbli-kode="${escapeHtml(u.kode_kbli)}"
                                                 data-kbli-sektor="${escapeHtml(u.sektor_kbli)}"
                                                 data-kecamatan="${escapeHtml(u.nama_kecamatan)}"
-                                                data-kelurahan="${escapeHtml(u.kelurahan)}"
+                                                data-kelurahan="${escapeHtml(u.kelurahan || '-')}"
                                                 data-skala="${escapeHtml(u.skala_usaha)}"
                                                 data-risiko="${escapeHtml(u.uraian_risiko)}"
-                                                data-alamat="${escapeHtml(u.alamat)}"
+                                                data-alamat="${escapeHtml(u.alamat || 'Alamat belum tercatat lengkap')}"
                                                 data-tki="${escapeHtml(u.tki)}"
-                                                data-tanggal="${escapeHtml(u.tanggal_pengajuan)}"
+                                                data-tanggal="${escapeHtml(u.tanggal_pengajuan || '-')}"
                                                 data-lat="${u.latitude ?? ''}"
                                                 data-lng="${u.longitude ?? ''}"
                                                 data-status-spasial="${u.status_spasial}"
@@ -2217,12 +2247,12 @@
                                                 data-jenis-proyek="${escapeHtml(u.jenis_proyek)}"
                                                 data-kbli="${u.id_kbli}"
                                                 data-kecamatan="${u.id_kecamatan}"
-                                                data-kelurahan="${escapeHtml(u.kelurahan)}"
+                                                data-kelurahan="${escapeHtml(u.kelurahan || '')}"
                                                 data-skala="${escapeHtml(u.skala_usaha)}"
                                                 data-risiko="${escapeHtml(u.uraian_risiko)}"
-                                                data-alamat="${escapeHtml(u.alamat)}"
+                                                data-alamat="${escapeHtml(u.alamat || '')}"
                                                 data-tki="${escapeHtml(u.tki)}"
-                                                data-tanggal="${escapeHtml(u.tanggal_pengajuan)}"
+                                                data-tanggal="${escapeHtml(u.tanggal_pengajuan || '')}"
                                                 data-lat="${u.latitude ?? ''}"
                                                 data-lng="${u.longitude ?? ''}"
                                                 data-status="${escapeHtml(u.status_operasional)}"

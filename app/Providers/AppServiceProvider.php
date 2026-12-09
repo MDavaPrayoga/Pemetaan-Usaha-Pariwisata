@@ -27,9 +27,15 @@ class AppServiceProvider extends ServiceProvider
             $view->with('globalTotalVerified', UsahaPariwisata::verified()->count());
         });
 
-        // Berbagi metrik jumlah laporan menunggu verifikasi ke seluruh layout admin
+        // Berbagi metrik jumlah laporan menunggu verifikasi & daftar laporan terbaru ke seluruh layout admin
         View::composer('layouts.admin', function ($view) {
-            $view->with('totalLaporanMenunggu', LaporanUsaha::menunggu()->count());
+            $view->with([
+                'totalLaporanMenunggu' => LaporanUsaha::menunggu()->count(),
+                'laporanTerbaru' => LaporanUsaha::with('usahaPariwisata')
+                    ->latest('id_laporan')
+                    ->take(5)
+                    ->get(),
+            ]);
         });
     }
 }

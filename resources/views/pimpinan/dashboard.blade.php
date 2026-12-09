@@ -749,7 +749,7 @@
                 <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Standar Kebijakan Resmi:</span>
                 <p class="font-bold text-slate-900 mt-0.5 leading-snug">{{ $konfigurasiAktif->nama_konfigurasi }}</p>
                 <p class="text-[11px] text-slate-500 mt-1">
-                    Disahkan oleh: <strong>{{ $konfigurasiAktif->user->nama_lengkap ?? 'Pimpinan Dinas' }}</strong> pada {{ date('d M Y, H:i', strtotime($konfigurasiAktif->created_at)) }} WIB
+                    Disahkan oleh: <strong>{{ $konfigurasiAktif->user->nama_lengkap ?? 'Pimpinan Dinas' }}</strong> pada {{ $konfigurasiAktif->created_at ? $konfigurasiAktif->created_at->format('d M Y, H:i') : '-' }} WIB
                 </p>
             </div>
 
@@ -768,23 +768,25 @@
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-center">
                     <span class="text-[10px] text-slate-500 block">Silhouette Score:</span>
-                    <strong class="text-blue-700 font-mono text-sm">{{ number_format($konfigurasiAktif->silhouette_score, 3) }}</strong>
+                    <strong class="text-blue-700 font-mono text-sm">{{ $konfigurasiAktif->silhouette_score !== null ? number_format((float) $konfigurasiAktif->silhouette_score, 3) : '-' }}</strong>
                 </div>
             </div>
 
         </div>
 
         @php
-            $totalClustered = $konfigurasiAktif->total_points - $konfigurasiAktif->total_noise;
-            $persenClustered = $konfigurasiAktif->total_points > 0 ? round(($totalClustered / $konfigurasiAktif->total_points) * 100, 1) : 0;
-            $persenNoise = $konfigurasiAktif->total_points > 0 ? round(($konfigurasiAktif->total_noise / $konfigurasiAktif->total_points) * 100, 1) : 0;
+            $totalPoints = max(0, (int) ($konfigurasiAktif->total_points ?? 0));
+            $totalNoise = max(0, (int) ($konfigurasiAktif->total_noise ?? 0));
+            $totalClustered = max(0, $totalPoints - $totalNoise);
+            $persenClustered = $totalPoints > 0 ? round(($totalClustered / $totalPoints) * 100, 1) : 0;
+            $persenNoise = $totalPoints > 0 ? round(($totalNoise / $totalPoints) * 100, 1) : 0;
         @endphp
         <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
             <div>
-                <span>Pesebaran:</span>
+                <span>Persebaran:</span>
                 <strong class="text-emerald-700 font-mono ml-1">{{ number_format($totalClustered, 0, ',', '.') }} Usaha di Dalam Sentra ({{ $persenClustered }}%)</strong>
                 <span class="mx-1">&bull;</span>
-                <strong class="text-slate-700 font-mono">{{ number_format($konfigurasiAktif->total_noise, 0, ',', '.') }} Usaha Mandiri di Luar Sentra ({{ $persenNoise }}%)</strong>
+                <strong class="text-slate-700 font-mono">{{ number_format($totalNoise, 0, ',', '.') }} Usaha Mandiri di Luar Sentra ({{ $persenNoise }}%)</strong>
             </div>
             <div class="flex items-center space-x-4 no-print">
                 <a href="{{ route('pimpinan.klaster.index') }}" class="text-ampera-800 hover:text-ampera-900 font-semibold text-[11px] inline-flex items-center space-x-1">

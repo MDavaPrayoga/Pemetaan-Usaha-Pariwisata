@@ -10,6 +10,7 @@ use App\Models\Kecamatan;
 use App\Services\KonfigurasiKlasterService;
 use Illuminate\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -86,12 +87,12 @@ class AdminUsahaController extends Controller
                         'sektor_kbli' => $usaha->kbli?->sektor_pembina ?? 'Kementerian Pariwisata',
                         'id_kecamatan' => $usaha->id_kecamatan,
                         'nama_kecamatan' => $usaha->kecamatan?->nama_kecamatan ?? '-',
-                        'kelurahan' => $usaha->kelurahan ?: '-',
-                        'alamat' => $usaha->alamat ?: 'Alamat belum tercatat lengkap',
+                        'kelurahan' => $usaha->kelurahan ?? '',
+                        'alamat' => $usaha->alamat ?? '',
                         'skala_usaha' => $usaha->skala_usaha ?: 'Usaha Mikro',
                         'uraian_risiko' => $usaha->uraian_risiko ?: 'Rendah',
                         'tki' => $usaha->tki ?: 0,
-                        'tanggal_pengajuan' => $usaha->tanggal_pengajuan ?: '-',
+                        'tanggal_pengajuan' => $usaha->tanggal_pengajuan ?? '',
                         'latitude' => $usaha->latitude,
                         'longitude' => $usaha->longitude,
                         'status_spasial' => $usaha->status_spasial,
@@ -420,8 +421,11 @@ class AdminUsahaController extends Controller
             $kecamatanMap[strtolower(trim($kec->nama_kecamatan))] = $kec->id_kecamatan;
         }
 
-        $defaultKbliId = Kbli::first()->id_kbli ?? 1;
-        $defaultKecamatanId = Kecamatan::first()->id_kecamatan ?? 1;
+        $defaultKbliId = Kbli::first()?->id_kbli;
+        $defaultKecamatanId = Kecamatan::first()?->id_kecamatan;
+        if (!$defaultKbliId || !$defaultKecamatanId) {
+            return redirect()->back()->with('error', 'Master data KBLI atau Kecamatan masih kosong. Lengkapi master data terlebih dahulu sebelum mengimpor.');
+        }
 
         $countTotal = 0;
         $countVerified = 0;
@@ -440,92 +444,126 @@ class AdminUsahaController extends Controller
             return null;
         };
 
-        // Mulai pembacaan dari baris 1 (setelah header)
-        for ($i = 1; $i < count($rows); $i++) {
-            $row = $rows[$i];
+        $parseKoordinat = function (?string $raw, float $min, float $max): ?float {
+            if ($raw === null) {
+                return null;
+            }
+            $normalized = str_replace(',', '.', trim($raw));
+            if ($normalized === '' || !is_numeric($normalized)) {
+                return null;
+            }
+            $val = (float) $normalized;
+            if (!is_finite($val) || $val == 0.0 || $val < $min || $val > $max) {
+                return null;
+            }
+            return $val;
+        };
 
-            // Abaikan baris kosong total
-            $nonEmptyCells = array_filter($row, function ($val) {
-                return $val !== null && trim((string) $val) !== '';
+        try {
+            DB::transaction(function () use (
+                $rows,
+                $getValue,
+                $parseKoordinat,
+                $kbliMapByCode,
+                $kbliMapByTitle,
+                $kecamatanMap,
+                $defaultKbliId,
+                $defaultKecamatanId,
+                &$countTotal,
+                &$countVerified,
+                &$countUnverified
+            ) {
+                // Mulai pembacaan dari baris 1 (setelah header)
+                for ($i = 1; $i < count($rows); $i++) {
+                    $row = $rows[$i];
+
+                    // Abaikan baris kosong total
+                    $nonEmptyCells = array_filter($row, function ($val) {
+                        return $val !== null && trim((string) $val) !== '';
+                    });
+                    if (empty($nonEmptyCells)) {
+                        continue;
+                    }
+
+                    $nib = mb_substr($getValue($row, ['nib']) ?? '0', 0, 30);
+                    $namaProyek = mb_substr($getValue($row, ['nama_proyek', 'nama_usaha', 'proyek']) ?? 'Usaha Pariwisata Tanpa Nama', 0, 255);
+
+                    // Proteksi data contoh: lewati secara otomatis jika terdeteksi data dummy/contoh lama
+                    if (in_array($nib, ['1234567890123', '9876543210987', '1122334455667']) || str_contains(strtolower($namaProyek), '[contoh]')) {
+                        continue;
+                    }
+
+                    $namaPerusahaan = mb_substr($getValue($row, ['nama_perusahaan', 'perusahaan']) ?? $namaProyek, 0, 255);
+                    $jenisPerusahaan = mb_substr($getValue($row, ['jenis_perusahaan', 'uraian_jenis_perusahaan', 'bentuk_usaha']) ?? 'Perorangan', 0, 100);
+                    $statusModal = mb_substr($getValue($row, ['status_penanaman_modal', 'uraian_status_penanaman_modal', 'penanaman_modal', 'modal']) ?? 'PMDN', 0, 50);
+                    $jenisProyek = mb_substr($getValue($row, ['jenis_proyek', 'uraian_jenis_proyek', 'tipe_proyek']) ?? 'Utama', 0, 50);
+
+                    // Lookup KBLI melalui kode_kbli maupun judul_kbli
+                    $kodeKbli = trim((string) ($getValue($row, ['kode_kbli', 'kbli']) ?? ''));
+                    $judulKbli = strtolower(trim((string) ($getValue($row, ['judul_kbli', 'sektor', 'sektor_kbli']) ?? '')));
+                    $idKbli = $kbliMapByCode[$kodeKbli]
+                        ?? ($kodeKbli !== '' ? ($kbliMapByTitle[strtolower($kodeKbli)] ?? null) : null)
+                        ?? ($judulKbli !== '' ? ($kbliMapByTitle[$judulKbli] ?? null) : null)
+                        ?? $defaultKbliId;
+
+                    // Lookup Kecamatan
+                    $namaKec = strtolower($getValue($row, ['nama_kecamatan', 'kecamatan']) ?? '');
+                    $idKecamatan = $kecamatanMap[$namaKec] ?? $defaultKecamatanId;
+
+                    $kelurahan = mb_substr($getValue($row, ['kelurahan']) ?? '', 0, 100);
+                    $alamat = $getValue($row, ['alamat', 'alamat_lengkap']) ?? '';
+                    $skalaUsaha = mb_substr($getValue($row, ['skala_usaha', 'skala']) ?? 'Usaha Mikro', 0, 50);
+                    $uraianRisiko = mb_substr($getValue($row, ['uraian_risiko', 'risiko']) ?? 'Rendah', 0, 50);
+                    $tki = max(0, (int) ($getValue($row, ['tki', 'tenaga_kerja']) ?? 0));
+                    $tanggalPengajuan = mb_substr($getValue($row, ['tanggal_pengajuan', 'tanggal']) ?? date('Y-m-d'), 0, 50);
+
+                    // Status operasional (hanya 3 status resmi: Buka, Tutup Sementara, Tutup Permanen)
+                    $statusOp = $getValue($row, ['status_operasional', 'status']) ?? 'Buka';
+                    if (!in_array($statusOp, ['Buka', 'Tutup Sementara', 'Tutup Permanen'])) {
+                        $statusOp = 'Buka';
+                    }
+
+                    // Koordinat Spasial (mendukung pemisah desimal titik maupun koma)
+                    $lat = $parseKoordinat($getValue($row, ['latitude', 'lat']), -90.0, 90.0);
+                    $lng = $parseKoordinat($getValue($row, ['longitude', 'long', 'lng']), -180.0, 180.0);
+
+                    if ($lat !== null && $lng !== null) {
+                        $statusSpasial = 'verified';
+                        $countVerified++;
+                    } else {
+                        $statusSpasial = 'unverified';
+                        $lat = null;
+                        $lng = null;
+                        $countUnverified++;
+                    }
+
+                    UsahaPariwisata::create([
+                        'id_kbli' => $idKbli,
+                        'id_kecamatan' => $idKecamatan,
+                        'nib' => $nib ?: '0',
+                        'nama_perusahaan' => $namaPerusahaan,
+                        'jenis_perusahaan' => $jenisPerusahaan,
+                        'status_penanaman_modal' => $statusModal,
+                        'nama_proyek' => $namaProyek,
+                        'jenis_proyek' => $jenisProyek,
+                        'skala_usaha' => $skalaUsaha,
+                        'uraian_risiko' => $uraianRisiko,
+                        'alamat' => $alamat,
+                        'kelurahan' => $kelurahan,
+                        'tki' => $tki,
+                        'tanggal_pengajuan' => $tanggalPengajuan,
+                        'latitude' => $lat,
+                        'longitude' => $lng,
+                        'status_spasial' => $statusSpasial,
+                        'status_operasional' => $statusOp,
+                        'sumber_data' => 'Impor Berkas Excel Administrator',
+                    ]);
+
+                    $countTotal++;
+                }
             });
-            if (empty($nonEmptyCells)) {
-                continue;
-            }
-
-            $nib = $getValue($row, ['nib']) ?? '0';
-            $namaProyek = $getValue($row, ['nama_proyek', 'nama_usaha', 'proyek']) ?? 'Usaha Pariwisata Tanpa Nama';
-
-            // Proteksi data contoh: lewati secara otomatis jika terdeteksi data dummy/contoh lama
-            if (in_array($nib, ['1234567890123', '9876543210987', '1122334455667']) || str_contains(strtolower($namaProyek), '[contoh]')) {
-                continue;
-            }
-
-            $namaPerusahaan = $getValue($row, ['nama_perusahaan', 'perusahaan']) ?? $namaProyek;
-            $jenisPerusahaan = $getValue($row, ['jenis_perusahaan', 'uraian_jenis_perusahaan', 'bentuk_usaha']) ?? 'Perorangan';
-            $statusModal = $getValue($row, ['status_penanaman_modal', 'uraian_status_penanaman_modal', 'penanaman_modal', 'modal']) ?? 'PMDN';
-            $jenisProyek = $getValue($row, ['jenis_proyek', 'uraian_jenis_proyek', 'tipe_proyek']) ?? 'Utama';
-
-            // Lookup KBLI
-            $kodeKbli = $getValue($row, ['kode_kbli', 'kbli']) ?? '';
-            $idKbli = $kbliMapByCode[$kodeKbli] ?? ($kbliMapByTitle[strtolower($kodeKbli)] ?? $defaultKbliId);
-
-            // Lookup Kecamatan
-            $namaKec = strtolower($getValue($row, ['nama_kecamatan', 'kecamatan']) ?? '');
-            $idKecamatan = $kecamatanMap[$namaKec] ?? $defaultKecamatanId;
-
-            $kelurahan = $getValue($row, ['kelurahan']) ?? '';
-            $alamat = $getValue($row, ['alamat', 'alamat_lengkap']) ?? '';
-            $skalaUsaha = $getValue($row, ['skala_usaha', 'skala']) ?? 'Usaha Mikro';
-            $uraianRisiko = $getValue($row, ['uraian_risiko', 'risiko']) ?? 'Rendah';
-            $tki = (int) ($getValue($row, ['tki', 'tenaga_kerja']) ?? 0);
-            $tanggalPengajuan = $getValue($row, ['tanggal_pengajuan', 'tanggal']) ?? date('Y-m-d');
-
-            // Status operasional (hanya 3 status resmi: Buka, Tutup Sementara, Tutup Permanen)
-            $statusOp = $getValue($row, ['status_operasional', 'status']) ?? 'Buka';
-            if (!in_array($statusOp, ['Buka', 'Tutup Sementara', 'Tutup Permanen'])) {
-                $statusOp = 'Buka';
-            }
-
-            // Koordinat Spasial
-            $latRaw = $getValue($row, ['latitude', 'lat']);
-            $lngRaw = $getValue($row, ['longitude', 'long', 'lng']);
-
-            $lat = ($latRaw !== null && is_numeric($latRaw)) ? (float) $latRaw : null;
-            $lng = ($lngRaw !== null && is_numeric($lngRaw)) ? (float) $lngRaw : null;
-
-            if ($lat !== null && $lng !== null && $lat != 0 && $lng != 0) {
-                $statusSpasial = 'verified';
-                $countVerified++;
-            } else {
-                $statusSpasial = 'unverified';
-                $lat = null;
-                $lng = null;
-                $countUnverified++;
-            }
-
-            UsahaPariwisata::create([
-                'id_kbli' => $idKbli,
-                'id_kecamatan' => $idKecamatan,
-                'nib' => $nib ?: '0',
-                'nama_perusahaan' => $namaPerusahaan,
-                'jenis_perusahaan' => $jenisPerusahaan,
-                'status_penanaman_modal' => $statusModal,
-                'nama_proyek' => $namaProyek,
-                'jenis_proyek' => $jenisProyek,
-                'skala_usaha' => $skalaUsaha,
-                'uraian_risiko' => $uraianRisiko,
-                'alamat' => $alamat,
-                'kelurahan' => $kelurahan,
-                'tki' => $tki,
-                'tanggal_pengajuan' => $tanggalPengajuan,
-                'latitude' => $lat,
-                'longitude' => $lng,
-                'status_spasial' => $statusSpasial,
-                'status_operasional' => $statusOp,
-                'sumber_data' => 'Impor Berkas Excel Administrator',
-            ]);
-
-            $countTotal++;
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', 'Proses impor dibatalkan agar data tidak masuk sebagian: ' . $e->getMessage());
         }
 
         if ($countVerified > 0) {

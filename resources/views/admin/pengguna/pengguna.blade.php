@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Kelola Akun Pengguna - WebGIS Pariwisata Palembang')
+@section('topbar-title', 'Kelola Akun Pengguna')
 
 @section('content')
 <div class="space-y-6">

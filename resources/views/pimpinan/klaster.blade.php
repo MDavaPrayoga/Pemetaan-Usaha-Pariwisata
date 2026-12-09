@@ -62,7 +62,7 @@
 
         <!-- Banner Status Terkunci Aktif -->
         <div id="banner-status-aktif" class="p-3 rounded-xl bg-white border border-slate-200 shadow-xs text-xs flex items-center space-x-3 self-start sm:self-auto">
-            <div class="w-8 h-8 rounded-lg {{ $konfigurasiAktif ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }} flex items-center justify-center shrink-0">
+            <div id="icon-status-aktif" class="w-8 h-8 rounded-lg {{ $konfigurasiAktif ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }} flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
@@ -520,6 +520,31 @@
     let layerMarkers = null;
     let centerMarkersMap = {};
     let hasilTerakhir = null;
+    let simulasiAbortCtrl = null;
+
+    function normCakupanParam(val) {
+        return (val === 'semua' || val === 'semua_data') ? 'semua_data' : 'buka_saja';
+    }
+
+    async function parseJsonResponsePimpinan(res) {
+        let data = null;
+        try {
+            data = await res.json();
+        } catch (e) {
+            data = null;
+        }
+        if (!res.ok) {
+            let msg = (data && data.message) ? data.message : ('HTTP ' + res.status);
+            if (data && data.errors && typeof data.errors === 'object') {
+                const firstKey = Object.keys(data.errors)[0];
+                if (firstKey && Array.isArray(data.errors[firstKey]) && data.errors[firstKey][0]) {
+                    msg = data.errors[firstKey][0];
+                }
+            }
+            throw new Error(msg);
+        }
+        return data;
+    }
 
     // Inisialisasi Peta Leaflet
     function inisialisasiPeta() {
@@ -809,11 +834,17 @@
         perbaruiSorotanRekomendasi(epsMeter, minPts, cakupan);
         setStatusLoadingAnalisis(true);
 
+        if (simulasiAbortCtrl) {
+            simulasiAbortCtrl.abort();
+        }
+        simulasiAbortCtrl = new AbortController();
+
         const mapEl = document.getElementById('map-klaster-pimpinan');
         const urlSimulasi = mapEl?.dataset.urlSimulasi || '/api/simulasi-dbscan';
 
         fetch(urlSimulasi, {
             method: 'POST',
+            signal: simulasiAbortCtrl.signal,
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
@@ -825,10 +856,7 @@
                 cakupan_data: cakupan
             })
         })
-        .then(res => {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-        })
+        .then(parseJsonResponsePimpinan)
         .then(res => {
             setStatusLoadingAnalisis(false);
 
@@ -841,6 +869,7 @@
             perbaruiTampilanHasil(res);
         })
         .catch(err => {
+            if (err && err.name === 'AbortError') return;
             setStatusLoadingAnalisis(false);
             console.error('Gagal analisis spasial:', err);
             alert('Gagal menjalankan analisis spasial: ' + err.message);
@@ -1082,14 +1111,28 @@
             return;
         }
 
-        const eps = document.getElementById('input-eps-pimpinan').value;
-        const minpts = document.getElementById('input-minpts-pimpinan').value;
+        const epsInput = normalisasiParameter('input-eps-pimpinan', 'slider-eps-pimpinan', 10, 10000, 100, 1000, 300);
+        const minptsInput = normalisasiParameter('input-minpts-pimpinan', 'slider-minpts-pimpinan', 2, 50, 2, 10, 4);
+        const cakupanEl = document.querySelector('input[name="cakupan_pimpinan"]:checked');
+        const cakupanInput = normCakupanParam(cakupanEl ? cakupanEl.value : 'buka');
+
+        const epsHasil = Number(hasilTerakhir.parameter_eps_meter);
+        const minptsHasil = Number(hasilTerakhir.parameter_minpts);
+        const cakupanHasil = normCakupanParam(hasilTerakhir.cakupan_data);
+
+        if (epsInput !== epsHasil || minptsInput !== minptsHasil || cakupanInput !== cakupanHasil) {
+            alert('Parameter manual telah diubah. Silakan klik tombol "Jalankan Analisis Spasial" terlebih dahulu agar peta dan nilai mutu sesuai sebelum disahkan.');
+            const btnJalankan = document.getElementById('btn-jalankan-analisis');
+            if (btnJalankan) btnJalankan.focus();
+            return;
+        }
+
         const silText = (hasilTerakhir.silhouette_score !== null && hasilTerakhir.silhouette_score !== undefined)
             ? parseFloat(hasilTerakhir.silhouette_score).toFixed(3)
             : '-';
 
-        document.getElementById('modal-ringkasan-eps').textContent = `${eps} meter`;
-        document.getElementById('modal-ringkasan-minpts').textContent = `${minpts} unit usaha`;
+        document.getElementById('modal-ringkasan-eps').textContent = `${epsHasil} meter`;
+        document.getElementById('modal-ringkasan-minpts').textContent = `${minptsHasil} unit usaha`;
         document.getElementById('modal-ringkasan-klaster').textContent = `${hasilTerakhir.total_clusters ?? 0} Sentra`;
         document.getElementById('modal-ringkasan-silhouette').textContent = silText;
 
@@ -1100,7 +1143,7 @@
             kelayakanEl.className = `pt-2 border-t border-amber-200/70 text-[11px] ${mutu.colorClass}`;
         }
 
-        document.getElementById('modal-input-nama-konfig').value = `Sentra Resmi Dinas Pariwisata Kota Palembang (Eps: ${eps}m, MinPts: ${minpts})`;
+        document.getElementById('modal-input-nama-konfig').value = `Sentra Resmi Dinas Pariwisata Kota Palembang (Eps: ${epsHasil}m, MinPts: ${minptsHasil})`;
 
         document.getElementById('modal-kunci-sentra').classList.remove('hidden');
     }
@@ -1113,10 +1156,9 @@
     function eksekusiKunciSentra() {
         if (!hasilTerakhir) return;
 
-        const eps = parseFloat(document.getElementById('input-eps-pimpinan').value);
-        const minpts = parseInt(document.getElementById('input-minpts-pimpinan').value);
-        const cakupanEl = document.querySelector('input[name="cakupan_pimpinan"]:checked');
-        const cakupan = cakupanEl ? cakupanEl.value : 'buka';
+        const eps = Number(hasilTerakhir.parameter_eps_meter);
+        const minpts = Number(hasilTerakhir.parameter_minpts);
+        const cakupan = normCakupanParam(hasilTerakhir.cakupan_data);
 
         const namaKonfig = document.getElementById('modal-input-nama-konfig').value.trim() || `Sentra Resmi Dinas Pariwisata (Eps: ${eps}m, MinPts: ${minpts})`;
 
@@ -1141,10 +1183,7 @@
                 cakupan_data: cakupan
             })
         })
-        .then(res => {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-        })
+        .then(parseJsonResponsePimpinan)
         .then(res => {
             if (btn) btn.disabled = false;
             if (textBtn) textBtn.textContent = 'Sahkan & Kunci Sekarang';
@@ -1166,6 +1205,11 @@
             }
 
             // Update Banner Status Terkunci di Header
+            const iconStatus = document.getElementById('icon-status-aktif');
+            if (iconStatus) {
+                iconStatus.classList.remove('bg-amber-50', 'text-amber-700');
+                iconStatus.classList.add('bg-emerald-50', 'text-emerald-700');
+            }
             const textNamaKonfig = document.getElementById('text-nama-konfig-aktif');
             const textParamKonfig = document.getElementById('text-param-konfig-aktif');
             if (textNamaKonfig) {
@@ -1182,7 +1226,7 @@
             if (btn) btn.disabled = false;
             if (textBtn) textBtn.textContent = 'Sahkan & Kunci Sekarang';
             console.error('Error penguncian sentra:', err);
-            alert('Terjadi kesalahan jaringan saat mengunci sentra: ' + err.message);
+            alert('Gagal mengesahkan sentra: ' + err.message);
         });
     }
 
