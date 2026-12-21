@@ -15,9 +15,6 @@
     <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
     <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 
-    <!-- Chart.js via CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-
     <!-- Tailwind & App Assets via Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -86,13 +83,13 @@
                     <span>Dashboard</span>
                 </a>
 
-                <!-- 2. Penetapan Sentra (DBSCAN) -->
+                <!-- 2. Penetapan Sentra -->
                 <a href="{{ route('pimpinan.klaster.index') }}" 
                    class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('pimpinan.klaster.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('pimpinan.klaster.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                     </svg>
-                    <span>Penetapan Sentra (DBSCAN)</span>
+                    <span>Penetapan Sentra</span>
                 </a>
 
             </nav>
@@ -228,13 +225,13 @@
                 <div class="flex items-center justify-center space-x-3">
                     <button type="button" 
                             onclick="closeModalLogout()" 
-                            class="w-1/2 px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                            class="w-1/2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
                         Batal
                     </button>
                     <form action="{{ route('logout') }}" method="POST" class="w-1/2 m-0 p-0">
                         @csrf
                         <button type="submit" 
-                                class="w-full px-4 py-2 rounded-xl bg-ampera-800 hover:bg-ampera-900 text-white text-xs font-bold transition shadow-xs cursor-pointer">
+                                class="w-full px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-xs cursor-pointer">
                             Ya, Keluar
                         </button>
                     </form>

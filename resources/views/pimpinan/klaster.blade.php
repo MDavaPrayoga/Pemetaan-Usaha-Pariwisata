@@ -1,7 +1,7 @@
 @extends('layouts.pimpinan')
 
-@section('title', 'Penetapan Sentra Pariwisata (DBSCAN) | Dinas Pariwisata Kota Palembang')
-@section('topbar-title', 'Penetapan Sentra (DBSCAN)')
+@section('title', 'Penetapan Sentra | Dinas Pariwisata Kota Palembang')
+@section('topbar-title', 'Penetapan Sentra')
 
 @section('styles')
 <style>
@@ -52,7 +52,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 no-print">
         <div>
             <div class="flex items-center space-x-2.5">
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Penetapan Sentra Pariwisata (DBSCAN)</h1>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Penetapan Sentra</h1>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 uppercase tracking-wider">Akses Pimpinan Dinas</span>
             </div>
             <p class="text-xs text-slate-500 mt-1">
@@ -333,25 +333,64 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         <!-- Kanvas Peta Leaflet (2 Kolom) -->
-        <div class="lg:col-span-2 bg-white p-3 rounded-xl border border-slate-200 shadow-xs relative">
-            <div id="map-klaster-pimpinan" 
-                 data-url-simulasi="{{ route('api.simulasi') }}"
-                 data-url-kunci="{{ route('pimpinan.klaster.kunci') }}"></div>
-            
-            <!-- Legenda Cepat di Sudut Peta -->
-            <div class="absolute bottom-6 left-6 z-20 p-2.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-lg text-[10.5px] space-y-1.5 pointer-events-auto">
-                <span class="font-bold text-slate-800 block">Legenda Layer:</span>
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-ampera-800 border border-white"></span>
-                    <span class="text-slate-600">Pusat Klaster Sentra Wisata</span>
+        <div class="lg:col-span-2 bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2.5">
+            <!-- Bilah Kontrol Peta: Layer, Pusatkan Peta, dan Lokasi Saya -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 text-[11px]">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold cursor-pointer select-none transition">
+                        <input type="checkbox" id="toggle-layer-sentra" checked class="accent-ampera-800 cursor-pointer">
+                        <span>Kawasan Sentra</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold cursor-pointer select-none transition">
+                        <input type="checkbox" id="toggle-layer-titik" checked class="accent-ampera-800 cursor-pointer">
+                        <span>Titik Usaha</span>
+                    </label>
                 </div>
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded bg-blue-500/30 border border-blue-600"></span>
-                    <span class="text-slate-600">Poligon Batas Kawasan (Convex Hull)</span>
+                <div class="flex items-center gap-1.5">
+                    <button type="button"
+                            id="btn-lokasi-saya-pimpinan"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-ampera-800/30 bg-ampera-50 hover:bg-ampera-100 text-ampera-900 font-semibold cursor-pointer transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-6v2m0 16v2M2 12h2m16 0h2" />
+                        </svg>
+                        <span>Lokasi Saya</span>
+                    </button>
+                    <button type="button"
+                            id="btn-recenter-pimpinan"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>Pusatkan Peta</span>
+                    </button>
                 </div>
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-slate-400"></span>
-                    <span class="text-slate-600">Usaha Mandiri (Luar Sentra / Noise)</span>
+            </div>
+
+            <div class="relative">
+                <div id="map-klaster-pimpinan" 
+                     data-url-simulasi="{{ route('api.simulasi') }}"
+                     data-url-kunci="{{ route('pimpinan.klaster.kunci') }}"></div>
+
+                <!-- Panel Floating Kepadatan Lokasi Saat Ini (GPS / Pilih Peta) -->
+                <div id="panel-kepadatan-lokasi-pimpinan"
+                     class="hidden flex-col absolute top-3 left-3 right-3 sm:right-auto sm:w-80 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl overflow-hidden z-30 pointer-events-auto"
+                     style="max-height: calc(100% - 1.5rem);"></div>
+                
+                <!-- Legenda Cepat di Sudut Peta -->
+                <div class="absolute bottom-4 left-4 z-20 p-2.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-lg text-[10.5px] space-y-1.5 pointer-events-auto">
+                    <span class="font-bold text-slate-800 block">Legenda Layer:</span>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full bg-ampera-800 border border-white"></span>
+                        <span class="text-slate-600">Pusat Kawasan Sentra</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded bg-blue-500/30 border border-blue-600"></span>
+                        <span class="text-slate-600">Batas Kawasan Sentra</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full bg-slate-500"></span>
+                        <span class="text-slate-600">Usaha Mandiri (Luar Sentra)</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -521,6 +560,7 @@
     let centerMarkersMap = {};
     let hasilTerakhir = null;
     let simulasiAbortCtrl = null;
+    let kepadatanLokasiCtrlPimpinan = null;
 
     function normCakupanParam(val) {
         return (val === 'semua' || val === 'semua_data') ? 'semua_data' : 'buka_saja';
@@ -566,6 +606,55 @@
         layerConvexHulls = L.layerGroup().addTo(map);
         layerCenterPins = L.layerGroup().addTo(map);
         layerMarkers = L.layerGroup().addTo(map);
+
+        // Pasang kontrol toggle layer, pusatkan peta, dan deteksi lokasi saat ini
+        const toggleSentra = document.getElementById('toggle-layer-sentra');
+        if (toggleSentra) {
+            toggleSentra.addEventListener('change', function () {
+                if (this.checked) {
+                    map.addLayer(layerConvexHulls);
+                    map.addLayer(layerCenterPins);
+                } else {
+                    map.removeLayer(layerConvexHulls);
+                    map.removeLayer(layerCenterPins);
+                }
+            });
+        }
+
+        const toggleTitik = document.getElementById('toggle-layer-titik');
+        if (toggleTitik) {
+            toggleTitik.addEventListener('change', function () {
+                if (this.checked) {
+                    map.addLayer(layerMarkers);
+                } else {
+                    map.removeLayer(layerMarkers);
+                }
+            });
+        }
+
+        const btnRecenter = document.getElementById('btn-recenter-pimpinan');
+        if (btnRecenter) {
+            btnRecenter.addEventListener('click', function () {
+                if (map) {
+                    map.flyTo(PALEMBANG_CENTER, PALEMBANG_ZOOM);
+                }
+            });
+        }
+
+        if (typeof window.createKepadatanLokasiController === 'function') {
+            kepadatanLokasiCtrlPimpinan = window.createKepadatanLokasiController({
+                buttonId: 'btn-lokasi-saya-pimpinan',
+                panelId: 'panel-kepadatan-lokasi-pimpinan',
+                defaultRadius: 500,
+                getMap: () => map,
+                getAllMaps: () => [map],
+                getPoints: () => (hasilTerakhir?.points || []),
+                getClusters: () => (hasilTerakhir?.clusters || null),
+                onSelectPoint: (_idUsaha, lat, lng) => {
+                    if (map) map.flyTo([lat, lng], 17);
+                }
+            });
+        }
 
         setTimeout(() => { map.invalidateSize(); }, 150);
 
@@ -1030,6 +1119,11 @@
 
                 layerMarkers.addLayer(marker);
             });
+        }
+
+        // Perbarui laporan lokasi saat ini jika panel sedang aktif
+        if (kepadatanLokasiCtrlPimpinan && typeof kepadatanLokasiCtrlPimpinan.refresh === 'function') {
+            kepadatanLokasiCtrlPimpinan.refresh();
         }
 
         // 5. Render Daftar Rekomendasi Kebijakan
