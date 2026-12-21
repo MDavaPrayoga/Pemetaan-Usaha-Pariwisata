@@ -15,9 +15,6 @@
     <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
     <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 
-    <!-- Chart.js via CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-
     <!-- Tailwind & App Assets via Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 

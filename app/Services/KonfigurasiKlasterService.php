@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AnggotaKlaster;
 use App\Models\KonfigurasiKlaster;
 use App\Models\UsahaPariwisata;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class KonfigurasiKlasterService
@@ -55,6 +56,27 @@ class KonfigurasiKlasterService
      * @return array<string, array<string, mixed>>
      */
     public function hitungPaketRekomendasi(): array
+    {
+        // Buat tanda tangan ringan dari tabel usaha aktif agar cache otomatis ter-refresh saat data berubah
+        $sig = UsahaPariwisata::verified()->buka()
+            ->selectRaw("COUNT(*) as cnt, COALESCE(MAX(updated_at), '') as max_upd, COALESCE(SUM(id_usaha), 0) as sum_id")
+            ->first();
+        $cacheKey = 'dbscan.paket_rekomendasi.v1.' . md5(($sig->cnt ?? 0) . '|' . ($sig->max_upd ?? '') . '|' . ($sig->sum_id ?? 0));
+
+        // Gunakan file cache (atau array saat testing) agar tidak bergantung pada tabel database `cache`
+        $storeName = app()->environment('testing') ? 'array' : 'file';
+
+        return Cache::store($storeName)->remember($cacheKey, now()->addHours(24), function () {
+            return $this->hitungPaketRekomendasiTanpaCache();
+        });
+    }
+
+    /**
+     * Komputasi langsung 3 paket rekomendasi Pimpinan dari data usaha aktif terkini.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    protected function hitungPaketRekomendasiTanpaCache(): array
     {
         $datasetBuka = $this->bangunDataset('buka_saja');
         $totalAktif = count($datasetBuka);

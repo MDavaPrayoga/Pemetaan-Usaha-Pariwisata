@@ -30,7 +30,7 @@ class DbscanService
     /**
      * Versi cepat Haversine dengan koordinat yang sudah dalam format radian.
      */
-    protected function fastHaversine(float $rLat1, float $rLon1, float $rLat2, float $rLon2): float
+    protected function fastHaversineCos(float $rLat1, float $rLon1, float $cosLat1, float $rLat2, float $rLon2, float $cosLat2): float
     {
         $dLat = $rLat2 - $rLat1;
         $dLon = $rLon2 - $rLon1;
@@ -38,7 +38,10 @@ class DbscanService
         $sinDLat = sin($dLat * 0.5);
         $sinDLon = sin($dLon * 0.5);
 
-        $a = $sinDLat * $sinDLat + cos($rLat1) * cos($rLat2) * $sinDLon * $sinDLon;
+        $a = $sinDLat * $sinDLat + $cosLat1 * $cosLat2 * $sinDLon * $sinDLon;
+        if ($a > 1.0) {
+            $a = 1.0;
+        }
 
         return 12742.0 * atan2(sqrt($a), sqrt(1.0 - $a));
     }
@@ -117,45 +120,64 @@ class DbscanService
             return null;
         }
 
-        $totalSilhouette = 0.0;
+        // Pra-ekstrak koordinat radian, cos(lat), dan label klaster ke array datar
+        $cIds = [];
+        $rLats = [];
+        $rLons = [];
+        $cosLats = [];
+        for ($i = 0; $i < $totalPoints; $i++) {
+            $p = $clusteredPoints[$i];
+            $cIds[$i] = $p['cluster_id'];
+            $rLats[$i] = $p['rad_lat'];
+            $rLons[$i] = $p['rad_lon'];
+            $cosLats[$i] = $p['cos_lat'] ?? cos($p['rad_lat']);
+        }
+
+        // Gunakan simetri jarak Haversine d(i, j) == d(j, i) agar kalkulasi trigonometri berkurang separuh
+        $sumSame = array_fill(0, $totalPoints, 0.0);
+        $cntSame = array_fill(0, $totalPoints, 0);
+        $sumOther = array_fill(0, $totalPoints, []);
+        $cntOther = array_fill(0, $totalPoints, []);
 
         for ($i = 0; $i < $totalPoints; $i++) {
-            $pi = $clusteredPoints[$i];
-            $cI = $pi['cluster_id'];
+            $cI = $cIds[$i];
+            $latI = $rLats[$i];
+            $lonI = $rLons[$i];
+            $cosI = $cosLats[$i];
 
-            $distSame = 0.0;
-            $countSame = 0;
-            $distOther = []; // cId => ['sum' => float, 'cnt' => int]
+            for ($j = $i + 1; $j < $totalPoints; $j++) {
+                $dLat = $rLats[$j] - $latI;
+                $dLon = $rLons[$j] - $lonI;
+                $sinDLat = sin($dLat * 0.5);
+                $sinDLon = sin($dLon * 0.5);
+                $a = $sinDLat * $sinDLat + $cosI * $cosLats[$j] * $sinDLon * $sinDLon;
+                if ($a > 1.0) {
+                    $a = 1.0;
+                }
+                $dist = 12742.0 * atan2(sqrt($a), sqrt(1.0 - $a));
 
-            $rLatI = $pi['rad_lat'];
-            $rLonI = $pi['rad_lon'];
-
-            for ($j = 0; $j < $totalPoints; $j++) {
-                if ($i === $j) continue;
-                $pj = $clusteredPoints[$j];
-
-                $dist = $this->fastHaversine($rLatI, $rLonI, $pj['rad_lat'], $pj['rad_lon']);
-
-                if ($pj['cluster_id'] === $cI) {
-                    $distSame += $dist;
-                    $countSame++;
+                $cJ = $cIds[$j];
+                if ($cJ === $cI) {
+                    $sumSame[$i] += $dist;
+                    $cntSame[$i]++;
+                    $sumSame[$j] += $dist;
+                    $cntSame[$j]++;
                 } else {
-                    $otherC = $pj['cluster_id'];
-                    if (!isset($distOther[$otherC])) {
-                        $distOther[$otherC] = ['sum' => 0.0, 'cnt' => 0];
-                    }
-                    $distOther[$otherC]['sum'] += $dist;
-                    $distOther[$otherC]['cnt']++;
+                    $sumOther[$i][$cJ] = ($sumOther[$i][$cJ] ?? 0.0) + $dist;
+                    $cntOther[$i][$cJ] = ($cntOther[$i][$cJ] ?? 0) + 1;
+                    $sumOther[$j][$cI] = ($sumOther[$j][$cI] ?? 0.0) + $dist;
+                    $cntOther[$j][$cI] = ($cntOther[$j][$cI] ?? 0) + 1;
                 }
             }
+        }
 
-            // a(i): jarak rata-rata ke titik lain dalam klaster yang sama
-            $a_i = $countSame > 0 ? ($distSame / $countSame) : 0.0;
+        $totalSilhouette = 0.0;
+        for ($i = 0; $i < $totalPoints; $i++) {
+            $a_i = $cntSame[$i] > 0 ? ($sumSame[$i] / $cntSame[$i]) : 0.0;
 
-            // b(i): jarak rata-rata terpendek ke titik-titik di klaster tetangga terdekat
             $b_i = INF;
-            foreach ($distOther as $oc => $stats) {
-                $avgDist = $stats['sum'] / $stats['cnt'];
+            foreach ($sumOther[$i] as $oc => $sumDist) {
+                $avgDist = $sumDist / $cntOther[$i][$oc];
                 if ($avgDist < $b_i) {
                     $b_i = $avgDist;
                 }
@@ -165,9 +187,7 @@ class DbscanService
             }
 
             $maxAB = max($a_i, $b_i);
-            $s_i = $maxAB > 0 ? (($b_i - $a_i) / $maxAB) : 0.0;
-
-            $totalSilhouette += $s_i;
+            $totalSilhouette += $maxAB > 0 ? (($b_i - $a_i) / $maxAB) : 0.0;
         }
 
         return round($totalSilhouette / $totalPoints, 4);
@@ -199,11 +219,25 @@ class DbscanService
     protected function regionQueryFast(int $targetIdx, array &$dataset, float $epsKm): array
     {
         $neighbors = [];
-        $tLat = $dataset[$targetIdx]['rad_lat'];
-        $tLon = $dataset[$targetIdx]['rad_lon'];
+        $target = $dataset[$targetIdx];
+        $tLat = $target['rad_lat'];
+        $tLon = $target['rad_lon'];
+        $tCos = $target['cos_lat'];
 
-        foreach ($dataset as $idx => $point) {
-            $dist = $this->fastHaversine($tLat, $tLon, $point['rad_lat'], $point['rad_lon']);
+        // Penyaring bounding box konservatif (dalam radian) untuk melewati titik yang pasti di luar radius eps
+        $dLatLimit = ($epsKm / self::EARTH_RADIUS_KM) * 1.02;
+        $dLonLimit = $dLatLimit / max(0.01, $tCos);
+        $totalPoints = count($dataset);
+
+        for ($idx = 0; $idx < $totalPoints; $idx++) {
+            $point = $dataset[$idx];
+            if (abs($point['rad_lat'] - $tLat) > $dLatLimit) {
+                continue;
+            }
+            if (abs($point['rad_lon'] - $tLon) > $dLonLimit) {
+                continue;
+            }
+            $dist = $this->fastHaversineCos($tLat, $tLon, $tCos, $point['rad_lat'], $point['rad_lon'], $point['cos_lat']);
             if ($dist <= $epsKm) {
                 $neighbors[] = $idx;
             }
@@ -249,10 +283,12 @@ class DbscanService
             ];
         }
 
-        // Pra-konversi seluruh koordinat ke radian untuk mempercepat komputasi Haversine
+        // Pra-konversi seluruh koordinat ke radian dan cos(lat) untuk mempercepat komputasi Haversine
         for ($i = 0; $i < $totalPoints; $i++) {
-            $dataset[$i]['rad_lat'] = deg2rad((float) $dataset[$i]['latitude']);
+            $rLat = deg2rad((float) $dataset[$i]['latitude']);
+            $dataset[$i]['rad_lat'] = $rLat;
             $dataset[$i]['rad_lon'] = deg2rad((float) $dataset[$i]['longitude']);
+            $dataset[$i]['cos_lat'] = cos($rLat);
         }
 
         $visited = array_fill(0, $totalPoints, false);
@@ -299,7 +335,10 @@ class DbscanService
 
         for ($i = 0; $i < $totalPoints; $i++) {
             $pointData = $dataset[$i];
-            unset($pointData['rad_lat'], $pointData['rad_lon']); // Bersihkan atribut internal radian
+            $rLat = $pointData['rad_lat'];
+            $rLon = $pointData['rad_lon'];
+            $cosLat = $pointData['cos_lat'];
+            unset($pointData['rad_lat'], $pointData['rad_lon'], $pointData['cos_lat']); // Bersihkan atribut internal
 
             $pointData['cluster_id'] = $labels[$i];
             $pointData['tipe_titik'] = $pointTypes[$i];
@@ -314,8 +353,9 @@ class DbscanService
 
                 $clusteredPointsForSilhouette[] = [
                     'cluster_id' => $cId,
-                    'rad_lat' => deg2rad((float) $pointData['latitude']),
-                    'rad_lon' => deg2rad((float) $pointData['longitude']),
+                    'rad_lat' => $rLat,
+                    'rad_lon' => $rLon,
+                    'cos_lat' => $cosLat,
                 ];
             }
         }

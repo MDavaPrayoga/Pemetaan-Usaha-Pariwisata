@@ -27,37 +27,11 @@ class PimpinanKlasterController extends Controller
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
-        // Data Seluruh Titik Usaha Terverifikasi (1.421 titik)
-        $daftarTitikUsaha = UsahaPariwisata::verified()
-            ->with(['kbli', 'kecamatan'])
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'id_usaha' => $item->id_usaha,
-                    'nib' => $item->nib,
-                    'nama_usaha' => $item->nama_usaha,
-                    'latitude' => (float) $item->latitude,
-                    'longitude' => (float) $item->longitude,
-                    'status_operasional' => $item->status_operasional,
-                    'id_kbli' => $item->id_kbli,
-                    'judul_kbli' => $item->kbli->judul_kbli ?? '-',
-                    'id_kecamatan' => $item->id_kecamatan,
-                    'nama_kecamatan' => $item->kecamatan->nama_kecamatan ?? '-',
-                    'skala_usaha' => $item->skala_usaha ?: 'Tidak Tercatat',
-                ];
-            });
-
         // Konfigurasi Aktif yang Saat Ini Terkunci
         $konfigurasiAktif = KonfigurasiKlaster::with('user')
             ->where('is_active', true)
             ->latest('id_konfigurasi')
             ->first();
-
-        // Riwayat Konfigurasi Sebelumnya
-        $riwayatKonfigurasi = KonfigurasiKlaster::with('user')
-            ->latest('id_konfigurasi')
-            ->take(5)
-            ->get();
 
         // Master Data Pendukung & Ringkasan Rekomendasi Live
         $daftarKbli = Kbli::orderBy('judul_kbli', 'asc')->get();
@@ -66,9 +40,7 @@ class PimpinanKlasterController extends Controller
 
         return view('pimpinan.klaster', compact(
             'user',
-            'daftarTitikUsaha',
             'konfigurasiAktif',
-            'riwayatKonfigurasi',
             'daftarKbli',
             'daftarKecamatan',
             'paketRekomendasi'

@@ -23,3 +23,33 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Pastikan tipe MIME dikenali untuk GeoJSON dan WebP
+<IfModule mod_mime.c>
+    AddType application/geo+json .geojson
+    AddType image/webp .webp
+</IfModule>
+
+# Kompresi Gzip otomatis untuk memperkecil ukuran transfer aset & peta GeoJSON
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+    AddOutputFilterByType DEFLATE application/javascript text/javascript
+    AddOutputFilterByType DEFLATE application/json application/geo+json
+    AddOutputFilterByType DEFLATE image/svg+xml application/xml font/woff2
+</IfModule>
+
+# Cache browser untuk aset statis agar pengunjung tidak mengunduh ulang
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType application/geo+json "access plus 1 week"
+</IfModule>

@@ -38,49 +38,13 @@ class PetaController extends Controller
             $q->verified();
         }])->orderBy('nama_kecamatan', 'asc')->get();
 
-        $totalUsahaVerified = UsahaPariwisata::verified()->count();
-        $totalUsahaBuka = UsahaPariwisata::verified()->buka()->count();
-        $totalUsahaTutupPermanen = UsahaPariwisata::verified()->tutupPermanen()->count();
-        $totalUsahaTutupSementara = UsahaPariwisata::verified()->tutupSementara()->count();
-        $totalUsahaTutup = $totalUsahaTutupPermanen + $totalUsahaTutupSementara;
-
-        // Hitung statistik lengkap per kecamatan untuk peta tematik choropleth
-        $statistikKecamatan = Kecamatan::with(['usahaPariwisata' => function($q) {
-            $q->verified()->with('kbli');
-        }])->get()->map(function ($kec) use ($totalUsahaVerified) {
-            $verified = $kec->usahaPariwisata;
-            $total = $verified->count();
-            $buka = $verified->where('status_operasional', 'Buka')->count();
-            $tutupPermanen = $verified->where('status_operasional', 'Tutup Permanen')->count();
-            $tutupSementara = $verified->where('status_operasional', 'Tutup Sementara')->count();
-            
-            // Komposisi sektor usaha
-            $sektorCounts = [];
-            foreach ($verified as $item) {
-                $judulKbli = $item->kbli->judul_kbli ?? 'Lainnya';
-                $sektorCounts[$judulKbli] = ($sektorCounts[$judulKbli] ?? 0) + 1;
-            }
-            arsort($sektorCounts);
-
-            return [
-                'id_kecamatan' => $kec->id_kecamatan,
-                'nama_kecamatan' => $kec->nama_kecamatan,
-                'total' => $total,
-                'persentase' => $totalUsahaVerified > 0 ? round(($total / $totalUsahaVerified) * 100, 1) : 0,
-                'buka' => $buka,
-                'tutup_permanen' => $tutupPermanen,
-                'tutup_sementara' => $tutupSementara,
-                'tutup' => $tutupPermanen + $tutupSementara,
-                'sektor' => $sektorCounts,
-            ];
-        })->keyBy('id_kecamatan');
-
         // Parameter pencarian awal dari URL
         $initialQuery = (string) ($request->input('q') ?: $request->input('cari', ''));
         $initialKecamatan = (string) $request->input('kecamatan', '');
         $initialKbli = (string) $request->input('kbli', '');
         $initialStatus = (string) $request->input('status', 'all');
-        // Seluruh 1.421 titik usaha terverifikasi geospasial
+
+        // Muat titik usaha terverifikasi satu kali, lalu hitung seluruh statistik & agregasi kecamatan di memori
         $daftarTitikUsaha = UsahaPariwisata::verified()->with(['kbli', 'kecamatan'])->get()->map(function ($item) {
             return [
                 'id_usaha' => $item->id_usaha,
@@ -102,6 +66,41 @@ class PetaController extends Controller
                 'status_spasial' => $item->status_spasial,
             ];
         });
+
+        $totalUsahaVerified = $daftarTitikUsaha->count();
+        $totalUsahaBuka = $daftarTitikUsaha->where('status_operasional', 'Buka')->count();
+        $totalUsahaTutupPermanen = $daftarTitikUsaha->where('status_operasional', 'Tutup Permanen')->count();
+        $totalUsahaTutupSementara = $daftarTitikUsaha->where('status_operasional', 'Tutup Sementara')->count();
+        $totalUsahaTutup = $totalUsahaTutupPermanen + $totalUsahaTutupSementara;
+
+        // Kelompokkan statistik lengkap per kecamatan untuk peta tematik choropleth tanpa query ulang
+        $titikPerKecamatan = $daftarTitikUsaha->groupBy('id_kecamatan');
+        $statistikKecamatan = $daftarKecamatan->map(function ($kec) use ($titikPerKecamatan, $totalUsahaVerified) {
+            $verified = $titikPerKecamatan->get($kec->id_kecamatan, collect());
+            $total = $verified->count();
+            $buka = $verified->where('status_operasional', 'Buka')->count();
+            $tutupPermanen = $verified->where('status_operasional', 'Tutup Permanen')->count();
+            $tutupSementara = $verified->where('status_operasional', 'Tutup Sementara')->count();
+
+            $sektorCounts = [];
+            foreach ($verified as $item) {
+                $judulKbli = $item['judul_kbli'] !== '-' ? $item['judul_kbli'] : 'Lainnya';
+                $sektorCounts[$judulKbli] = ($sektorCounts[$judulKbli] ?? 0) + 1;
+            }
+            arsort($sektorCounts);
+
+            return [
+                'id_kecamatan' => $kec->id_kecamatan,
+                'nama_kecamatan' => $kec->nama_kecamatan,
+                'total' => $total,
+                'persentase' => $totalUsahaVerified > 0 ? round(($total / $totalUsahaVerified) * 100, 1) : 0,
+                'buka' => $buka,
+                'tutup_permanen' => $tutupPermanen,
+                'tutup_sementara' => $tutupSementara,
+                'tutup' => $tutupPermanen + $tutupSementara,
+                'sektor' => $sektorCounts,
+            ];
+        })->keyBy('id_kecamatan');
 
         return view('peta.sebaran', compact(
             'daftarKbli',
@@ -128,9 +127,7 @@ class PetaController extends Controller
         $daftarKbli = Kbli::orderBy('judul_kbli', 'asc')->get();
         $daftarKecamatan = Kecamatan::orderBy('nama_kecamatan', 'asc')->get();
 
-        $konfigurasiAktif = KonfigurasiKlaster::where('is_active', true)
-            ->with(['anggotaKlaster.usahaPariwisata.kbli', 'anggotaKlaster.usahaPariwisata.kecamatan'])
-            ->first();
+        $konfigurasiAktif = KonfigurasiKlaster::where('is_active', true)->first();
 
         $totalUsahaVerified = UsahaPariwisata::verified()->count();
         $totalUsahaBuka = UsahaPariwisata::verified()->buka()->count();
@@ -291,6 +288,14 @@ class PetaController extends Controller
         // Eksekusi engine DBSCAN
         $hasil = $this->dbscanService->run($dataset, $epsKm, $minPts, $epsMeter);
         $hasil['cakupan_data'] = $cakupanLabel;
+
+        // Hapus salinan titik duplikat di respons HTTP (frontend membaca seluruh titik dari key 'points')
+        if (!empty($hasil['clusters'])) {
+            foreach ($hasil['clusters'] as $cId => $cluster) {
+                unset($hasil['clusters'][$cId]['points']);
+            }
+        }
+        unset($hasil['noise']);
 
         return response()->json($hasil);
     }

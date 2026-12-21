@@ -74,9 +74,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
 // Ruang kerja eksklusif pimpinan dinas (Role: pimpinan)
 Route::middleware(['auth', 'role:pimpinan'])->prefix('pimpinan')->name('pimpinan.')->group(function () {
-    Route::get('/', function () {
-        return redirect()->route('pimpinan.dashboard');
-    });
+    Route::redirect('/', '/pimpinan/dashboard');
 
     // Dashboard Eksekutif & Pemantauan Strategis
     Route::get('/dashboard', [PimpinanDashboardController::class, 'index'])->name('dashboard');

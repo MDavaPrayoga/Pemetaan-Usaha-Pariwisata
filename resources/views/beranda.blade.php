@@ -25,8 +25,11 @@
     
     <!-- Foto Latar Belakang & Overlay Gradasi Gelap Elegan (100% Selaras dengan Halaman Login) -->
     <div class="absolute inset-0 z-0">
-        <img src="{{ asset('images/mencoba.png') }}" 
+        <img src="{{ asset('images/latarbelakang.webp') }}" 
              alt="Latar Belakang Kota Palembang" 
+             width="1600"
+             height="900"
+             fetchpriority="high"
              class="w-full h-full object-cover object-center">
         <div class="absolute inset-0 bg-linear-to-tr from-slate-950/90 via-ampera-950/80 to-slate-900/75"></div>
     </div>
@@ -609,6 +612,7 @@
 @endsection
 
 @section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     // 0. Inisialisasi warna legenda donat sektor usaha

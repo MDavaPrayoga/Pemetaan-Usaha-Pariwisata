@@ -23,8 +23,11 @@
             
             <!-- Foto Latar Belakang Kota Palembang -->
             <div class="absolute inset-0 z-0">
-                <img src="{{ asset('images/mencoba.png') }}" 
+                <img src="{{ asset('images/latarbelakang.webp') }}" 
                      alt="Latar Belakang Kota Palembang" 
+                     width="1600"
+                     height="900"
+                     fetchpriority="high"
                      class="w-full h-full object-cover object-center">
                 <!-- Overlay Gradasi Gelap Elegan -->
                 <div class="absolute inset-0 bg-linear-to-tr from-slate-950/90 via-ampera-950/80 to-slate-900/75"></div>
