@@ -126,12 +126,24 @@
 
         <!-- Bagian Bawah Sidebar: Profil Pengguna & Keluar -->
         <div class="p-4 border-t border-white/15 bg-ampera-900/30 space-y-3">
-            <div class="flex items-center justify-between text-xs px-1">
-                <span class="font-bold text-white truncate max-w-32">{{ auth()->user()->nama_lengkap ?? auth()->user()->username }}</span>
-                @if(auth()->user()->isPimpinan())
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-400 text-ampera-950 uppercase">Pimpinan</span>
-                @else
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/20 text-white uppercase">Admin</span>
+            <div class="px-1 space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-white truncate max-w-32">{{ auth()->user()->nama_lengkap ?? auth()->user()->username }}</span>
+                    @if(auth()->user()->isPimpinan())
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-400 text-ampera-950 uppercase">Pimpinan</span>
+                    @else
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/20 text-white uppercase">Admin</span>
+                    @endif
+                </div>
+                @if(auth()->user()->jabatan)
+                    <p class="text-[11px] text-amber-200/90 font-medium truncate" title="{{ auth()->user()->jabatan }}">
+                        {{ auth()->user()->jabatan }}
+                    </p>
+                @endif
+                @if(auth()->user()->nip)
+                    <p class="text-[10px] font-mono text-white/70 truncate">
+                        NIP. {{ auth()->user()->nip }}
+                    </p>
                 @endif
             </div>
 

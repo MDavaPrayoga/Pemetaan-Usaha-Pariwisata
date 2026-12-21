@@ -36,9 +36,13 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Jika token sesi sudah kedaluwarsa saat pengguna menekan logout, arahkan rapi ke beranda
+        // Jika token sesi sudah kedaluwarsa saat pengguna logout atau login, arahkan rapi tanpa layar 419
         $exceptions->render(function (HttpException $e, Request $request) {
-            if ($e->getStatusCode() === 419 && $request->is('logout')) {
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+
+            if ($request->is('logout')) {
                 Auth::logout();
                 if ($request->hasSession()) {
                     $request->session()->invalidate();
@@ -46,6 +50,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
 
                 return redirect()->route('beranda')->with('success', 'Sesi Anda telah berakhir.');
+            }
+
+            if ($request->is('login')) {
+                return redirect()->route('login')
+                    ->withInput($request->only('username'))
+                    ->withErrors(['username' => 'Sesi halaman login telah diperbarui. Silakan klik Masuk kembali.']);
             }
 
             return null;

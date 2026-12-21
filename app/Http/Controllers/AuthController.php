@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
 class AuthController extends Controller
 {
-    public function tampilkanFormLogin(): View|RedirectResponse
+    public function tampilkanFormLogin(): View|RedirectResponse|Response
     {
         // Jika pengguna sudah dalam kondisi login, arahkan sesuai peran hak aksesnya
         if (Auth::check()) {
@@ -18,7 +19,10 @@ class AuthController extends Controller
                 : redirect()->route('admin.dashboard');
         }
 
-        return view('auth.login');
+        return response()
+            ->view('auth.login')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache');
     }
 
     public function prosesLogin(Request $request): RedirectResponse
