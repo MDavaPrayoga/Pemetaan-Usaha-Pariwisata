@@ -192,7 +192,7 @@
                     <div class="space-y-2 text-xs text-white/80 leading-relaxed">
                         <p class="font-semibold text-white">Dinas Pariwisata Kota Palembang</p>
                         <p class="text-white/70">
-                            Jl. Gubernur H. A Bastari, 15 Ulu, Kecamatan Seberang Ulu I, Kota Palembang, Sumatera Selatan 30267
+                            Jalan Gubernur H.A. Bastari, 15 Ulu, Jakabaring, Palembang, Sumatera Selatan 30257 (Gedung Mall Pelayanan Publik)
                         </p>
                         <div class="pt-1 space-y-0.5 text-white/70">
                             <p>Email: <a href="mailto:charmingpalembang@gmail.com" class="text-white/90 hover:text-white underline decoration-white/30 hover:decoration-white transition duration-150">charmingpalembang@gmail.com</a></p>
@@ -283,7 +283,7 @@
 
             <!-- Bottom Copyright Bar -->
             <div class="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-white/60 space-y-2 sm:space-y-0">
-                <p>© {{ date('Y') }} Pemerintah Kota Palembang — Dinas Pariwisata. Seluruh hak cipta dilindungi undang-undang.</p>
+                <p>© {{ date('Y') }} Pemerintah Kota Palembang, Dinas Pariwisata. Seluruh hak cipta dilindungi undang-undang.</p>
                 <div class="flex items-center space-x-2">
                     <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
                     <span class="text-white/90">{{ number_format($globalTotalVerified ?? 1421, 0, ',', '.') }} Titik Usaha Terverifikasi Geospasial</span>
@@ -328,14 +328,14 @@
                     <!-- Input: Nama Pelapor -->
                     <div>
                         <label for="lapor-nama-pelapor" class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Pelapor <span class="text-rose-500">*</span></label>
-                        <input type="text" id="lapor-nama-pelapor" name="nama_pelapor" required maxlength="100" placeholder="Nama Anda (contoh: Warga Palembang / Budi)" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white text-slate-800">
+                        <input type="text" id="lapor-nama-pelapor" name="nama_pelapor" required maxlength="100" placeholder="Nama lengkap atau panggilan Anda" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white text-slate-800">
                     </div>
 
                     <!-- Input: Kontak Pelapor (Opsional) -->
                     <div>
-                        <label for="lapor-kontak-pelapor" class="block text-[11px] font-semibold text-slate-700 mb-1">No. Kontak / WhatsApp / Email <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <label for="lapor-kontak-pelapor" class="block text-[11px] font-semibold text-slate-700 mb-1">No. Kontak / WhatsApp / Email <span class="text-slate-500 font-normal">(Opsional)</span></label>
                         <input type="text" id="lapor-kontak-pelapor" name="kontak_pelapor" maxlength="100" placeholder="0812... atau email@domain.com" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white text-slate-800">
-                        <p class="text-[10px] text-slate-400 mt-0.5">Digunakan staf Dinas Pariwisata jika diperlukan konfirmasi faktual.</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Digunakan staf Dinas Pariwisata jika diperlukan konfirmasi faktual.</p>
                     </div>
 
                     <!-- Input: Jenis Perubahan -->
@@ -519,9 +519,7 @@
         });
     </script>
 
-    <!-- ============================================================== -->
-    <!-- MODAL UI KONFIRMASI LOGOUT KUSTOM (DESAIN ELEGAN DOKUMEN WEBGIS) -->
-    <!-- ============================================================== -->
+    <!-- Modal UI konfirmasi logout kustom (desain elegan dokumen WebGIS) -->
     <div id="modal-confirm-logout" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-logout-title" role="dialog" aria-modal="true">
         <!-- Backdrop Gelap dengan Blur -->
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalLogout()"></div>

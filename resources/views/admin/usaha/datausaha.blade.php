@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Kelola Data Usaha Pariwisata — Dinas Pariwisata Kota Palembang')
+@section('title', 'Kelola Data Usaha Pariwisata | Dinas Pariwisata Kota Palembang')
 @section('topbar-title', 'Data Usaha')
 
 @section('styles')
@@ -46,7 +46,7 @@
         <a href="{{ route('admin.usaha.template') }}" 
            class="inline-flex items-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-200 transition duration-150"
            title="Unduh format template resmi Microsoft Excel (.xlsx)">
-            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Template Excel (.xlsx)</span>
@@ -90,7 +90,7 @@
 @if(session('success'))
     <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between shadow-xs">
         <div class="flex items-center space-x-2.5">
-            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span class="font-medium">{{ session('success') }}</span>
@@ -140,7 +140,7 @@
         <div>
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Total Izin DPMPTSP</span>
             <p class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">{{ number_format($totalSemua, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Klik untuk lihat semua data</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Klik untuk lihat semua data</p>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-100 text-slate-700">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -155,7 +155,7 @@
         <div>
             <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider block">Koordinat Terverifikasi</span>
             <p class="text-2xl font-extrabold text-emerald-700 mt-1 font-mono">{{ number_format($totalVerified, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-emerald-600 mt-0.5 font-medium">Tampil di peta publik ({{ $totalSemua > 0 ? round(($totalVerified / $totalSemua) * 100, 1) : 0 }}%)</p>
+            <p class="text-[11px] text-emerald-700 mt-0.5 font-medium">Tampil di peta publik ({{ $totalSemua > 0 ? round(($totalVerified / $totalSemua) * 100, 1) : 0 }}%)</p>
         </div>
         <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-700">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -170,7 +170,7 @@
         <div>
             <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Belum Ada Titik (Antrean)</span>
             <p class="text-2xl font-extrabold text-amber-700 mt-1 font-mono">{{ number_format($totalUnverified, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-amber-600 mt-0.5 font-medium">Butuh penentuan titik ({{ $totalSemua > 0 ? round(($totalUnverified / $totalSemua) * 100, 1) : 0 }}%)</p>
+            <p class="text-[11px] text-amber-700 mt-0.5 font-medium">Butuh penentuan titik ({{ $totalSemua > 0 ? round(($totalUnverified / $totalSemua) * 100, 1) : 0 }}%)</p>
         </div>
         <div class="p-2.5 rounded-lg bg-amber-50 text-amber-700">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -188,7 +188,7 @@
         <!-- Baris 1: Kolom Pencarian Cerdas & Tombol Aksi -->
         <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
-                <div class="absolute inset-y-0 left-0 w-11 flex items-center justify-center pointer-events-none text-slate-400">
+                <div class="absolute inset-y-0 left-0 w-11 flex items-center justify-center pointer-events-none text-slate-500">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -278,7 +278,7 @@
                 Menampilkan <strong id="header-from">{{ $daftarUsaha->firstItem() ?? 0 }}</strong> - <strong id="header-to">{{ $daftarUsaha->lastItem() ?? 0 }}</strong> dari <strong id="header-total">{{ number_format($daftarUsaha->total(), 0, ',', '.') }}</strong> entitas
             </span>
         </div>
-        <div class="text-[11px] text-slate-400 font-mono" id="header-page-info">
+        <div class="text-[11px] text-slate-500 font-mono" id="header-page-info">
             Halaman {{ $daftarUsaha->currentPage() }} dari {{ $daftarUsaha->lastPage() }}
         </div>
     </div>
@@ -302,7 +302,7 @@
                     <tr class="hover:bg-slate-50/80 transition duration-100">
                         
                         <!-- Nomor Urut -->
-                        <td class="py-3 px-3 text-center font-mono text-slate-400">
+                        <td class="py-3 px-3 text-center font-mono text-slate-500">
                             {{ ($daftarUsaha->currentPage() - 1) * $daftarUsaha->perPage() + $loop->iteration }}
                         </td>
 
@@ -325,7 +325,7 @@
                             <div class="font-semibold text-slate-800 text-[11.5px]">
                                 {{ $usaha->kbli->judul_kbli ?? '-' }}
                             </div>
-                            <div class="text-[10px] text-slate-400 font-mono mt-0.5">
+                            <div class="text-[10px] text-slate-500 font-mono mt-0.5">
                                 KBLI {{ $usaha->kbli->kode_kbli ?? '-' }}
                             </div>
                         </td>
@@ -347,13 +347,13 @@
                                     <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
                                     <span>{{ number_format($usaha->latitude, 6) }}, {{ number_format($usaha->longitude, 6) }}</span>
                                 </div>
-                                <span class="text-[9.5px] text-emerald-600 font-semibold block mt-0.5">Terverifikasi GPS</span>
+                                <span class="text-[9.5px] text-emerald-700 font-semibold block mt-0.5">Terverifikasi GPS</span>
                             @else
                                 <div class="flex items-center space-x-1.5 text-amber-700 text-[11px]">
                                     <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
                                     <span class="italic font-medium">Belum Berkoordinat</span>
                                 </div>
-                                <span class="text-[9.5px] text-amber-600 font-semibold block mt-0.5">Antrean Verifikasi</span>
+                                <span class="text-[9.5px] text-amber-700 font-semibold block mt-0.5">Antrean Verifikasi</span>
                             @endif
                         </td>
 
@@ -484,7 +484,7 @@
                                         onclick="bukaModalHapus(this)"
                                         data-id="{{ $usaha->id_usaha }}"
                                         data-nama="{{ $usaha->nama_proyek }}"
-                                        class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-500 border border-slate-200 transition cursor-pointer"
+                                        class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 border border-slate-200 transition cursor-pointer"
                                         title="Hapus Usaha">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -497,12 +497,12 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="py-12 text-center text-slate-400">
+                        <td colspan="7" class="py-12 text-center text-slate-500">
                             <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             <p class="font-medium text-slate-600 text-xs">Tidak ditemukan data usaha pariwisata yang sesuai kriteria filter.</p>
-                            <p class="text-[11px] text-slate-400 mt-1">Coba sesuaikan kata kunci pencarian atau bersihkan filter.</p>
+                            <p class="text-[11px] text-slate-500 mt-1">Coba sesuaikan kata kunci pencarian atau bersihkan filter.</p>
                         </td>
                     </tr>
                 @endforelse
@@ -527,9 +527,7 @@
 
 </div>
 
-<!-- ========================================================================= -->
-<!-- 6. MODAL MAP PICKER LEAFLET LENGKAP DENGAN PENCARIAN TEMPAT / GEOCODING   -->
-<!-- ========================================================================= -->
+<!-- 6. Modal map picker Leaflet lengkap dengan pencarian tempat / geocoding -->
 <div id="modal-map-picker" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-picker-title" role="dialog" aria-modal="true">
     
     <!-- Latar Belakang Gelap (Backdrop) -->
@@ -558,7 +556,7 @@
                         </p>
                     </div>
                 </div>
-                <button type="button" onclick="closeMapPicker()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                <button type="button" onclick="closeMapPicker()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
@@ -566,11 +564,11 @@
             <!-- Petunjuk Singkat Alamat Terdaftar -->
             <div class="px-6 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex items-center justify-between flex-wrap gap-2">
                 <div class="flex items-center space-x-2">
-                    <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span>
-                        Gunakan bilah pencarian di bawah, geser penanda merah (*draggable*), atau klik jalan di peta untuk menentukan posisi bangunan.
+                        Gunakan bilah pencarian di bawah, geser penanda merah (<em>draggable</em>), atau klik jalan di peta untuk menentukan posisi bangunan.
                     </span>
                 </div>
                 <span id="picker-usaha-alamat" class="text-[11px] text-amber-800 font-semibold truncate max-w-xs">
@@ -582,7 +580,7 @@
             <div class="px-6 pt-4 pb-1">
                 <div class="flex items-center space-x-2">
                     <div class="relative flex-1">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
@@ -687,9 +685,7 @@
 
 </div>
 
-<!-- ========================================================================= -->
-<!-- 7. MODAL TAMBAH DATA USAHA PARIWISATA BARU (3 TAB TEMATIK PROFESIONAL)    -->
-<!-- ========================================================================= -->
+<!-- 7. Modal tambah data usaha pariwisata baru (3 tab tematik profesional) -->
 <div id="modal-tambah-usaha" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-tambah-title" role="dialog" aria-modal="true">
     
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalTambah()"></div>
@@ -715,7 +711,7 @@
                         </p>
                     </div>
                 </div>
-                <button type="button" onclick="closeModalTambah()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                <button type="button" onclick="closeModalTambah()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
@@ -748,7 +744,7 @@
             <form id="form-tambah-usaha" action="{{ route('admin.usaha.store') }}" method="POST" class="p-6 max-h-[75vh] overflow-y-auto">
                 @csrf
 
-                <!-- ================= TAB PANE 1: LEGALITAS PERIZINAN ================= -->
+                <!-- Tab pane 1: legalitas perizinan -->
                 <div id="tambah-pane-1" class="space-y-4">
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center space-x-2">
                         <svg class="w-4 h-4 text-ampera-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -760,7 +756,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="tambah-nib" class="block text-xs font-bold text-slate-700 mb-1">NIB (Nomor Induk Berusaha) <span class="text-rose-500">*</span></label>
-                            <input type="text" id="tambah-nib" name="nib" required placeholder="Contoh: 1234567890123" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 font-mono">
+                            <input type="text" id="tambah-nib" name="nib" required placeholder="13 digit Nomor Induk Berusaha" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 font-mono">
                         </div>
 
                         <div>
@@ -770,7 +766,7 @@
 
                         <div class="sm:col-span-2">
                             <label for="tambah-perusahaan" class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan / Badan Hukum</label>
-                            <input type="text" id="tambah-perusahaan" name="nama_perusahaan" placeholder="Contoh: PT Pagi Sore Nusantara" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                            <input type="text" id="tambah-perusahaan" name="nama_perusahaan" placeholder="Nama badan hukum sesuai NIB" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
                         </div>
 
                         <div>
@@ -807,7 +803,7 @@
                     </div>
                 </div>
 
-                <!-- ================= TAB PANE 2: PROFIL KOMERSIAL ================= -->
+                <!-- Tab pane 2: profil komersial -->
                 <div id="tambah-pane-2" class="space-y-4 hidden">
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center space-x-2">
                         <svg class="w-4 h-4 text-ampera-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -819,7 +815,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
                             <label for="tambah-proyek" class="block text-xs font-bold text-slate-700 mb-1">Nama Usaha / Proyek <span class="text-rose-500">*</span></label>
-                            <input type="text" id="tambah-proyek" name="nama_proyek" required placeholder="Contoh: Rumah Makan Pagi Sore" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 font-semibold">
+                            <input type="text" id="tambah-proyek" name="nama_proyek" required placeholder="Nama merek atau proyek usaha" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 font-semibold">
                         </div>
 
                         <div>
@@ -880,7 +876,7 @@
                     </div>
                 </div>
 
-                <!-- ================= TAB PANE 3: WILAYAH & TITIK GPS ================= -->
+                <!-- Tab pane 3: wilayah & titik GPS -->
                 <div id="tambah-pane-3" class="space-y-4 hidden">
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center space-x-2">
                         <svg class="w-4 h-4 text-ampera-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -969,9 +965,7 @@
 
 </div>
 
-<!-- ========================================================================= -->
-<!-- 8. MODAL EDIT DETAIL DATA USAHA PARIWISATA (3 TAB TEMATIK PROFESIONAL)    -->
-<!-- ========================================================================= -->
+<!-- 8. Modal edit detail data usaha pariwisata (3 tab tematik profesional) -->
 <div id="modal-edit-usaha" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-edit-title" role="dialog" aria-modal="true">
     
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalEdit()"></div>
@@ -997,7 +991,7 @@
                         </p>
                     </div>
                 </div>
-                <button type="button" onclick="closeModalEdit()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                <button type="button" onclick="closeModalEdit()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
@@ -1031,7 +1025,7 @@
                 @csrf
                 @method('PUT')
 
-                <!-- ================= TAB PANE 1: LEGALITAS PERIZINAN ================= -->
+                <!-- Tab pane 1: legalitas perizinan -->
                 <div id="edit-pane-1" class="space-y-4">
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center space-x-2">
                         <svg class="w-4 h-4 text-ampera-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1090,7 +1084,7 @@
                     </div>
                 </div>
 
-                <!-- ================= TAB PANE 2: PROFIL KOMERSIAL ================= -->
+                <!-- Tab pane 2: profil komersial -->
                 <div id="edit-pane-2" class="space-y-4 hidden">
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center space-x-2">
                         <svg class="w-4 h-4 text-ampera-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1162,7 +1156,7 @@
                     </div>
                 </div>
 
-                <!-- ================= TAB PANE 3: WILAYAH & TITIK GPS ================= -->
+                <!-- Tab pane 3: wilayah & titik GPS -->
                 <div id="edit-pane-3" class="space-y-4 hidden">
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center space-x-2">
                         <svg class="w-4 h-4 text-ampera-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1252,9 +1246,7 @@
 
 
 
-<!-- ========================================================================= -->
-<!-- 10. MODAL DETAIL INFORMASI LENGKAP USAHA PARIWISATA                       -->
-<!-- ========================================================================= -->
+<!-- 10. Modal detail informasi lengkap usaha pariwisata -->
 <div id="modal-detail-usaha" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-detail-title" role="dialog" aria-modal="true">
     
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalDetail()"></div>
@@ -1280,7 +1272,7 @@
                         </p>
                     </div>
                 </div>
-                <button type="button" onclick="closeModalDetail()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                <button type="button" onclick="closeModalDetail()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
@@ -1431,7 +1423,7 @@
                             <div class="pt-2" id="detail-gmaps-container">
                                 <a id="detail-gmaps-link" href="#" target="_blank" rel="noopener noreferrer" 
                                    class="w-full inline-flex items-center justify-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 transition">
-                                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                     </svg>
                                     <span>Buka Lokasi di Google Maps</span>
@@ -1457,9 +1449,7 @@
 
 </div>
 
-<!-- ========================================================================= -->
-<!-- 11. MODAL UI KONFIRMASI HAPUS TEMPAT USAHA (DESAIN ELEGAN DOKUMEN WEBGIS) -->
-<!-- ========================================================================= -->
+<!-- 11. Modal UI konfirmasi hapus tempat usaha (desain elegan dokumen WebGIS) -->
 <div id="modal-confirm-hapus" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-hapus-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="tutupModalHapus()"></div>
 
@@ -1476,7 +1466,7 @@
             
             <!-- Nama Usaha Target -->
             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 mb-3 text-left">
-                <span class="text-[10px] text-slate-400 font-semibold uppercase block">Nama Proyek / Usaha:</span>
+                <span class="text-[10px] text-slate-500 font-semibold uppercase block">Nama Proyek / Usaha:</span>
                 <span id="hapus-usaha-nama" class="text-xs font-bold text-slate-900 block truncate"></span>
             </div>
 
@@ -1505,9 +1495,7 @@
     </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- 12. MODAL UI KONFIRMASI SIMPAN / PERBARUI DATA USAHA (TANPA IKON)          -->
-<!-- ========================================================================= -->
+<!-- 12. Modal UI konfirmasi simpan / perbarui data usaha (tanpa ikon) -->
 <div id="modal-confirm-simpan" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-simpan-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="tutupModalSimpan()"></div>
 
@@ -1963,10 +1951,7 @@
         }
     });
 
-    // =========================================================================
     // SISTEM PAGINASI & FILTER ASINKRONUS (AJAX) - PERSIS BERANDA MASYARAKAT
-    // =========================================================================
-
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str)
@@ -1992,7 +1977,7 @@
         html += `
             <button type="button" 
                     data-page="${current - 1}" 
-                    class="btn-page px-2.5 py-1.5 rounded-lg border border-slate-200 ${prevDisabled ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400' : 'bg-white text-slate-700 hover:bg-slate-100 cursor-pointer'} transition duration-150" 
+                    class="btn-page px-2.5 py-1.5 rounded-lg border border-slate-200 ${prevDisabled ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-500' : 'bg-white text-slate-700 hover:bg-slate-100 cursor-pointer'} transition duration-150" 
                     ${prevDisabled ? 'disabled' : ''}>
                 &larr;
             </button>
@@ -2015,7 +2000,7 @@
         // Render tombol nomor halaman
         pages.forEach(p => {
             if (p === '...') {
-                html += `<span class="px-2 py-1 text-slate-400 font-bold">...</span>`;
+                html += `<span class="px-2 py-1 text-slate-500 font-bold">...</span>`;
             } else {
                 const isActive = p === current;
                 html += `
@@ -2033,7 +2018,7 @@
         html += `
             <button type="button" 
                     data-page="${current + 1}" 
-                    class="btn-page px-2.5 py-1.5 rounded-lg border border-slate-200 ${nextDisabled ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400' : 'bg-white text-slate-700 hover:bg-slate-100 cursor-pointer'} transition duration-150" 
+                    class="btn-page px-2.5 py-1.5 rounded-lg border border-slate-200 ${nextDisabled ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-500' : 'bg-white text-slate-700 hover:bg-slate-100 cursor-pointer'} transition duration-150" 
                     ${nextDisabled ? 'disabled' : ''}>
                 &rarr;
             </button>
@@ -2088,12 +2073,12 @@
                 if (!json.data || json.data.length === 0) {
                     tableBody.innerHTML = `
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-slate-400">
+                            <td colspan="7" class="py-12 text-center text-slate-500">
                                 <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 <p class="font-medium text-slate-600 text-xs">Tidak ditemukan data usaha pariwisata yang sesuai kriteria filter.</p>
-                                <p class="text-[11px] text-slate-400 mt-1">Coba sesuaikan kata kunci pencarian atau bersihkan filter.</p>
+                                <p class="text-[11px] text-slate-500 mt-1">Coba sesuaikan kata kunci pencarian atau bersihkan filter.</p>
                             </td>
                         </tr>
                     `;
@@ -2113,7 +2098,7 @@
                                     <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
                                     <span>${latFmt}, ${lngFmt}</span>
                                 </div>
-                                <span class="text-[9.5px] text-emerald-600 font-semibold block mt-0.5">Terverifikasi GPS</span>
+                                <span class="text-[9.5px] text-emerald-700 font-semibold block mt-0.5">Terverifikasi GPS</span>
                             `;
                         } else {
                             gpsHtml = `
@@ -2121,7 +2106,7 @@
                                     <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
                                     <span class="italic font-medium">Belum Berkoordinat</span>
                                 </div>
-                                <span class="text-[9.5px] text-amber-600 font-semibold block mt-0.5">Antrean Verifikasi</span>
+                                <span class="text-[9.5px] text-amber-700 font-semibold block mt-0.5">Antrean Verifikasi</span>
                             `;
                         }
 
@@ -2180,7 +2165,7 @@
 
                         return `
                             <tr class="hover:bg-slate-50/80 transition duration-100">
-                                <td class="py-3 px-3 text-center font-mono text-slate-400">${u.no}</td>
+                                <td class="py-3 px-3 text-center font-mono text-slate-500">${u.no}</td>
                                 <td class="py-3 px-4 max-w-xs">
                                     <div class="font-bold text-slate-900 leading-snug">${escapeHtml(u.nama_proyek)}</div>
                                     <div class="text-[11px] text-slate-500 mt-0.5 flex items-center space-x-1.5 truncate">
@@ -2190,7 +2175,7 @@
                                 </td>
                                 <td class="py-3 px-3 text-slate-700 whitespace-nowrap">
                                     <div class="font-semibold text-slate-800 text-[11.5px]">${escapeHtml(u.judul_kbli)}</div>
-                                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">KBLI ${escapeHtml(u.kode_kbli)}</div>
+                                    <div class="text-[10px] text-slate-500 font-mono mt-0.5">KBLI ${escapeHtml(u.kode_kbli)}</div>
                                 </td>
                                 <td class="py-3 px-3 text-slate-600 max-w-xs">
                                     <div class="font-semibold text-slate-800 text-[11.5px]">${escapeHtml(u.nama_kecamatan)}</div>
@@ -2266,7 +2251,7 @@
                                                 onclick="bukaModalHapus(this)"
                                                 data-id="${u.id_usaha}"
                                                 data-nama="${escapeHtml(u.nama_proyek)}"
-                                                class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-500 border border-slate-200 transition cursor-pointer"
+                                                class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 border border-slate-200 transition cursor-pointer"
                                                 title="Hapus Usaha">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

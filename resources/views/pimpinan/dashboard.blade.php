@@ -1,6 +1,6 @@
 @extends('layouts.pimpinan')
 
-@section('title', 'Dashboard Pemetaan Usaha Pariwisata — Dinas Pariwisata Kota Palembang')
+@section('title', 'Dashboard Pemetaan Usaha Pariwisata | Dinas Pariwisata Kota Palembang')
 @section('topbar-title', 'Dashboard Eksekutif')
 
 @section('styles')
@@ -250,7 +250,7 @@
         </div>
         <div>
             <p class="text-2xl sm:text-3xl font-extrabold text-emerald-700 font-mono tracking-tight">{{ number_format($totalVerified, 0, ',', '.') }}</p>
-            <p class="text-xs text-emerald-600 mt-1 font-medium">{{ $persenVerified }}% dari total izin usaha</p>
+            <p class="text-xs text-emerald-700 mt-1 font-medium">{{ $persenVerified }}% dari total izin usaha</p>
         </div>
         <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Status Peta:</span>
@@ -270,7 +270,7 @@
         </div>
         <div>
             <p class="text-2xl sm:text-3xl font-extrabold text-amber-700 font-mono tracking-tight">{{ number_format($totalUnverified, 0, ',', '.') }}</p>
-            <p class="text-xs text-amber-600 mt-1 font-medium">{{ $persenUnverified }}% butuh penentuan titik</p>
+            <p class="text-xs text-amber-700 mt-1 font-medium">{{ $persenUnverified }}% butuh penentuan titik</p>
         </div>
         <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Tindak Lanjut:</span>
@@ -291,12 +291,12 @@
         <div>
             <div class="flex items-baseline space-x-2">
                 <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tracking-tight">{{ number_format($totalBuka, 0, ',', '.') }}</p>
-                <span class="text-xs font-bold text-emerald-600">Buka ({{ $persenBuka }}%)</span>
+                <span class="text-xs font-bold text-emerald-700">Buka ({{ $persenBuka }}%)</span>
             </div>
             <div class="flex items-center space-x-3 text-xs text-slate-500 mt-1">
                 <span>Tutup Tetap: <strong class="text-rose-600">{{ $totalTutupPermanen }}</strong></span>
                 <span>&bull;</span>
-                <span>Sementara: <strong class="text-amber-600">{{ $totalTutupSementara }}</strong></span>
+                <span>Sementara: <strong class="text-amber-700">{{ $totalTutupSementara }}</strong></span>
             </div>
         </div>
         <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
@@ -357,7 +357,7 @@
         @endphp
         <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
             <span class="text-[11px] text-slate-700 font-medium">Dominasi UMKM: <strong>{{ number_format($mikroKecilPersen, 1, ',', '.') }}% ({{ number_format($mikroKecilTotal, 0, ',', '.') }} usaha)</strong> berskala Mikro &amp; Kecil</span>
-            <span class="text-[10px] text-slate-400">Total: {{ number_format($totalSemua, 0, ',', '.') }} Izin</span>
+            <span class="text-[10px] text-slate-500">Total: {{ number_format($totalSemua, 0, ',', '.') }} Izin</span>
         </div>
     </div>
 
@@ -408,13 +408,13 @@
         @endphp
         <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
             <span class="text-[11px] text-slate-700 font-medium">Beban Pengawasan: <strong>{{ number_format($rendahPersen, 1, ',', '.') }}% ({{ number_format($rendahTotal, 0, ',', '.') }} proyek)</strong> Risiko Rendah &amp; Menengah Rendah</span>
-            <span class="text-[10px] text-slate-400">Total: {{ number_format($totalSemua, 0, ',', '.') }} Proyek</span>
+            <span class="text-[10px] text-slate-500">Total: {{ number_format($totalSemua, 0, ',', '.') }} Proyek</span>
         </div>
     </div>
 
 </div>
 
-<!-- 3. Baris 1: SITUASI MUTU SPASIAL & PESEBARAN ANTREAN KECAMATAN -->
+<!-- 3. Baris 1: situasi mutu spasial & pesebaran antrean kecamatan -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-row-1">
 
     <!-- Grafik 1 (5 Kolom): Situasi Kesiapan Titik Koordinat (Donut Chart) -->
@@ -448,7 +448,7 @@
                             <span class="font-medium text-emerald-950 text-[11px] leading-tight">Terverifikasi (Ada Titik GPS)</span>
                         </div>
                         <div class="font-mono font-bold text-emerald-800 text-[11px] shrink-0 ml-1">
-                            {{ number_format($totalVerified, 0, ',', '.') }} <span class="font-normal text-[10px] text-emerald-600">({{ $persenVerified }}%)</span>
+                            {{ number_format($totalVerified, 0, ',', '.') }} <span class="font-normal text-[10px] text-emerald-700">({{ $persenVerified }}%)</span>
                         </div>
                     </div>
 
@@ -506,7 +506,7 @@
                         data-total='{!! json_encode($chartTopKecamatanTotal) !!}'></canvas>
             </div>
 
-            <!-- TABEL 2 KOLOM KEDINASAN (HANYA AKTIF SAAT PRINT / PDF, MENGHINDARI GRAFIK MELOROT) -->
+            <!-- Tabel 2 kolom kedinasan (hanya aktif saat print / PDF, menghindari grafik melorot) -->
             <div class="print-only mt-2">
                 @php
                     $listKec = $topKecamatanUnverified;
@@ -519,7 +519,7 @@
                         @foreach($col1 as $index => $kec)
                             <div class="flex items-center justify-between py-0.5 px-1 rounded bg-slate-50 border border-slate-100">
                                 <div class="flex items-center space-x-1 truncate max-w-32">
-                                    <span class="text-[9px] font-mono text-slate-400 w-3 shrink-0">{{ $index + 1 }}.</span>
+                                    <span class="text-[9px] font-mono text-slate-500 w-3 shrink-0">{{ $index + 1 }}.</span>
                                     <span class="font-medium text-slate-800 truncate">{{ $kec->nama_kecamatan }}</span>
                                 </div>
                                 <span class="font-mono font-bold text-amber-700 shrink-0 ml-1">{{ $kec->unverified_count }}</span>
@@ -530,7 +530,7 @@
                         @foreach($col2 as $index => $kec)
                             <div class="flex items-center justify-between py-0.5 px-1 rounded bg-slate-50 border border-slate-100">
                                 <div class="flex items-center space-x-1 truncate max-w-32">
-                                    <span class="text-[9px] font-mono text-slate-400 w-3.5 shrink-0">{{ $half + $index + 1 }}.</span>
+                                    <span class="text-[9px] font-mono text-slate-500 w-3.5 shrink-0">{{ $half + $index + 1 }}.</span>
                                     <span class="font-medium text-slate-800 truncate">{{ $kec->nama_kecamatan }}</span>
                                 </div>
                                 <span class="font-mono font-bold text-amber-700 shrink-0 ml-1">{{ $kec->unverified_count }}</span>
@@ -561,7 +561,7 @@
 
 <!-- Footer Halaman 1 (Hanya Muncul Saat Print / PDF) -->
 <div class="print-only pt-2 mt-3 border-t border-slate-300 flex items-center justify-between text-[9px] text-slate-500">
-    <span>Sistem Informasi Geografis Pemetaan Usaha Pariwisata &mdash; Dinas Pariwisata Kota Palembang</span>
+    <span>Sistem Informasi Geografis Pemetaan Usaha Pariwisata, Dinas Pariwisata Kota Palembang</span>
     <span class="font-bold">Halaman 1 dari 2</span>
 </div>
 
@@ -572,12 +572,12 @@
 <div class="print-only mb-3 pb-1.5 border-b border-slate-300 flex items-center justify-between text-[9.5px] text-slate-600">
     <div class="flex items-center space-x-2">
         <img src="{{ asset('images/kotapalembang.png') }}" alt="Logo Pemkot" style="height: 20px; width: auto;" class="object-contain shrink-0">
-        <span class="font-bold uppercase tracking-wider text-slate-800">Dinas Pariwisata Kota Palembang &mdash; Laporan Pemetaan &amp; Situasi Perizinan Usaha Pariwisata</span>
+        <span class="font-bold uppercase tracking-wider text-slate-800">Dinas Pariwisata Kota Palembang: Laporan Pemetaan &amp; Situasi Perizinan Usaha Pariwisata</span>
     </div>
     <span class="font-bold text-slate-700">Halaman 2 dari 2</span>
 </div>
 
-<!-- 3. Baris 2: KESIAPAN PER KATEGORI USAHA & KETAHANAN LAPANGAN (HANYA AKTIF DI LAYAR WEB MONITOR) -->
+<!-- 3. Baris 2: kesiapan per kategori usaha & ketahanan lapangan (hanya aktif di layar web monitor) -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
 
     <!-- Grafik 3 (6 Kolom): Kesiapan Titik Koordinat per 11 Jenis Usaha (Stacked Bar) -->
@@ -658,7 +658,7 @@
 
 </div>
 
-<!-- TABEL EKSEKUTIF KESIAPAN & STATUS OPERASIONAL 11 SUBSEKTOR KBLI (HANYA AKTIF SAAT PRINT / PDF - OPSI B) -->
+<!-- Tabel eksekutif kesiapan & status operasional 11 subsektor KBLI (hanya aktif saat print / PDF - opsi b) -->
 <div class="print-only bg-white rounded-xl p-4 border border-slate-200 print-avoid-break">
     <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-200">
         <div>
@@ -730,7 +730,7 @@
     </table>
 </div>
 
-<!-- 4. Baris 3: REKAPITULASI PUSAT USAHA WISATA RESMI KOTA PALEMBANG -->
+<!-- 4. Baris 3: rekapitulasi pusat usaha wisata resmi kota Palembang -->
 <div class="bg-white rounded-xl p-5 shadow-xs border border-slate-200 print-avoid-break">
     <div class="flex items-center justify-between mb-3">
         <div class="flex items-center space-x-2">
@@ -828,7 +828,7 @@
 
 <!-- Footer Halaman 2 (Hanya Muncul Saat Print / PDF) -->
 <div class="print-only pt-2 mt-3 border-t border-slate-300 flex items-center justify-between text-[9px] text-slate-500">
-    <span>Sistem Informasi Geografis Pemetaan Usaha Pariwisata &mdash; Dinas Pariwisata Kota Palembang</span>
+    <span>Sistem Informasi Geografis Pemetaan Usaha Pariwisata, Dinas Pariwisata Kota Palembang</span>
     <span class="font-bold">Halaman 2 dari 2 &bull; Dokumen Sah</span>
 </div>
 

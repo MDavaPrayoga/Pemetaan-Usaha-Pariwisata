@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pusat Usaha Wisata — Kota Palembang')
+@section('title', 'Pusat Usaha Wisata | Kota Palembang')
 
 @section('no-footer', true)
 
@@ -120,7 +120,7 @@
 
         <!-- Pill Parameter Aktif -->
         <div class="hidden sm:inline-flex items-center space-x-1.5 bg-ampera-50 text-ampera-900 border border-ampera-200/80 px-2.5 py-1 rounded-lg text-xs font-medium">
-            <span class="w-1.5 h-1.5 rounded-full bg-ampera-600 animate-pulse"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ampera-600"></span>
             <span>&epsilon;: <strong id="bar-eps" class="font-mono">{{ (int)($konfigurasiAktif->parameter_eps ?? 300) }}m</strong></span>
             <span class="text-ampera-300">•</span>
             <span>MinPts: <strong id="bar-minpts" class="font-mono">{{ $konfigurasiAktif->parameter_minpts ?? 4 }}</strong></span>
@@ -131,7 +131,7 @@
     <div class="flex items-center space-x-2">
         @if($konfigurasiAktif)
             <div id="bar-status-acuan" class="inline-flex items-center space-x-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full text-xs font-semibold">
-                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
                 <span id="teks-status-acuan">Standar Acuan Dinas Aktif ({{ $konfigurasiAktif->total_cluster }} Pusat Usaha)</span>
@@ -185,9 +185,7 @@
 <!-- Wadah Utama 2 Kolom (Sidebar Kiri + Canvas Peta Kanan) -->
 <div class="flex-1 min-h-0 flex relative overflow-hidden w-full">
 
-    <!-- ============================================================== -->
-    <!-- SIDEBAR KIRI: KONTROL PARAMETER DBSCAN & DIREKTORI SENTRA      -->
-    <!-- ============================================================== -->
+    <!-- Sidebar kiri: kontrol parameter DBSCAN & direktori sentra -->
     @php
         $epsZonasiAwal = (int)($konfigurasiAktif->parameter_eps ?? 300);
         $epsZonasiSlider = max(100, min(1000, $epsZonasiAwal));
@@ -224,7 +222,7 @@
         <!-- Konten Sidebar Scrollable Mandiri -->
         <div class="flex-1 overflow-y-auto custom-scrollbar flex flex-col divide-y divide-slate-100">
 
-            <!-- BAGIAN 1: FORMULIR PARAMETER SIMULASI DBSCAN -->
+            <!-- Bagian 1: formulir parameter simulasi DBSCAN -->
             <div class="p-3.5 space-y-3 bg-slate-50/60">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1">
@@ -293,7 +291,7 @@
                     <input id="slider-eps" type="range" min="100" max="1000" step="50" value="{{ $epsZonasiSlider }}" 
                            class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
                     <div class="flex items-center gap-1 mt-1.5 flex-wrap">
-                        <span class="text-[10px] text-slate-400">Preset:</span>
+                        <span class="text-[10px] text-slate-500">Preset:</span>
                         @foreach($presetEpsList as $presetEps)
                             @php $isResmiEps = $konfigurasiAktif && $presetEps === $epsZonasiAwal; @endphp
                             <button type="button"
@@ -319,7 +317,7 @@
                     <input id="slider-minpts" type="range" min="2" max="20" step="1" value="{{ $minPtsZonasiSlider }}" 
                            class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
                     <div class="flex items-center gap-1 mt-1.5 flex-wrap">
-                        <span class="text-[10px] text-slate-400">Preset:</span>
+                        <span class="text-[10px] text-slate-500">Preset:</span>
                         @foreach($presetMinPtsList as $presetPts)
                             @php $isResmiPts = $konfigurasiAktif && $presetPts === $minPtsZonasiAwal; @endphp
                             <button type="button"
@@ -352,7 +350,7 @@
                 </div>
             </div>
 
-            <!-- BAGIAN 2: RINGKASAN METRIK HASIL & SILHOUETTE SCORE -->
+            <!-- Bagian 2: ringkasan metrik hasil & silhouette score -->
             <div class="p-3.5 bg-white space-y-2.5">
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="bg-slate-50 border border-slate-200/90 p-2 rounded-lg">
@@ -380,22 +378,22 @@
                             Menunggu evaluasi...
                         </span>
                     </div>
-                    <span id="kpi-execution-time" class="text-[10px] font-mono text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
+                    <span id="kpi-execution-time" class="text-[10px] font-mono text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
                         0 ms
                     </span>
                 </div>
             </div>
 
-            <!-- BAGIAN 3: DAFTAR KAWASAN PUSAT PARIWISATA (SCROLLABLE LIST) -->
+            <!-- Bagian 3: daftar kawasan pusat pariwisata (scrollable list) -->
             <div class="p-3.5 flex-1 flex flex-col">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Direktori Pusat Usaha</span>
-                    <span id="badge-total-sentra-list" class="text-[10px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0 Kawasan</span>
+                    <span id="badge-total-sentra-list" class="text-[10px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">0 Kawasan</span>
                 </div>
 
                 <!-- Kontainer Daftar Kartu Pusat Usaha Vertikal -->
                 <div id="daftar-sentra-list" class="space-y-1.5">
-                    <div class="text-xs text-slate-400 italic py-3 text-center">Memuat pusat usaha pariwisata...</div>
+                    <div class="text-xs text-slate-500 italic py-3 text-center">Memuat pusat usaha pariwisata...</div>
                 </div>
             </div>
 
@@ -403,9 +401,7 @@
 
     </aside>
 
-    <!-- ============================================================== -->
-    <!-- KANVAS PETA UTAMA KANAN (100% LUAS, BERSIH DARI TEKS TUMPUK)   -->
-    <!-- ============================================================== -->
+    <!-- Kanvas peta utama kanan (100% luas, bersih dari teks tumpuk) -->
     <div class="flex-1 relative w-full h-full bg-slate-100">
         
         <!-- Peta Leaflet -->
@@ -894,13 +890,13 @@
 
         const lblSilEl = document.getElementById('kpi-silhouette-label');
         if (lblSilEl) {
-            lblSilEl.className = 'block text-[10px] font-semibold text-slate-400 truncate';
+            lblSilEl.className = 'block text-[10px] font-semibold text-slate-500 truncate';
             lblSilEl.textContent = pesan || 'Tidak ada data pada kombinasi filter ini';
         }
 
         const kontainer = document.getElementById('daftar-sentra-list');
         if (kontainer) {
-            kontainer.innerHTML = '<div class="text-xs text-slate-400 italic py-3 text-center">Tidak ada data tempat usaha pada kombinasi filter sektor dan kecamatan ini.</div>';
+            kontainer.innerHTML = '<div class="text-xs text-slate-500 italic py-3 text-center">Tidak ada data tempat usaha pada kombinasi filter sektor dan kecamatan ini.</div>';
         }
 
         if (kepadatanLokasiCtrlZonasi) {
@@ -959,7 +955,7 @@
             }
         } else {
             valSilEl.textContent = 'N/A';
-            lblSilEl.className = 'block text-[10px] font-semibold text-slate-400 truncate';
+            lblSilEl.className = 'block text-[10px] font-semibold text-slate-500 truncate';
             lblSilEl.textContent = 'Minimal 2 pusat usaha untuk evaluasi';
         }
 
@@ -1135,7 +1131,7 @@
             const multiUsahaBanner = isMultiUsaha
                 ? `<div class="mb-2 p-1.5 bg-indigo-50 border border-indigo-200 rounded-lg flex items-center justify-between text-[11px] font-semibold text-indigo-950">
                        <div class="flex items-center space-x-1.5">
-                           <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                           <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
                            <span>Titik Bersama / Gedung yang Sama</span>
                        </div>
                        <strong class="font-mono text-indigo-800 bg-indigo-100 px-1.5 py-0.5 rounded">${coLocated.length} Usaha</strong>
@@ -1151,7 +1147,7 @@
                                <li class="py-1 flex items-start justify-between gap-1.5 ${u.id_usaha === p.id_usaha ? 'font-bold text-ampera-900 bg-slate-50 px-1 rounded' : 'text-slate-600'}">
                                    <div class="min-w-0">
                                        <div class="truncate">${idx + 1}. ${u.nama_usaha}</div>
-                                       <div class="text-[10px] text-slate-400 truncate">${u.judul_kbli || '-'}</div>
+                                       <div class="text-[10px] text-slate-500 truncate">${u.judul_kbli || '-'}</div>
                                    </div>
                                    <span class="text-[9px] shrink-0 font-normal px-1 py-0.5 rounded ${u.status_operasional === 'Buka' ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50'}">${u.status_operasional || 'Buka'}</span>
                                </li>
@@ -1176,7 +1172,7 @@
                         <p><span class="font-semibold text-slate-700">Kecamatan:</span> ${p.nama_kecamatan || '-'}</p>
                         <p class="text-[11px] text-slate-500"><span class="font-semibold text-slate-700">Alamat:</span> ${p.alamat || '-'}</p>
                     </div>
-                    <div class="bg-slate-50 p-1.5 rounded text-[10px] text-slate-400 font-mono flex items-center justify-between">
+                    <div class="bg-slate-50 p-1.5 rounded text-[10px] text-slate-500 font-mono flex items-center justify-between">
                         <span>Lat: ${p.latitude}</span>
                         <span>Lon: ${p.longitude}</span>
                     </div>
@@ -1205,7 +1201,7 @@
         const clusterIds = Object.keys(clusters).map(Number).sort((a, b) => a - b);
 
         if (clusterIds.length === 0) {
-            kontainer.innerHTML = '<div class="text-xs text-slate-400 italic py-3 text-center">Tidak ada pusat usaha yang memenuhi kerapatan pada parameter ini.</div>';
+            kontainer.innerHTML = '<div class="text-xs text-slate-500 italic py-3 text-center">Tidak ada pusat usaha yang memenuhi kerapatan pada parameter ini.</div>';
             return;
         }
 
@@ -1241,7 +1237,7 @@
                 </div>
                 <div class="text-right shrink-0 pl-2">
                     <span class="font-mono text-xs font-bold text-slate-800">${cData.total_titik} <span class="text-[10px] font-normal text-slate-500">usaha</span></span>
-                    <span class="block text-[10px] text-slate-400 font-mono">${porsiKota}% kota</span>
+                    <span class="block text-[10px] text-slate-500 font-mono">${porsiKota}% kota</span>
                 </div>
             `;
 

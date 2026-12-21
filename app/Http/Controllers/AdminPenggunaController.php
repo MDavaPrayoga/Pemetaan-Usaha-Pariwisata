@@ -21,12 +21,12 @@ class AdminPenggunaController extends Controller
     {
         $query = User::query();
 
-        // 1. Filter peran (admin atau pimpinan)
+        // Filter peran (admin atau pimpinan)
         if ($request->filled('role') && in_array($request->role, ['admin', 'pimpinan'])) {
             $query->where('role', $request->role);
         }
 
-        // 2. Pencarian kata kunci (nama lengkap, username, nip, atau jabatan)
+        // Pencarian kata kunci (nama lengkap, username, nip, atau jabatan)
         if ($request->filled('cari')) {
             $q = trim($request->input('cari'));
             $query->where(function (Builder $b) use ($q) {
@@ -37,13 +37,13 @@ class AdminPenggunaController extends Controller
             });
         }
 
-        // 3. Pengurutan: utamakan peran admin, lalu berdasarkan nama
+        // Pengurutan: utamakan peran admin, lalu berdasarkan nama
         $daftarPengguna = $query->orderBy('role', 'asc')
             ->orderBy('nama_lengkap', 'asc')
             ->paginate(10)
             ->withQueryString();
 
-        // 4. Statistik kartu metrik
+        // Statistik kartu metrik
         $totalPengguna = User::count();
         $totalAdmin = User::where('role', 'admin')->count();
         $totalPimpinan = User::where('role', 'pimpinan')->count();

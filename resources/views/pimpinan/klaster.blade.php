@@ -1,6 +1,6 @@
 @extends('layouts.pimpinan')
 
-@section('title', 'Penetapan Sentra Pariwisata (DBSCAN) — Dinas Pariwisata Kota Palembang')
+@section('title', 'Penetapan Sentra Pariwisata (DBSCAN) | Dinas Pariwisata Kota Palembang')
 @section('topbar-title', 'Penetapan Sentra (DBSCAN)')
 
 @section('styles')
@@ -68,7 +68,7 @@
                 </svg>
             </div>
             <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Sentra Resmi Aktif:</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Sentra Resmi Aktif:</span>
                 @if($konfigurasiAktif)
                     <strong class="text-slate-900 font-bold block" id="text-nama-konfig-aktif">{{ $konfigurasiAktif->nama_konfigurasi }}</strong>
                     <span class="text-[11px] text-emerald-700 font-mono" id="text-param-konfig-aktif">
@@ -85,7 +85,7 @@
     <!-- Alert Notifikasi Flash JS -->
     <div id="alert-sukses-kunci" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs items-center justify-between shadow-xs">
         <div class="flex items-center space-x-2.5">
-            <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <div>
@@ -214,13 +214,13 @@
                        step="25" 
                        value="{{ $epsSliderAwal }}"
                        class="w-full accent-ampera-800 cursor-pointer">
-                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <div class="flex items-center justify-between text-[10px] text-slate-500">
                     <span>100m (Sangat Rapat)</span>
                     <span>1000m (Sangat Luas)</span>
                 </div>
                 <!-- Preset Cepat Sejajar 1 Baris -->
                 <div class="flex items-center space-x-1 pt-1 whitespace-nowrap">
-                    <span class="text-[10px] text-slate-400 mr-0.5">Cepat:</span>
+                    <span class="text-[10px] text-slate-500 mr-0.5">Cepat:</span>
                     <button type="button" onclick="setEpsPreset(150)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">150m</button>
                     <button type="button" onclick="setEpsPreset(250)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">250m</button>
                     <button type="button" onclick="setEpsPreset(300)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">300m</button>
@@ -260,13 +260,13 @@
                        step="1" 
                        value="{{ $minPtsSliderAwal }}"
                        class="w-full accent-ampera-800 cursor-pointer">
-                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <div class="flex items-center justify-between text-[10px] text-slate-500">
                     <span>2 (Kelompok Kecil)</span>
                     <span>10 (Kelompok Padat)</span>
                 </div>
                 <!-- Preset Cepat Sejajar 1 Baris -->
                 <div class="flex items-center space-x-1 pt-1 whitespace-nowrap">
-                    <span class="text-[10px] text-slate-400 mr-0.5">Cepat:</span>
+                    <span class="text-[10px] text-slate-500 mr-0.5">Cepat:</span>
                     <button type="button" onclick="setMinPtsPreset(3)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">3 usaha</button>
                     <button type="button" onclick="setMinPtsPreset(4)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">4 usaha</button>
                     <button type="button" onclick="setMinPtsPreset(5)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">5 usaha</button>
@@ -464,7 +464,7 @@
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
                         <span class="font-bold text-slate-800 block">Pejabat Pengesah:</span>
                         <div class="mt-0.5">
-                            <strong>{{ $user->nama_lengkap ?? $user->username }}</strong> &mdash; {{ $user->jabatan ?? 'Kepala Dinas Pariwisata Kota Palembang' }}
+                            <strong>{{ $user->nama_lengkap ?? $user->username }}</strong>, {{ $user->jabatan ?? 'Kepala Dinas Pariwisata Kota Palembang' }}
                             @if($user->nip)
                                 <span class="block font-mono text-slate-500">NIP. {{ $user->nip }}</span>
                             @endif
@@ -956,7 +956,7 @@
                             Sentra Resmi #${klaster.cluster_id}
                         </span>
                         <h4 class="font-bold text-slate-900 text-sm">${namaSentra}</h4>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mt-2">Kawasan Klaster</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mt-2">Kawasan Klaster</span>
                         <p class="text-[11px] text-slate-600 mt-0.5">Memuat <strong>${totalTitik}</strong> unit usaha pariwisata</p>
                     </div>
                 `);
@@ -1023,7 +1023,7 @@
                             <span class="font-mono ${isNoise ? 'text-slate-500' : 'text-ampera-800 font-bold'}">
                                 ${isNoise ? 'Luar Sentra (Noise)' : 'Sentra #' + clusterId}
                             </span>
-                            <span class="uppercase text-slate-400 font-bold">${p.tipe_titik || 'titik'}</span>
+                            <span class="uppercase text-slate-500 font-bold">${p.tipe_titik || 'titik'}</span>
                         </div>
                     </div>
                 `);
@@ -1092,7 +1092,7 @@
                 <div class="p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-slate-700">Usaha Luar Sentra (<em>Noise</em>): ${data.total_noise} unit</span>
-                        <span class="text-[10px] text-slate-400">Tersebar</span>
+                        <span class="text-[10px] text-slate-500">Tersebar</span>
                     </div>
                     <p class="text-[11px] text-slate-500 leading-relaxed">
                         <strong>Arahan:</strong> Layanan jemput bola penerbitan NIB mandiri dan pendampingan akses permodalan bagi usaha mandiri di luar klaster.

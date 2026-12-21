@@ -36,3 +36,34 @@ body {
     background-color: #f8fafc;
     color: #0f172a;
 }
+
+/* Tailwind preflight mengembalikan kursor tombol ke panah; kontrol aktif perlu kursor tangan. */
+@layer base {
+    button:not(:disabled),
+    [role='button'],
+    summary,
+    select,
+    label[for],
+    a[href],
+    input[type='checkbox'],
+    input[type='radio'] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+}
+
+/* Pengguna yang mematikan animasi di sistemnya tidak melihat transisi dan gerak tambahan. Spinner pemuatan tetap berputar agar status loading terlihat. */
+@media (prefers-reduced-motion: reduce) {
+    *:not(.animate-spin),
+    *:not(.animate-spin)::before,
+    *:not(.animate-spin)::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -21,7 +21,7 @@ class PimpinanDashboardController extends Controller
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
-        // 1. Empat Status Utama Perizinan Usaha Pariwisata
+        // Empat Status Utama Perizinan Usaha Pariwisata
         $totalSemua = UsahaPariwisata::count();
         $totalVerified = UsahaPariwisata::verified()->count();
         $totalUnverified = UsahaPariwisata::unverified()->count();
@@ -34,7 +34,7 @@ class PimpinanDashboardController extends Controller
         $totalTutupSementara = UsahaPariwisata::verified()->tutupSementara()->count();
         $persenBuka = $totalVerified > 0 ? round(($totalBuka / $totalVerified) * 100, 1) : 0;
 
-        // 2. Grafik 1: Situasi Kesiapan Titik Koordinat (Donut Chart)
+        // Grafik 1: Situasi Kesiapan Titik Koordinat (Donut Chart)
         $chartKesiapan = [
             'labels' => ['Terverifikasi (Ada Titik GPS)', 'Belum Ada Titik (Antrean)'],
             'data' => [$totalVerified, $totalUnverified],
@@ -69,7 +69,7 @@ class PimpinanDashboardController extends Controller
             ];
         });
 
-        // 3. Grafik 2: Antrean Belum Berkoordinat Seluruh 18 Kecamatan Kota Palembang
+        // Grafik 2: Antrean Belum Berkoordinat Seluruh 18 Kecamatan Kota Palembang
         $topKecamatanUnverified = Kecamatan::withCount([
             'usahaPariwisata as unverified_count' => fn(Builder $q) => $q->unverified(),
             'usahaPariwisata as total_count'
@@ -81,7 +81,7 @@ class PimpinanDashboardController extends Controller
         $chartTopKecamatanUnverified = $topKecamatanUnverified->pluck('unverified_count')->toArray();
         $chartTopKecamatanTotal = $topKecamatanUnverified->pluck('total_count')->toArray();
 
-        // 4. Data 11 Subsektor KBLI untuk Grafik 3 & Grafik 4
+        // Data 11 Subsektor KBLI untuk Grafik 3 & Grafik 4
         $kbliList = Kbli::withCount([
             'usahaPariwisata as verified_count' => fn(Builder $q) => $q->verified(),
             'usahaPariwisata as unverified_count' => fn(Builder $q) => $q->unverified(),
@@ -98,7 +98,7 @@ class PimpinanDashboardController extends Controller
         $chartKbliBuka = $kbliList->pluck('buka_count')->toArray();
         $chartKbliTutup = $kbliList->pluck('tutup_count')->toArray();
 
-        // 5. Standar Acuan Resmi Kawasan Sentra Wisata (DBSCAN Palembang)
+        // Standar Acuan Resmi Kawasan Sentra Wisata (DBSCAN Palembang)
         $konfigurasiAktif = KonfigurasiKlaster::with('user')
             ->withCount('anggotaKlaster')
             ->where('is_active', true)

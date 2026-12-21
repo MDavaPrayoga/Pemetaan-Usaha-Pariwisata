@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Laporan Pemutakhiran Data Warga — Panel Administrator')
+@section('title', 'Laporan Pemutakhiran Data Warga | Panel Administrator')
 @section('topbar-title', 'Laporan Masuk Masyarakat')
 
 @section('content')
@@ -15,7 +15,7 @@
             </span>
         </div>
         <p class="text-xs text-slate-500 mt-1">
-            Kanal pengawasan dan partisipasi masyarakat (*ground-truthing*) untuk pemutakhiran kondisi riil operasional tempat usaha pariwisata Kota Palembang.
+            Kanal pengawasan dan partisipasi masyarakat (<em>ground-truthing</em>) untuk pemutakhiran kondisi riil operasional tempat usaha pariwisata Kota Palembang.
         </p>
     </div>
 </div>
@@ -24,7 +24,7 @@
 @if(session('success'))
     <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between">
         <div class="flex items-center space-x-2">
-            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
             <span class="font-medium">{{ session('success') }}</span>
@@ -82,7 +82,7 @@
         <div>
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Semua Laporan</span>
             <p class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">{{ number_format($totalSemua, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5 font-medium">Partisipasi masyarakat</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 font-medium">Partisipasi masyarakat</p>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-100 text-slate-700">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -98,11 +98,11 @@
             <div class="flex items-center space-x-1.5">
                 <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Menunggu Validasi</span>
                 @if($totalMenunggu > 0)
-                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                 @endif
             </div>
             <p class="text-2xl font-extrabold text-amber-700 mt-1 font-mono">{{ number_format($totalMenunggu, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-amber-600 mt-0.5 font-medium">Butuh tindakan admin</p>
+            <p class="text-[11px] text-amber-700 mt-0.5 font-medium">Butuh tindakan admin</p>
         </div>
         <div class="p-2.5 rounded-lg bg-amber-50 text-amber-700">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -117,7 +117,7 @@
         <div>
             <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider block">Telah Disetujui</span>
             <p class="text-2xl font-extrabold text-emerald-700 mt-1 font-mono">{{ number_format($totalDisetujui, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-emerald-600 mt-0.5 font-medium">Data telah diperbarui</p>
+            <p class="text-[11px] text-emerald-700 mt-0.5 font-medium">Data telah diperbarui</p>
         </div>
         <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-700">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -149,7 +149,7 @@
         
         <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
-                <div class="absolute inset-y-0 left-0 w-11 flex items-center justify-center pointer-events-none text-slate-400">
+                <div class="absolute inset-y-0 left-0 w-11 flex items-center justify-center pointer-events-none text-slate-500">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -214,7 +214,7 @@
                 Menampilkan <strong>{{ $daftarLaporan->firstItem() ?? 0 }}</strong> - <strong>{{ $daftarLaporan->lastItem() ?? 0 }}</strong> dari <strong>{{ number_format($daftarLaporan->total(), 0, ',', '.') }}</strong> laporan
             </span>
         </div>
-        <div class="text-[11px] text-slate-400 font-mono">
+        <div class="text-[11px] text-slate-500 font-mono">
             Halaman {{ $daftarLaporan->currentPage() }} dari {{ $daftarLaporan->lastPage() }}
         </div>
     </div>
@@ -238,7 +238,7 @@
                     <tr class="hover:bg-slate-50/80 transition duration-100 {{ $laporan->status_laporan === 'menunggu' ? 'bg-amber-50/20' : '' }}">
                         
                         <!-- Nomor Urut -->
-                        <td class="py-3 px-3 text-center font-mono text-slate-400">
+                        <td class="py-3 px-3 text-center font-mono text-slate-500">
                             {{ ($daftarLaporan->currentPage() - 1) * $daftarLaporan->perPage() + $loop->iteration }}
                         </td>
 
@@ -273,7 +273,7 @@
                                     </a>
                                 @endif
                             </div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">
+                            <div class="text-[10px] text-slate-500 mt-0.5">
                                 {{ $laporan->created_at->diffForHumans() }} ({{ $laporan->created_at->format('d/m/Y H:i') }})
                             </div>
                         </td>
@@ -289,11 +289,11 @@
                                     <span class="text-slate-300">&bull;</span>
                                     <span class="truncate text-slate-600">{{ $laporan->usahaPariwisata->kecamatan?->nama_kecamatan ?? '-' }}</span>
                                 </div>
-                                <div class="text-[10px] text-slate-400 truncate mt-0.5" title="{{ $laporan->usahaPariwisata->alamat }}">
+                                <div class="text-[10px] text-slate-500 truncate mt-0.5" title="{{ $laporan->usahaPariwisata->alamat }}">
                                     {{ $laporan->usahaPariwisata->alamat ?: 'Alamat belum tercatat' }}
                                 </div>
                             @else
-                                <span class="italic text-slate-400">Data usaha telah dihapus</span>
+                                <span class="italic text-slate-500">Data usaha telah dihapus</span>
                             @endif
                         </td>
 
@@ -395,7 +395,7 @@
                                             data-pelapor="{{ $laporan->nama_pelapor }}"
                                             data-usaha="{{ $laporan->usahaPariwisata?->nama_proyek ?? 'Usaha Pariwisata' }}"
                                             data-tipe="{{ $laporan->tipe_laporan }}"
-                                            class="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg transition shadow-xs cursor-pointer"
+                                            class="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold rounded-lg transition shadow-xs cursor-pointer"
                                             title="Verifikasi dan Setujui Laporan Ini">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -423,7 +423,7 @@
                                         onclick="openModalHapusLaporan(this)"
                                         data-id="{{ $laporan->id_laporan }}"
                                         data-pelapor="{{ $laporan->nama_pelapor }}"
-                                        class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-500 border border-slate-200 transition cursor-pointer"
+                                        class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 border border-slate-200 transition cursor-pointer"
                                         title="Hapus Laporan">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -436,12 +436,12 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="py-12 text-center text-slate-400">
+                        <td colspan="7" class="py-12 text-center text-slate-500">
                             <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                             <p class="font-medium text-slate-600 text-xs">Belum ada laporan pemutakhiran data warga yang sesuai filter.</p>
-                            <p class="text-[11px] text-slate-400 mt-1">Coba bersihkan filter pencarian atau pilih kategori status lainnya.</p>
+                            <p class="text-[11px] text-slate-500 mt-1">Coba bersihkan filter pencarian atau pilih kategori status lainnya.</p>
                         </td>
                     </tr>
                 @endforelse
@@ -461,9 +461,7 @@
 
 </div>
 
-<!-- ========================================================================= -->
-<!-- 6. MODAL DETAIL LENGKAP LAPORAN WARGA                                      -->
-<!-- ========================================================================= -->
+<!-- 6. Modal detail lengkap laporan warga -->
 <div id="modal-detail-laporan" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-detail-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalDetailLaporan()"></div>
 
@@ -482,7 +480,7 @@
                         <p id="detail-lap-waktu" class="text-[11px] text-slate-500">-</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeModalDetailLaporan()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                <button type="button" onclick="closeModalDetailLaporan()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
@@ -604,9 +602,7 @@
     </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- 7. MODAL KONFIRMASI SETUJUI LAPORAN                                       -->
-<!-- ========================================================================= -->
+<!-- 7. Modal konfirmasi setujui laporan -->
 <div id="modal-setujui-laporan" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalSetujui()"></div>
 
@@ -622,7 +618,7 @@
                     </div>
                     <h3 class="text-sm font-bold text-slate-900">Verifikasi &amp; Setujui Laporan Warga</h3>
                 </div>
-                <button type="button" onclick="closeModalSetujui()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                <button type="button" onclick="closeModalSetujui()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
@@ -642,7 +638,7 @@
                                name="update_status_usaha" 
                                value="1" 
                                checked 
-                               class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                               class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-500 border-slate-300">
                         <div>
                             <span class="font-bold text-emerald-950 block">Perbarui status operasional usaha secara otomatis</span>
                             <span id="sync-desc-text" class="text-[11px] text-emerald-800 block mt-0.5">
@@ -663,7 +659,7 @@
 
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
                     <button type="button" onclick="closeModalSetujui()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">Batal</button>
-                    <button type="submit" class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
+                    <button type="submit" class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs transition cursor-pointer">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
@@ -677,9 +673,7 @@
     </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- 8. MODAL KONFIRMASI TOLAK LAPORAN                                         -->
-<!-- ========================================================================= -->
+<!-- 8. Modal konfirmasi tolak laporan -->
 <div id="modal-tolak-laporan" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalTolak()"></div>
 
@@ -695,7 +689,7 @@
                     </div>
                     <h3 class="text-sm font-bold text-slate-900">Tolak Laporan Warga</h3>
                 </div>
-                <button type="button" onclick="closeModalTolak()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                <button type="button" onclick="closeModalTolak()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
@@ -733,9 +727,7 @@
     </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- 9. MODAL KONFIRMASI HAPUS LAPORAN                                         -->
-<!-- ========================================================================= -->
+<!-- 9. Modal konfirmasi hapus laporan -->
 <div id="modal-hapus-laporan" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalHapusLaporan()"></div>
 

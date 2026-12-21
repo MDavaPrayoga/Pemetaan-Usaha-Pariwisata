@@ -13,7 +13,7 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Admin (Operator Teknis Dispar)
+        // Akun Admin (Operator Teknis Dispar)
         User::updateOrCreate(
             ['username' => 'admin'],
             [
@@ -23,7 +23,7 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // 2. Akun Pimpinan (Eksekutif Dinas Pariwisata)
+        // Akun Pimpinan (Eksekutif Dinas Pariwisata)
         User::updateOrCreate(
             ['username' => 'pimpinan'],
             [

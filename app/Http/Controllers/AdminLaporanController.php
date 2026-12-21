@@ -22,18 +22,18 @@ class AdminLaporanController extends Controller
     {
         $query = LaporanUsaha::with(['usahaPariwisata.kbli', 'usahaPariwisata.kecamatan']);
 
-        // 1. Filter status laporan (menunggu, disetujui, ditolak)
+        // Filter status laporan (menunggu, disetujui, ditolak)
         if ($request->filled('status') && in_array($request->status, ['menunggu', 'disetujui', 'ditolak'])) {
             $query->where('status_laporan', $request->status);
         }
 
-        // 2. Filter tipe laporan
+        // Filter tipe laporan
         $tipeValid = ['tutup_permanen', 'tutup_sementara', 'ganti_nama', 'pindah_lokasi', 'lainnya'];
         if ($request->filled('tipe') && in_array($request->tipe, $tipeValid)) {
             $query->where('tipe_laporan', $request->tipe);
         }
 
-        // 3. Pencarian kata kunci (nama pelapor, kontak, deskripsi, atau nama usaha)
+        // Pencarian kata kunci (nama pelapor, kontak, deskripsi, atau nama usaha)
         if ($request->filled('cari')) {
             $q = trim($request->input('cari'));
             $query->where(function (Builder $b) use ($q) {
@@ -48,13 +48,13 @@ class AdminLaporanController extends Controller
             });
         }
 
-        // 4. Pengurutan: utamakan laporan yang statusnya 'menunggu', lalu berdasarkan tanggal terbaru
+        // Pengurutan: utamakan laporan yang statusnya 'menunggu', lalu berdasarkan tanggal terbaru
         $daftarLaporan = $query->orderByRaw("CASE WHEN status_laporan = 'menunggu' THEN 1 ELSE 2 END")
             ->orderBy('created_at', 'desc')
             ->paginate(15)
             ->withQueryString();
 
-        // 5. Statistik ringkasan kartu metrik
+        // Statistik ringkasan kartu metrik
         $totalSemua = LaporanUsaha::count();
         $totalMenunggu = LaporanUsaha::menunggu()->count();
         $totalDisetujui = LaporanUsaha::disetujui()->count();

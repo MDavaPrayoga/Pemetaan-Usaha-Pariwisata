@@ -30,10 +30,10 @@ class AdminUsahaController extends Controller
      */
     public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
-        // 1. Menyiapkan query dasar dengan memuat relasi tabel KBLI dan Kecamatan
+        // Menyiapkan query dasar dengan memuat relasi tabel KBLI dan Kecamatan
         $query = UsahaPariwisata::with(['kbli', 'kecamatan']);
 
-        // 2. Filter pencarian kata kunci (nama proyek, nama perusahaan, NIB, atau alamat jalan)
+        // Filter pencarian kata kunci (nama proyek, nama perusahaan, NIB, atau alamat jalan)
         if ($request->filled('cari')) {
             $kataKunci = trim($request->input('cari'));
             $query->where(function (Builder $q) use ($kataKunci) {
@@ -44,27 +44,27 @@ class AdminUsahaController extends Controller
             });
         }
 
-        // 3. Filter status spasial (verified / unverified)
+        // Filter status spasial (verified / unverified)
         if ($request->filled('status_spasial') && in_array($request->status_spasial, ['verified', 'unverified'])) {
             $query->where('status_spasial', $request->status_spasial);
         }
 
-        // 4. Filter status operasional lapangan (hanya 3 status resmi: Buka, Tutup Sementara, Tutup Permanen)
+        // Filter status operasional lapangan (hanya 3 status resmi: Buka, Tutup Sementara, Tutup Permanen)
         if ($request->filled('status_operasional') && in_array($request->status_operasional, ['Buka', 'Tutup Sementara', 'Tutup Permanen'])) {
             $query->where('status_operasional', $request->status_operasional);
         }
 
-        // 5. Filter berdasarkan kategori KBLI
+        // Filter berdasarkan kategori KBLI
         if ($request->filled('id_kbli')) {
             $query->where('id_kbli', $request->id_kbli);
         }
 
-        // 6. Filter berdasarkan wilayah kecamatan
+        // Filter berdasarkan wilayah kecamatan
         if ($request->filled('id_kecamatan')) {
             $query->where('id_kecamatan', $request->id_kecamatan);
         }
 
-        // 7. Mengambil data dengan paginasi 20 baris per halaman dan mempertahankan parameter URL
+        // Mengambil data dengan paginasi 20 baris per halaman dan mempertahankan parameter URL
         $daftarUsaha = $query->orderBy('id_usaha', 'desc')->paginate(20)->withQueryString();
 
         // Dukungan AJAX: Mengembalikan data JSON jika diminta via Fetch API latar belakang
@@ -108,17 +108,17 @@ class AdminUsahaController extends Controller
             ]);
         }
 
-        // 8. Menghitung ringkasan statistik untuk kartu metrik atas
+        // Menghitung ringkasan statistik untuk kartu metrik atas
         $totalSemua = UsahaPariwisata::count();
         $totalVerified = UsahaPariwisata::verified()->count();
         $totalUnverified = UsahaPariwisata::unverified()->count();
         $totalBuka = UsahaPariwisata::buka()->count();
 
-        // 9. Mengambil master data untuk dropdown filter
+        // Mengambil master data untuk dropdown filter
         $daftarKbli = Kbli::orderBy('judul_kbli', 'asc')->get();
         $daftarKecamatan = Kecamatan::orderBy('nama_kecamatan', 'asc')->get();
 
-        // 10. Mengembalikan tampilan view admin usaha
+        // Mengembalikan tampilan view admin usaha
         return view('admin.usaha.datausaha', compact(
             'daftarUsaha',
             'totalSemua',

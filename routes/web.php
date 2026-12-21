@@ -72,18 +72,16 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/kunci-konfigurasi', [PetaController::class, 'kunciKonfigurasi'])->name('kunci-konfigurasi')->middleware('role:pimpinan');
 });
 
-// =========================================================================
-// RUANG KERJA EKSKLUSIF PIMPINAN DINAS (Role: pimpinan)
-// =========================================================================
+// Ruang kerja eksklusif pimpinan dinas (Role: pimpinan)
 Route::middleware(['auth', 'role:pimpinan'])->prefix('pimpinan')->name('pimpinan.')->group(function () {
     Route::get('/', function () {
         return redirect()->route('pimpinan.dashboard');
     });
 
-    // 1. Dashboard Eksekutif & Pemantauan Strategis
+    // Dashboard Eksekutif & Pemantauan Strategis
     Route::get('/dashboard', [PimpinanDashboardController::class, 'index'])->name('dashboard');
 
-    // 2. Meja Kerja Penetapan Sentra & Rekomendasi Kebijakan (Klasterisasi Spasial DBSCAN)
+    // Meja Kerja Penetapan Sentra & Rekomendasi Kebijakan (Klasterisasi Spasial DBSCAN)
     Route::get('/klaster', [PimpinanKlasterController::class, 'index'])->name('klaster.index');
     Route::post('/klaster/kunci', [PimpinanKlasterController::class, 'kunciKonfigurasi'])->name('klaster.kunci');
 });

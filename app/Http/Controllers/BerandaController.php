@@ -17,7 +17,7 @@ class BerandaController extends Controller
      */
     public function index(): View
     {
-        // 1. Metrik Kunci Geospasial
+        // Metrik Kunci Geospasial
         $totalVerified = UsahaPariwisata::verified()->count();
         $totalBuka = UsahaPariwisata::verified()->buka()->count();
         $totalTutupPermanen = UsahaPariwisata::verified()->tutupPermanen()->count();
@@ -27,7 +27,7 @@ class BerandaController extends Controller
         // Persentase kelangsungan usaha (survival rate)
         $persenBuka = $totalVerified > 0 ? round(($totalBuka / $totalVerified) * 100, 1) : 0;
 
-        // 2. Data Sebaran 18 Kecamatan Kota Palembang (untuk Grafik Batang)
+        // Data Sebaran 18 Kecamatan Kota Palembang (untuk Grafik Batang)
         $kecamatanList = Kecamatan::withCount(['usahaPariwisata as total_usaha' => function (Builder $query) {
             $query->verified();
         }])
@@ -39,7 +39,7 @@ class BerandaController extends Controller
         $chartKecamatanLabels = $kecamatanList->pluck('nama_kecamatan')->toArray();
         $chartKecamatanData = $kecamatanList->pluck('total_usaha')->toArray();
 
-        // 3. Komposisi Sektor Usaha Pariwisata Berdasarkan 11 KBLI Riil (untuk Grafik Donat)
+        // Komposisi Sektor Usaha Pariwisata Berdasarkan 11 KBLI Riil (untuk Grafik Donat)
         $komposisiKbli = DB::table('usaha_pariwisata')
             ->where('status_spasial', 'verified')
             ->join('kbli', 'usaha_pariwisata.id_kbli', '=', 'kbli.id_kbli')
@@ -53,7 +53,7 @@ class BerandaController extends Controller
             'data'   => $komposisiKbli->pluck('total')->toArray(),
         ];
 
-        // 4. Tren Pertumbuhan Izin Usaha Pariwisata Tahunan (mendukung format tanggal teks lama & ISO YYYY-MM-DD)
+        // Tren Pertumbuhan Izin Usaha Pariwisata Tahunan (mendukung format tanggal teks lama & ISO YYYY-MM-DD)
         $tanggalList = DB::table('usaha_pariwisata')
             ->where('status_spasial', 'verified')
             ->whereNotNull('tanggal_pengajuan')
@@ -72,7 +72,7 @@ class BerandaController extends Controller
         $chartTahunLabels = array_map('strval', array_keys($jumlahPerTahun));
         $chartTahunData = array_values($jumlahPerTahun);
 
-        // 5. Data Awal Tabel Ringkas Tempat Usaha (Paginasi 15 Baris)
+        // Data Awal Tabel Ringkas Tempat Usaha (Paginasi 15 Baris)
         $tabelUsaha = UsahaPariwisata::verified()->buka()
             ->with(['kbli', 'kecamatan'])
             ->orderBy('nama_proyek', 'asc')

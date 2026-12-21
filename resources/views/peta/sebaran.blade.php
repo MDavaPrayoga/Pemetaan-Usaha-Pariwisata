@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Peta Sebaran Usaha Pariwisata — Kota Palembang')
+@section('title', 'Peta Sebaran Usaha Pariwisata | Kota Palembang')
 
 @section('no-footer', true)
 
@@ -216,9 +216,7 @@
 <!-- Main Interactive Split View Container -->
 <div class="flex-1 min-h-0 flex relative overflow-hidden w-full">
 
-    <!-- ============================================================== -->
     <!-- PANEL TAB 1: SEBARAN TITIK USAHA (Sidebar & Cluster Map)       -->
-    <!-- ============================================================== -->
     <div id="view-tab-sebaran" class="flex-1 flex w-full h-full min-h-0 overflow-hidden">
         
         <!-- Left Sidebar: Filter & Interactive Directory List -->
@@ -248,7 +246,7 @@
                 <!-- Live Search Box -->
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
@@ -259,7 +257,7 @@
                            class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:border-ampera-900 focus:ring-1 focus:ring-ampera-900 transition">
                     <button id="btn-clear-search" 
                             type="button" 
-                            class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 {{ $initialQuery ? '' : 'hidden' }}">
+                            class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-500 hover:text-slate-600 {{ $initialQuery ? '' : 'hidden' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -333,7 +331,7 @@
 
             <!-- Scrollable Results Place Directory -->
             <div id="container-daftar-usaha" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 space-y-2">
-                <div id="loading-daftar-usaha" class="py-12 text-center text-slate-400">
+                <div id="loading-daftar-usaha" class="py-12 text-center text-slate-500">
                     <svg class="animate-spin w-6 h-6 mx-auto mb-2 text-ampera-900" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -419,9 +417,7 @@
         </main>
     </div>
 
-    <!-- ============================================================== -->
     <!-- PANEL TAB 2: KEPADATAN PER KECAMATAN (Choropleth Peta Tematik) -->
-    <!-- ============================================================== -->
     <div id="view-tab-choropleth" class="hidden flex-1 w-full h-full min-h-0 overflow-hidden">
         
         <!-- Left Sidebar: Ranking Kepadatan 18 Wilayah -->
@@ -457,7 +453,7 @@
                                 </span>
                             </div>
                             <span class="text-xs font-bold font-mono text-slate-900">
-                                {{ number_format($item['total'], 0, ',', '.') }} <span class="text-[10px] font-normal text-slate-400">usaha</span>
+                                {{ number_format($item['total'], 0, ',', '.') }} <span class="text-[10px] font-normal text-slate-500">usaha</span>
                             </span>
                         </div>
                         
@@ -487,8 +483,8 @@
 
             <!-- Floating Info Panel on Hover (Top Right) -->
             <div id="choropleth-info-panel" class="absolute top-4 right-4 bg-white/95 backdrop-blur-md border border-slate-300 shadow-xl rounded-xl p-4 z-20 max-w-sm pointer-events-auto transition duration-150">
-                <div class="text-slate-400 text-xs italic flex items-center space-x-1.5">
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="text-slate-500 text-xs italic flex items-center space-x-1.5">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span>Arahkan kursor atau klik wilayah kecamatan untuk melihat profil kepadatan.</span>
@@ -932,7 +928,7 @@
                 </div>
             `).join('');
         } else {
-            sektorHtml = '<p class="text-[11px] text-slate-400 italic">Belum ada rincian sektor.</p>';
+            sektorHtml = '<p class="text-[11px] text-slate-500 italic">Belum ada rincian sektor.</p>';
         }
 
         panel.innerHTML = `
@@ -949,7 +945,7 @@
                         <button type="button" 
                                 onclick="tutupChoroplethInfo()" 
                                 title="Tutup info wilayah" 
-                                class="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+                                class="p-1 rounded-md text-slate-500 hover:text-slate-600 hover:bg-slate-100 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
@@ -997,8 +993,8 @@
         const panel = document.getElementById('choropleth-info-panel');
         if (panel) {
             panel.innerHTML = `
-                <div class="text-slate-400 text-xs italic flex items-center space-x-1.5">
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="text-slate-500 text-xs italic flex items-center space-x-1.5">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span>Arahkan kursor atau klik wilayah kecamatan untuk melihat profil kepadatan.</span>
@@ -1190,7 +1186,7 @@
                     </div>
 
                     <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-[10px] text-slate-400 font-mono">${item.latitude.toFixed(5)}, ${item.longitude.toFixed(5)}</span>
+                        <span class="text-[10px] text-slate-500 font-mono">${item.latitude.toFixed(5)}, ${item.longitude.toFixed(5)}</span>
                         <a href="${gmapsUrl}" 
                            target="_blank" 
                            rel="noopener noreferrer" 
@@ -1257,7 +1253,7 @@
         if (dataTerfilter.length === 0) {
             container.innerHTML = `
                 <div class="py-12 px-4 text-center">
-                    <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-400">
+                    <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-500">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -1294,7 +1290,7 @@
                         <span class="inline-flex items-center space-x-1.5 text-[10px]">
                             ${statusPill}
                         </span>
-                        <span class="text-[10px] text-slate-400 font-mono">${item.nama_kecamatan}</span>
+                        <span class="text-[10px] text-slate-500 font-mono">${item.nama_kecamatan}</span>
                     </div>
 
                     <h4 class="font-bold text-xs text-slate-900 group-hover:text-ampera-900 transition leading-snug line-clamp-1">

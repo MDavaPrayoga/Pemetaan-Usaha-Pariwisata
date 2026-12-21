@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Masuk — Sistem Pemetaan &amp; Klasterisasi Usaha Pariwisata Kota Palembang</title>
+    <title>Masuk | Sistem Pemetaan &amp; Klasterisasi Usaha Pariwisata Kota Palembang</title>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -110,7 +110,7 @@
                             autofocus
                             value="{{ old('username') }}" 
                             placeholder="Masukkan username"
-                            class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-ampera-800 focus:ring-2 focus:ring-ampera-800/20 outline-none transition duration-150"
+                            class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:border-ampera-800 focus:ring-2 focus:ring-ampera-800/20 outline-none transition duration-150"
                         >
                     </div>
 
@@ -127,13 +127,13 @@
                                 autocomplete="current-password" 
                                 required 
                                 placeholder="Masukkan password"
-                                class="w-full pl-3.5 pr-10 py-2.5 text-xs rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-ampera-800 focus:ring-2 focus:ring-ampera-800/20 outline-none transition duration-150"
+                                class="w-full pl-3.5 pr-10 py-2.5 text-xs rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:border-ampera-800 focus:ring-2 focus:ring-ampera-800/20 outline-none transition duration-150"
                             >
                             <button 
                                 type="button" 
                                 id="btn-toggle-password" 
                                 tabindex="-1"
-                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 transition"
+                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-700 transition"
                                 title="Lihat/Sembunyikan Kata Sandi"
                             >
                                 <svg id="icon-eye-open" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

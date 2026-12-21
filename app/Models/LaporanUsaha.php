@@ -109,7 +109,7 @@ class LaporanUsaha extends Model
         $namaPelapor = trim($this->nama_pelapor);
         $namaUsaha = $this->usahaPariwisata?->nama_proyek ?? 'Usaha Pariwisata';
 
-        $pesan = "Halo Bapak/Ibu {$namaPelapor},\n\nKami dari Dinas Kebudayaan dan Pariwisata Kota Palembang ingin mengonfirmasi terkait laporan pemutakhiran data usaha '{$namaUsaha}' yang Anda kirimkan melalui portal WebGIS Pariwisata Palembang.\n\nApakah kami dapat meminta konfirmasi tambahan mengenai kondisi faktual lokasi tersebut?\n\nTerima kasih atas partisipasi Anda.";
+        $pesan = "Halo Bapak/Ibu {$namaPelapor},\n\nKami dari Dinas Pariwisata Kota Palembang ingin mengonfirmasi terkait laporan pemutakhiran data usaha '{$namaUsaha}' yang Anda kirimkan melalui portal WebGIS Pariwisata Palembang.\n\nApakah kami dapat meminta konfirmasi tambahan mengenai kondisi faktual lokasi tersebut?\n\nTerima kasih atas partisipasi Anda.";
 
         return "https://web.whatsapp.com/send/?phone={$nomor}&text=" . rawurlencode($pesan);
     }
@@ -141,7 +141,7 @@ class LaporanUsaha extends Model
         $namaUsaha = $this->usahaPariwisata?->nama_proyek ?? 'Usaha Pariwisata';
 
         $subjek = "Konfirmasi Laporan Pemutakhiran Data Usaha '{$namaUsaha}' - Dinas Pariwisata Kota Palembang";
-        $pesan = "Halo Bapak/Ibu {$namaPelapor},\n\nKami dari Dinas Kebudayaan dan Pariwisata Kota Palembang ingin mengonfirmasi terkait laporan pemutakhiran data tempat usaha '{$namaUsaha}' yang Anda kirimkan melalui portal WebGIS Pariwisata Palembang.\n\nApakah kami dapat meminta penjelasan atau dokumentasi tambahan mengenai kondisi faktual lokasi tersebut di lapangan?\n\nTerima kasih atas partisipasi dan kepedulian Anda terhadap sektor pariwisata Kota Palembang.\n\nSalam hormat,\nDinas Kebudayaan dan Pariwisata Kota Palembang";
+        $pesan = "Halo Bapak/Ibu {$namaPelapor},\n\nKami dari Dinas Pariwisata Kota Palembang ingin mengonfirmasi terkait laporan pemutakhiran data tempat usaha '{$namaUsaha}' yang Anda kirimkan melalui portal WebGIS Pariwisata Palembang.\n\nApakah kami dapat meminta penjelasan atau dokumentasi tambahan mengenai kondisi faktual lokasi tersebut di lapangan?\n\nTerima kasih atas partisipasi dan kepedulian Anda terhadap sektor pariwisata Kota Palembang.\n\nSalam hormat,\nDinas Pariwisata Kota Palembang";
 
         return "https://mail.google.com/mail/?view=cm&fs=1&to=" . rawurlencode($email) . "&su=" . rawurlencode($subjek) . "&body=" . rawurlencode($pesan);
     }

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Ruang Eksekutif Pimpinan — Dinas Pariwisata Kota Palembang')</title>
+    <title>@yield('title', 'Ruang Eksekutif Pimpinan | Dinas Pariwisata Kota Palembang')</title>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -152,7 +152,7 @@
 
                 <nav class="flex items-center text-xs text-slate-500" aria-label="Breadcrumb">
                     <ol class="inline-flex items-center space-x-1.5 sm:space-x-2">
-                        <li class="inline-flex items-center text-slate-400 font-medium">
+                        <li class="inline-flex items-center text-slate-500 font-medium">
                             <span>Ruang Pimpinan</span>
                         </li>
                         <li>

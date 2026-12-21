@@ -114,7 +114,7 @@ function renderKerangkaPanel(panelEl, defaultRadius) {
                 </div>
             </div>
             <button type="button" id="lokasi-btn-tutup" title="Tutup & bersihkan titik"
-                    class="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                    class="p-1 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -404,7 +404,7 @@ export function createKepadatanLokasiController(options) {
                     <span class="font-mono font-bold text-slate-800 shrink-0">${jml}</span>
                 </div>
             `).join('')
-            : '<p class="text-[11px] text-slate-400 italic">Tidak ada usaha di dalam radius ini.</p>';
+            : '<p class="text-[11px] text-slate-500 italic">Tidak ada usaha di dalam radius ini.</p>';
 
         const daftarTerdekat = dalamRadius.slice(0, 5);
         const terdekatHtml = daftarTerdekat.length > 0
@@ -425,7 +425,7 @@ export function createKepadatanLokasiController(options) {
             `).join('')
             : (terdekatKeseluruhan
                 ? `<p class="text-[11px] text-slate-500">Usaha terdekat berjarak <strong>${formatJarak(terdekatKeseluruhan.jarak)}</strong> (${escapeHtml(terdekatKeseluruhan.nama_usaha)}). Perbesar radius untuk menjangkaunya.</p>`
-                : '<p class="text-[11px] text-slate-400">Belum ada data usaha pada filter saat ini.</p>');
+                : '<p class="text-[11px] text-slate-500">Belum ada data usaha pada filter saat ini.</p>');
 
         hasilEl.innerHTML = `
             <div class="p-2.5 rounded-xl border border-slate-200 bg-white space-y-2">
@@ -514,7 +514,7 @@ export function createKepadatanLokasiController(options) {
                 tetapkanLokasi(pos.coords.latitude, pos.coords.longitude, 'GPS perangkat aktif', true);
             },
             () => {
-                statusSumberEl.textContent = 'GPS tidak aktif — pilih titik langsung di peta';
+                statusSumberEl.textContent = 'GPS tidak aktif, pilih titik langsung di peta';
                 setPeringatan('Izin lokasi ditolak atau GPS laptop belum akurat. Silakan klik langsung posisi Anda di peta.');
                 setModePilihPeta(true);
             },

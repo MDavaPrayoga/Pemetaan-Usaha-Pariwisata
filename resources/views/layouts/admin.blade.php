@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Panel Administrator — Dinas Pariwisata Kota Palembang')</title>
+    <title>@yield('title', 'Panel Administrator | Dinas Pariwisata Kota Palembang')</title>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,7 +173,7 @@
 
                 <nav class="flex items-center text-xs text-slate-500" aria-label="Breadcrumb">
                     <ol class="inline-flex items-center space-x-1.5 sm:space-x-2">
-                        <li class="inline-flex items-center text-slate-400 font-medium">
+                        <li class="inline-flex items-center text-slate-500 font-medium">
                             <span>Panel Dinas</span>
                         </li>
                         <li>
@@ -241,7 +241,7 @@
                                     <a href="{{ route('admin.notifikasi.index') }}" class="block p-3 hover:bg-slate-50 transition duration-150">
                                         <div class="flex items-center justify-between mb-1">
                                             <span class="font-bold text-slate-800">{{ $lap->nama_pelapor ?? 'Masyarakat' }}</span>
-                                            <span class="text-[10px] text-slate-400">{{ $lap->created_at ? $lap->created_at->format('d M Y, H:i') : '-' }}</span>
+                                            <span class="text-[10px] text-slate-500">{{ $lap->created_at ? $lap->created_at->format('d M Y, H:i') : '-' }}</span>
                                         </div>
                                         <p class="text-[11px] text-slate-600 line-clamp-2">{{ $lap->deskripsi_laporan ?? 'Laporan verifikasi kondisi lapangan.' }}</p>
                                         <div class="mt-1.5 flex items-center justify-between text-[10px]">
@@ -253,7 +253,7 @@
                                     </a>
                                 @endforeach
                             @else
-                                <div class="p-6 text-center text-slate-400">
+                                <div class="p-6 text-center text-slate-500">
                                     <p class="font-semibold text-slate-600 text-xs">Belum Ada Laporan Baru</p>
                                     <p class="text-[11px] mt-0.5">Semua masukan dari masyarakat telah diverifikasi.</p>
                                 </div>
@@ -289,9 +289,9 @@
         <footer class="bg-white border-t border-slate-200 py-3.5 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 no-print">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
                 <div>
-                    <span class="font-bold text-slate-700">Pemerintah Kota Palembang &mdash; Dinas Pariwisata</span>
+                    <span class="font-bold text-slate-700">Pemerintah Kota Palembang, Dinas Pariwisata</span>
                 </div>
-                <div class="text-[11px] text-slate-400">
+                <div class="text-[11px] text-slate-500">
                     Sistem Pemetaan &amp; Klasterisasi Usaha Pariwisata
                 </div>
             </div>
@@ -351,9 +351,7 @@
         });
     </script>
 
-    <!-- ============================================================== -->
-    <!-- MODAL UI KONFIRMASI LOGOUT KUSTOM (DESAIN ELEGAN DOKUMEN WEBGIS) -->
-    <!-- ============================================================== -->
+    <!-- Modal UI konfirmasi logout kustom (desain elegan dokumen WebGIS) -->
     <div id="modal-confirm-logout" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-logout-title" role="dialog" aria-modal="true">
         <!-- Backdrop Gelap dengan Blur -->
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalLogout()"></div>

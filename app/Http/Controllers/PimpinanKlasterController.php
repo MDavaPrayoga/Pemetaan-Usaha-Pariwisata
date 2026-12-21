@@ -27,7 +27,7 @@ class PimpinanKlasterController extends Controller
         /** @var \App\Models\User|null $user */
         $user = Auth::user();
 
-        // 1. Data Seluruh Titik Usaha Terverifikasi (1.421 titik)
+        // Data Seluruh Titik Usaha Terverifikasi (1.421 titik)
         $daftarTitikUsaha = UsahaPariwisata::verified()
             ->with(['kbli', 'kecamatan'])
             ->get()
@@ -47,7 +47,7 @@ class PimpinanKlasterController extends Controller
                 ];
             });
 
-        // 2. Konfigurasi Aktif yang Saat Ini Terkunci
+        // Konfigurasi Aktif yang Saat Ini Terkunci
         $konfigurasiAktif = KonfigurasiKlaster::with('user')
             ->where('is_active', true)
             ->latest('id_konfigurasi')
@@ -59,7 +59,7 @@ class PimpinanKlasterController extends Controller
             ->take(5)
             ->get();
 
-        // 3. Master Data Pendukung & Ringkasan Rekomendasi Live
+        // Master Data Pendukung & Ringkasan Rekomendasi Live
         $daftarKbli = Kbli::orderBy('judul_kbli', 'asc')->get();
         $daftarKecamatan = Kecamatan::orderBy('nama_kecamatan', 'asc')->get();
         $paketRekomendasi = $this->konfigurasiKlasterService->hitungPaketRekomendasi();
