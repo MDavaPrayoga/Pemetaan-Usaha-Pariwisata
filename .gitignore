@@ -38,4 +38,7 @@ Thumbs.db
 # Dokumen Panduan Laporan Skripsi Pribadi (Lokal saja, tidak di-push ke GitHub)
 PANDUAN_LAPORAN.md
 
+# Catatan Audit Anti-Slop (Lokal saja, tidak di-push ke GitHub)
+/anti-slop/
+
 
