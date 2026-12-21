@@ -8,6 +8,7 @@ use App\Http\Controllers\AdminUsahaController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminLaporanController;
 use App\Http\Controllers\AdminPenggunaController;
+use App\Http\Controllers\AdminMasterController;
 use App\Http\Controllers\PimpinanDashboardController;
 use App\Http\Controllers\PimpinanKlasterController;
 
@@ -67,6 +68,15 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/pengguna', [AdminPenggunaController::class, 'store'])->name('pengguna.store')->middleware('role:admin');
     Route::put('/pengguna/{id}', [AdminPenggunaController::class, 'update'])->name('pengguna.update')->middleware('role:admin');
     Route::delete('/pengguna/{id}', [AdminPenggunaController::class, 'destroy'])->name('pengguna.destroy')->middleware('role:admin');
+
+    // Data Master: Kelola Kategori KBLI & Kecamatan (Khusus Admin)
+    Route::get('/master', [AdminMasterController::class, 'index'])->name('master.index')->middleware('role:admin');
+    Route::post('/master/kbli', [AdminMasterController::class, 'storeKbli'])->name('master.kbli.store')->middleware('role:admin');
+    Route::put('/master/kbli/{id}', [AdminMasterController::class, 'updateKbli'])->name('master.kbli.update')->middleware('role:admin');
+    Route::delete('/master/kbli/{id}', [AdminMasterController::class, 'destroyKbli'])->name('master.kbli.destroy')->middleware('role:admin');
+    Route::post('/master/kecamatan', [AdminMasterController::class, 'storeKecamatan'])->name('master.kecamatan.store')->middleware('role:admin');
+    Route::put('/master/kecamatan/{id}', [AdminMasterController::class, 'updateKecamatan'])->name('master.kecamatan.update')->middleware('role:admin');
+    Route::delete('/master/kecamatan/{id}', [AdminMasterController::class, 'destroyKecamatan'])->name('master.kecamatan.destroy')->middleware('role:admin');
     
     // Kunci parameter konfigurasi sentra resmi dinas ke database (Wewenang Eksklusif Pimpinan)
     Route::post('/kunci-konfigurasi', [PetaController::class, 'kunciKonfigurasi'])->name('kunci-konfigurasi')->middleware('role:pimpinan');

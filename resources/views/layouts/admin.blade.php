@@ -83,7 +83,18 @@
                     <span>Dashboard</span>
                 </a>
 
-                <!-- 2. Data Usaha (Khusus Akses Administrator) -->
+                <!-- 2. Data Master (Hanya Akses Administrator) -->
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('admin.master.index') }}" 
+                       class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.master.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('admin.master.*') ? 'text-amber-300' : 'text-white/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                        <span>Data Master</span>
+                    </a>
+                @endif
+
+                <!-- 3. Data Usaha (Khusus Akses Administrator) -->
                 @if(auth()->user()->isAdmin())
                     <a href="{{ route('admin.usaha.index') }}" 
                        class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.usaha.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
@@ -94,7 +105,7 @@
                     </a>
                 @endif
 
-                <!-- 3. Laporan Masuk -->
+                <!-- 4. Laporan Masuk -->
                 <a href="{{ route('admin.notifikasi.index') }}" 
                    class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.notifikasi.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     <div class="flex items-center space-x-3">
@@ -110,7 +121,7 @@
                     @endif
                 </a>
 
-                <!-- 4. Kelola Pengguna (Hanya Akses Administrator) -->
+                <!-- 5. Kelola Pengguna (Hanya Akses Administrator) -->
                 @if(auth()->user()->isAdmin())
                     <a href="{{ route('admin.pengguna.index') }}" 
                        class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 {{ request()->routeIs('admin.pengguna.*') ? 'bg-ampera-900 text-white font-bold shadow-xs border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
