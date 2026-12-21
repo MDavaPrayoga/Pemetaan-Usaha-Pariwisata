@@ -69,14 +69,12 @@ class KonfigurasiKlasterSyncTest extends TestCase
             $table->increments('id_kbli');
             $table->string('kode_kbli')->unique();
             $table->string('judul_kbli');
-            $table->text('deskripsi')->nullable();
             $table->timestamps();
         });
 
         Schema::create('kecamatan', function (Blueprint $table) {
             $table->increments('id_kecamatan');
             $table->string('nama_kecamatan')->unique();
-            $table->text('geojson_polygon')->nullable();
             $table->timestamps();
         });
 

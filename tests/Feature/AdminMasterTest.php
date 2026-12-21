@@ -38,14 +38,12 @@ class AdminMasterTest extends TestCase
             $table->increments('id_kbli');
             $table->string('kode_kbli', 10)->unique();
             $table->string('judul_kbli', 150);
-            $table->text('deskripsi')->nullable();
             $table->timestamps();
         });
 
         Schema::create('kecamatan', function (Blueprint $table) {
             $table->increments('id_kecamatan');
             $table->string('nama_kecamatan', 100)->unique();
-            $table->text('geojson_polygon')->nullable();
             $table->timestamps();
         });
 

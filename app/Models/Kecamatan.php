@@ -12,7 +12,6 @@ class Kecamatan extends Model
 
     protected $fillable = [
         'nama_kecamatan',
-        'geojson_polygon',
     ];
 
     public function usahaPariwisata(): HasMany

@@ -13,7 +13,6 @@ class Kbli extends Model
     protected $fillable = [
         'kode_kbli',
         'judul_kbli',
-        'deskripsi',
     ];
 
     public function usahaPariwisata(): HasMany
