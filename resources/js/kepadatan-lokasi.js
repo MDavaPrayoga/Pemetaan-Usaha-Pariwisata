@@ -509,18 +509,47 @@ export function createKepadatanLokasiController(options) {
         statusSumberEl.textContent = 'Mengambil koordinat GPS perangkat...';
         setPeringatan('');
 
+        const tanganiGagalAkhir = (err) => {
+            statusSumberEl.textContent = 'Lokasi belum terdeteksi, pilih titik di peta';
+            if (err && err.code === 1) {
+                setPeringatan('Izin lokasi ditolak oleh browser. Aktifkan izin lokasi atau klik langsung posisi Anda di peta.');
+            } else if (!window.isSecureContext) {
+                setPeringatan('Browser membatasi GPS pada alamat non-HTTPS. Silakan klik langsung posisi Anda di peta.');
+            } else {
+                setPeringatan('Sinyal lokasi belum akurat di dalam ruangan. Silakan klik langsung posisi Anda di peta.');
+            }
+            setModePilihPeta(true);
+        };
+
+        // Percobaan 1: GPS akurasi tinggi (8 detik)
         navigator.geolocation.getCurrentPosition(
             (pos) => {
                 tetapkanLokasi(pos.coords.latitude, pos.coords.longitude, 'GPS perangkat aktif', true);
             },
-            () => {
-                statusSumberEl.textContent = 'GPS tidak aktif, pilih titik langsung di peta';
-                setPeringatan('Izin lokasi ditolak atau GPS laptop belum akurat. Silakan klik langsung posisi Anda di peta.');
-                setModePilihPeta(true);
+            (err) => {
+                // Jika izin ditolak pengguna, langsung arahkan ke pilih manual tanpa ulang
+                if (err && err.code === 1) {
+                    tanganiGagalAkhir(err);
+                    return;
+                }
+
+                // Percobaan 2: Cadangan akurasi standar lewat Wi-Fi / jaringan seluler (10 detik)
+                statusSumberEl.textContent = 'Mencoba deteksi lewat Wi-Fi / jaringan...';
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        tetapkanLokasi(pos.coords.latitude, pos.coords.longitude, 'Lokasi jaringan aktif (perkiraan)', true);
+                    },
+                    tanganiGagalAkhir,
+                    {
+                        enableHighAccuracy: false,
+                        timeout: 10000,
+                        maximumAge: 300000,
+                    }
+                );
             },
             {
                 enableHighAccuracy: true,
-                timeout: 10000,
+                timeout: 8000,
                 maximumAge: 30000,
             }
         );

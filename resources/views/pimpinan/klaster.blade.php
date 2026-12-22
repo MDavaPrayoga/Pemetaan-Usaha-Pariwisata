@@ -6,11 +6,16 @@
 @section('styles')
 <style>
     #map-klaster-pimpinan {
-        height: 580px;
+        height: 360px;
         width: 100%;
         border-radius: 0.75rem;
         background-color: #f8fafc;
         z-index: 10;
+    }
+    @media (min-width: 640px) {
+        #map-klaster-pimpinan {
+            height: 580px;
+        }
     }
 
     .sentra-pimpinan-pin {
@@ -51,7 +56,7 @@
     <!-- Header Toolbar Halaman (Selaras Admin) -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 no-print">
         <div>
-            <div class="flex items-center space-x-2.5">
+            <div class="flex flex-wrap items-center gap-2">
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Penetapan Sentra</h1>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 uppercase tracking-wider">Akses Pimpinan Dinas</span>
             </div>
@@ -218,8 +223,8 @@
                     <span>100m (Sangat Rapat)</span>
                     <span>1000m (Sangat Luas)</span>
                 </div>
-                <!-- Preset Cepat Sejajar 1 Baris -->
-                <div class="flex items-center space-x-1 pt-1 whitespace-nowrap">
+                <!-- Preset Cepat -->
+                <div class="flex flex-wrap items-center gap-1 pt-1">
                     <span class="text-[10px] text-slate-500 mr-0.5">Cepat:</span>
                     <button type="button" onclick="setEpsPreset(150)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">150m</button>
                     <button type="button" onclick="setEpsPreset(250)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">250m</button>
@@ -264,8 +269,8 @@
                     <span>2 (Kelompok Kecil)</span>
                     <span>10 (Kelompok Padat)</span>
                 </div>
-                <!-- Preset Cepat Sejajar 1 Baris -->
-                <div class="flex items-center space-x-1 pt-1 whitespace-nowrap">
+                <!-- Preset Cepat -->
+                <div class="flex flex-wrap items-center gap-1 pt-1">
                     <span class="text-[10px] text-slate-500 mr-0.5">Cepat:</span>
                     <button type="button" onclick="setMinPtsPreset(3)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">3 usaha</button>
                     <button type="button" onclick="setMinPtsPreset(4)" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer">4 usaha</button>
@@ -346,7 +351,7 @@
                         <span>Titik Usaha</span>
                     </label>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
                     <button type="button"
                             id="btn-lokasi-saya-pimpinan"
                             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-ampera-800/30 bg-ampera-50 hover:bg-ampera-100 text-ampera-900 font-semibold cursor-pointer transition">
@@ -361,7 +366,16 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
-                        <span>Pusatkan Peta</span>
+                        <span class="hidden sm:inline">Pusatkan Peta</span>
+                        <span class="sm:hidden">Pusatkan</span>
+                    </button>
+                    <button type="button"
+                            onclick="toggleLegendMobilePimpinan()"
+                            class="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold cursor-pointer transition">
+                        <svg class="w-3.5 h-3.5 text-ampera-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Legenda</span>
                     </button>
                 </div>
             </div>
@@ -376,21 +390,31 @@
                      class="hidden flex-col absolute top-3 left-3 right-3 sm:right-auto sm:w-80 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl overflow-hidden z-30 pointer-events-auto"
                      style="max-height: calc(100% - 1.5rem);"></div>
                 
-                <!-- Legenda Cepat di Sudut Peta -->
-                <div class="absolute bottom-4 left-4 z-20 p-2.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-lg text-[10.5px] space-y-1.5 pointer-events-auto">
-                    <span class="font-bold text-slate-800 block">Legenda Layer:</span>
-                    <div class="flex items-center space-x-2">
-                        <span class="w-3 h-3 rounded-full bg-ampera-800 border border-white"></span>
-                        <span class="text-slate-600">Pusat Kawasan Sentra</span>
+                <!-- Legenda Cepat di Sudut Peta (Bisa dibuka/tutup lewat tombol Legenda di HP, selalu tampil di desktop) -->
+                <div id="legend-card-pimpinan" class="hidden sm:block absolute bottom-4 left-3 right-3 sm:right-auto sm:left-4 z-20 p-2.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-lg text-[10.5px] space-y-1.5 pointer-events-auto">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-800 block">Legenda Layer:</span>
+                        <button type="button" onclick="toggleLegendMobilePimpinan(false)" aria-label="Tutup legenda" class="sm:hidden p-0.5 rounded text-slate-500 hover:bg-slate-100 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <span class="w-3 h-3 rounded bg-blue-500/30 border border-blue-600"></span>
+                        <span class="w-4 h-4 rounded-full bg-ampera-800 text-white font-bold text-[9px] border border-white shadow-sm inline-flex items-center justify-center shrink-0">1</span>
+                        <span class="text-slate-600">Pusat Sentra</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-4 h-3 rounded border border-dashed border-ampera-700 bg-ampera-700/20 inline-block shrink-0"></span>
                         <span class="text-slate-600">Batas Kawasan Sentra</span>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <span class="w-3 h-3 rounded-full bg-slate-500"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-ampera-700 border border-white shadow-sm inline-block shrink-0 mx-[3px]"></span>
+                        <span class="text-slate-600">Usaha Anggota Sentra</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-slate-500/70 border border-white inline-block shrink-0 mx-1"></span>
                         <span class="text-slate-600">Usaha Mandiri (Luar Sentra)</span>
                     </div>
+                    <p class="text-[10px] text-slate-500 pt-1 border-t border-slate-100">Warna mengikuti masing-masing sentra.</p>
                 </div>
             </div>
         </div>
@@ -584,6 +608,21 @@
             throw new Error(msg);
         }
         return data;
+    }
+
+    function toggleLegendMobilePimpinan(forceState) {
+        const card = document.getElementById('legend-card-pimpinan');
+        if (!card) return;
+        const shouldOpen = typeof forceState === 'boolean'
+            ? forceState
+            : card.classList.contains('hidden');
+        if (shouldOpen) {
+            card.classList.remove('hidden');
+            card.classList.add('block');
+        } else {
+            card.classList.add('hidden');
+            card.classList.remove('block');
+        }
     }
 
     // Inisialisasi Peta Leaflet

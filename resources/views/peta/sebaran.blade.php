@@ -13,6 +13,7 @@
     /* Mengunci layar agar jendela peramban tidak memiliki scrollbar ganda di luar peta */
     html, body {
         height: 100%;
+        height: 100dvh;
         overflow: hidden;
     }
 
@@ -145,28 +146,30 @@
 </script>
 
 <!-- Secondary Sub-Navbar Toolbar: Clean Light Workspace Theme -->
-<div class="h-11 bg-white border-b border-slate-200/90 shadow-sm z-30 shrink-0 px-3 sm:px-4 flex items-center justify-between gap-2">
+<div class="bg-white border-b border-slate-200/90 shadow-sm z-30 shrink-0 px-3 sm:px-4 py-2 sm:py-0 sm:h-11 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
     
     <!-- Left: Tombol Buka/Tutup Bilah Samping (Desktop & Mobile) -->
-    <div class="flex items-center space-x-2">
+    <div class="flex items-center order-1">
         <button id="btn-toggle-sidebar" 
                 type="button" 
                 title="Buka / Sembunyikan Bilah Samping" 
-                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 hover:border-slate-300 transition flex items-center space-x-1.5 shadow-sm">
-            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                aria-label="Buka atau tutup panel filter"
+                class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 hover:border-slate-300 transition inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
             </svg>
             <span id="label-toggle-sidebar" class="hidden sm:inline">Tutup Panel</span>
+            <span class="sm:hidden">Filter</span>
         </button>
     </div>
 
     <!-- Center: Segmented Control Tabs (Mode Switcher) -->
-    <div class="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/80 shadow-inner">
+    <div class="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/80 shadow-inner order-2">
         <!-- Tab 1: Sebaran Titik Usaha -->
         <button id="btn-tab-sebaran" 
                 type="button" 
-                class="tab-btn px-3 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition duration-150 bg-ampera-900 text-white shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                class="tab-btn px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition duration-150 bg-ampera-900 text-white shadow-sm cursor-pointer">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
@@ -177,8 +180,8 @@
         <!-- Tab 2: Kepadatan per Wilayah (Choropleth) -->
         <button id="btn-tab-choropleth" 
                 type="button" 
-                class="tab-btn px-3 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition duration-150 text-slate-600 hover:text-slate-900 hover:bg-white/60">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                class="tab-btn px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition duration-150 text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
             </svg>
             <span class="hidden sm:inline">Kepadatan per Wilayah</span>
@@ -186,28 +189,44 @@
         </button>
     </div>
 
-    <!-- Right: Quick Actions -->
-    <div class="flex items-center space-x-1.5 shrink-0">
-        <!-- Cek Kepadatan Lokasi Saat Ini (GPS / Pilih Peta) -->
-        <button id="btn-lokasi-saya"
-                type="button"
-                title="Lihat kepadatan usaha dari lokasi Anda saat ini"
-                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 transition flex items-center space-x-1.5 shadow-sm cursor-pointer">
-            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3" />
-            </svg>
-            <span>Lokasi Saya</span>
-        </button>
+    <!-- Right: Quick Actions (di HP jadi baris ke-2 penuh & seimbang) -->
+    <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-1.5 pt-1.5 sm:pt-0 border-t border-slate-100 sm:border-t-0 shrink-0 order-3">
+        <div class="flex items-center gap-1.5">
+            <!-- Cek Kepadatan Lokasi Saat Ini (GPS / Pilih Peta) -->
+            <button id="btn-lokasi-saya"
+                    type="button"
+                    title="Lihat kepadatan usaha dari lokasi Anda saat ini"
+                    class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 transition inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3" />
+                </svg>
+                <span class="hidden sm:inline">Lokasi Saya</span>
+                <span class="sm:hidden">Lokasi</span>
+            </button>
 
-        <!-- Pusatkan Peta -->
-        <button id="btn-recenter-map" 
-                type="button" 
-                title="Pusatkan Peta ke Kota Palembang" 
-                class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:text-slate-900 transition flex items-center space-x-1.5 shadow-sm">
-            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            <!-- Pusatkan Peta -->
+            <button id="btn-recenter-map" 
+                    type="button" 
+                    title="Pusatkan Peta ke Kota Palembang" 
+                    aria-label="Pusatkan Peta"
+                    class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:text-slate-900 transition inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span class="hidden md:inline">Pusatkan Peta</span>
+                <span class="sm:hidden">Pusatkan</span>
+            </button>
+        </div>
+
+        <!-- Tombol Legenda Khusus HP -->
+        <button id="btn-toggle-legend-mobile"
+                type="button"
+                onclick="toggleLegendMobileSebaran()"
+                class="sm:hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 transition inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-ampera-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span class="hidden md:inline">Pusatkan Peta</span>
+            <span>Legenda</span>
         </button>
     </div>
 
@@ -240,6 +259,14 @@
                         <span class="text-[10px] bg-ampera-900/10 text-ampera-900 font-mono font-bold px-2 py-0.5 rounded-full border border-ampera-900/20">
                             {{ number_format($totalUsahaVerified, 0, ',', '.') }} Titik
                         </span>
+                        <button type="button"
+                                onclick="document.getElementById('btn-toggle-sidebar')?.click()"
+                                aria-label="Tutup panel filter"
+                                class="md:hidden p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
                 
@@ -357,21 +384,22 @@
 
             <!-- Floating Panel: Kepadatan Lokasi Saat Ini (GPS / Pilih Peta) -->
             <div id="panel-kepadatan-lokasi"
-                 class="hidden flex-col absolute top-3 left-14 right-3 sm:right-auto sm:w-80 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl overflow-hidden z-30 pointer-events-auto"
+                 class="hidden flex-col absolute top-3 left-3 right-3 sm:left-14 sm:right-auto sm:w-80 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl overflow-hidden z-30 pointer-events-auto"
                  style="max-height: calc(100% - 1.5rem);"></div>
 
-            <!-- Floating Visualization Style Switcher (Top Right on Map) -->
-            <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-xl p-1 z-20 flex items-center space-x-1 text-xs pointer-events-auto">
+            <!-- Floating Visualization Style Switcher (Kanan Atas di HP & Desktop agar bebas dari tombol zoom kiri) -->
+            <div class="absolute top-3 right-3 sm:top-4 sm:right-4 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-xl p-1 z-20 flex items-center gap-1 text-xs pointer-events-auto">
                 <!-- Style 1: Klaster Rapi (Default) -->
                 <button type="button" 
                         id="btn-style-klaster"
                         data-style="klaster"
                         title="Tampilkan titik dalam klaster bernomor per zona wilayah"
-                        class="btn-vis-style px-3 py-1.5 rounded-lg font-semibold flex items-center space-x-1.5 transition duration-150 bg-ampera-900 text-white shadow-sm">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="btn-vis-style px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition duration-150 bg-ampera-900 text-white shadow-sm cursor-pointer">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                     </svg>
-                    <span>Klaster Rapi</span>
+                    <span class="hidden sm:inline">Klaster Rapi</span>
+                    <span class="sm:hidden">Klaster</span>
                 </button>
 
                 <!-- Style 2: Titik Halus (Circle Dot Glow) -->
@@ -379,20 +407,26 @@
                         id="btn-style-titik"
                         data-style="titik"
                         title="Tampilkan titik lingkaran halus minimalis (tanpa pin besar menumpuk)"
-                        class="btn-vis-style px-3 py-1.5 rounded-lg font-semibold flex items-center space-x-1.5 transition duration-150 text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="btn-vis-style px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition duration-150 text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="7" stroke-width="2" />
                         <circle cx="12" cy="12" r="2.5" fill="currentColor" />
                     </svg>
-                    <span>Titik Halus</span>
+                    <span class="hidden sm:inline">Titik Halus</span>
+                    <span class="sm:hidden">Titik</span>
                 </button>
             </div>
 
-            <!-- Map Floating Legend (Bottom Right) -->
-            <div class="absolute bottom-6 right-6 bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-xl rounded-xl p-3 z-20 text-xs text-slate-700 max-w-xs pointer-events-auto">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
+            <!-- Map Floating Legend (Bisa dibuka/tutup lewat tombol Legenda di HP, selalu tampil di desktop) -->
+            <div id="legend-card-sebaran" class="hidden sm:block absolute bottom-8 right-3 left-3 sm:left-auto sm:bottom-6 sm:right-6 bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-xl rounded-xl p-3 z-20 text-xs text-slate-700 sm:max-w-xs pointer-events-auto">
+                <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200">
                     <span class="font-bold text-[11px] uppercase tracking-wider text-slate-800">Legenda Peta</span>
-                    <span id="legend-style-badge" class="text-[10px] bg-ampera-900/10 text-ampera-900 font-bold px-1.5 py-0.5 rounded">Klaster</span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="legend-style-badge" class="text-[10px] bg-ampera-900/10 text-ampera-900 font-bold px-1.5 py-0.5 rounded">Klaster</span>
+                        <button type="button" onclick="toggleLegendMobileSebaran(false)" aria-label="Tutup legenda" class="sm:hidden p-0.5 rounded text-slate-500 hover:bg-slate-100 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                    </div>
                 </div>
                 <div id="legend-sebaran-content" class="space-y-1.5 text-[11px]">
                     <div class="flex items-center space-x-2">
@@ -430,6 +464,14 @@
                     </div>
                     <div class="flex items-center space-x-1.5">
                         <span class="text-[10px] bg-ampera-900/10 text-ampera-900 font-bold px-2 py-0.5 rounded-full border border-ampera-900/20">{{ $daftarKecamatan->count() }} Wilayah</span>
+                        <button type="button"
+                                onclick="document.getElementById('btn-toggle-sidebar')?.click()"
+                                aria-label="Tutup panel peringkat"
+                                class="md:hidden p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -481,8 +523,8 @@
         <main class="flex-1 relative w-full h-full min-h-0 bg-slate-100 overflow-hidden">
             <div id="map-choropleth"></div>
 
-            <!-- Floating Info Panel on Hover (Top Right) -->
-            <div id="choropleth-info-panel" class="absolute top-4 right-4 bg-white/95 backdrop-blur-md border border-slate-300 shadow-xl rounded-xl p-4 z-20 max-w-sm pointer-events-auto transition duration-150">
+            <!-- Floating Info Panel on Hover (Top Right, disembunyikan di HP agar peta lega) -->
+            <div id="choropleth-info-panel" class="hidden sm:block absolute top-4 right-4 bg-white/95 backdrop-blur-md border border-slate-300 shadow-xl rounded-xl p-4 z-20 max-w-sm pointer-events-auto transition duration-150">
                 <div class="text-slate-500 text-xs italic flex items-center space-x-1.5">
                     <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -491,10 +533,13 @@
                 </div>
             </div>
 
-            <!-- Choropleth Legend (Bottom Left - Diposisikan di kiri bawah agar tidak bertabrakan dengan Info Panel) -->
-            <div class="absolute bottom-6 left-6 bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-xl rounded-xl p-3 z-20 text-xs text-slate-700 max-w-xs pointer-events-auto">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
+            <!-- Choropleth Legend (Bisa dibuka/tutup lewat tombol Legenda di HP, selalu tampil di desktop) -->
+            <div id="legend-card-choropleth" class="hidden sm:block absolute bottom-8 left-3 right-3 sm:right-auto sm:bottom-6 sm:left-6 bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-xl rounded-xl p-3 z-20 text-xs text-slate-700 sm:max-w-xs pointer-events-auto">
+                <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200">
                     <span class="font-bold text-[11px] uppercase tracking-wider text-slate-800">Skala Kepadatan Usaha</span>
+                    <button type="button" onclick="toggleLegendMobileSebaran(false)" aria-label="Tutup legenda" class="sm:hidden p-0.5 rounded text-slate-500 hover:bg-slate-100 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
                 </div>
                 <div class="space-y-1.5 text-[11px]">
                     <div class="flex items-center space-x-2">
@@ -1354,10 +1399,19 @@
         if (!item || !mapSebaran) return;
 
         // Di layar ponsel, tutup panel otomatis saat titik dipilih agar pengguna langsung melihat peta
-        if (window.innerWidth < 768 && sidebarSebaran) {
-            sidebarSebaran.classList.add('hidden');
-            sidebarSebaran.classList.remove('flex');
-            perbaruiStatusSidebar();
+        if (window.innerWidth < 768) {
+            const sbEl = document.getElementById('sidebar-sebaran');
+            const lblEl = document.getElementById('label-toggle-sidebar');
+            if (sbEl) {
+                sbEl.classList.add('hidden');
+                sbEl.classList.remove('flex', 'md:flex');
+            }
+            if (lblEl) {
+                lblEl.textContent = 'Buka Panel';
+            }
+            setTimeout(() => {
+                if (mapSebaran) mapSebaran.invalidateSize();
+            }, 100);
         }
 
         mapSebaran.flyTo([item.latitude, item.longitude], 17, {
@@ -1384,6 +1438,35 @@
                 }
             }
         }, 1300);
+    }
+
+    // Toggle legenda peta khusus layar HP
+    function toggleLegendMobileSebaran(forceState) {
+        const cardSebaran = document.getElementById('legend-card-sebaran');
+        const cardChoropleth = document.getElementById('legend-card-choropleth');
+        if (forceState === false) {
+            [cardSebaran, cardChoropleth].forEach(el => {
+                if (el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('block');
+                }
+            });
+            return;
+        }
+        const card = (typeof activeTab !== 'undefined' && activeTab === 'choropleth')
+            ? cardChoropleth
+            : cardSebaran;
+        if (!card) return;
+        const shouldOpen = typeof forceState === 'boolean'
+            ? forceState
+            : card.classList.contains('hidden');
+        if (shouldOpen) {
+            card.classList.remove('hidden');
+            card.classList.add('block');
+        } else {
+            card.classList.add('hidden');
+            card.classList.remove('block');
+        }
     }
 
     // Set up DOM events
@@ -1440,6 +1523,7 @@
             viewTabChoropleth.classList.remove('flex');
 
             if (typeof perbaruiStatusSidebar === 'function') perbaruiStatusSidebar();
+            toggleLegendMobileSebaran(false);
 
             if (mapSebaran) {
                 setTimeout(() => mapSebaran.invalidateSize(), 150);
@@ -1460,6 +1544,8 @@
             viewTabSebaran.classList.remove('flex');
 
             if (typeof perbaruiStatusSidebar === 'function') perbaruiStatusSidebar();
+            document.getElementById('legend-card-sebaran')?.classList.add('hidden');
+            document.getElementById('legend-card-sebaran')?.classList.remove('block');
 
             inisialisasiPetaChoropleth();
             if (mapChoropleth) {
@@ -1656,6 +1742,7 @@
                     if (activeTab !== 'sebaran') {
                         btnTabSebaran.click();
                     }
+                    toggleLegendMobileSebaran(false);
                 },
                 onSelectPoint: (idUsaha) => {
                     fokusKeTitikUsaha(idUsaha);

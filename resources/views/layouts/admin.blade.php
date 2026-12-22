@@ -184,11 +184,12 @@
             <div class="flex items-center space-x-3">
                 <button id="sidebar-toggle-btn" 
                         type="button" 
-                        class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none md:hidden" 
+                        class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:text-slate-900 hover:bg-slate-200 focus:outline-none md:hidden cursor-pointer" 
                         aria-label="Buka Menu Samping">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
+                    <span>Menu</span>
                 </button>
 
                 <nav class="flex items-center text-xs text-slate-500" aria-label="Breadcrumb">
@@ -247,7 +248,7 @@
 
                     <!-- Dropdown Box Panel Laporan Masyarakat -->
                     <div id="notif-dropdown" 
-                         class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white border border-slate-200 shadow-lg z-50 overflow-hidden">
+                         class="hidden fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 rounded-xl bg-white border border-slate-200 shadow-lg z-50 overflow-hidden">
                         <div class="p-3.5 bg-ampera-800 text-white flex items-center justify-between">
                             <span class="text-xs font-bold">Laporan Masyarakat</span>
                             @if($badgeCount > 0)

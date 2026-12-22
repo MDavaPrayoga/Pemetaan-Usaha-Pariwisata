@@ -7,10 +7,15 @@
 <style>
     /* Styling khusus modal map picker agar peta Leaflet tampil optimal */
     #picker-map {
-        height: 380px;
+        height: 260px;
         width: 100%;
         border-radius: 0.75rem;
         z-index: 10;
+    }
+    @media (min-width: 640px) {
+        #picker-map {
+            height: 380px;
+        }
     }
     .leaflet-popup-content-wrapper {
         border-radius: 0.75rem;
@@ -28,7 +33,7 @@
 <!-- 1. Header Toolbar Halaman Kelola Data Usaha -->
 <div class="flex flex-col gap-3 pb-4 border-b border-slate-200">
     <div>
-        <div class="flex items-center space-x-2.5">
+        <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Kelola Data Usaha Pariwisata</h1>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase tracking-wider">
                 Basis Data {{ number_format($totalSemua, 0, ',', '.') }} Izin
@@ -281,6 +286,12 @@
         <div class="text-[11px] text-slate-500 font-mono" id="header-page-info">
             Halaman {{ $daftarUsaha->currentPage() }} dari {{ $daftarUsaha->lastPage() }}
         </div>
+    </div>
+
+    <!-- Petunjuk Geser Tabel di Layar HP -->
+    <div class="sm:hidden px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <span class="font-semibold text-slate-700">Daftar Data Usaha</span>
+        <span class="font-bold text-ampera-800">Geser tabel &rarr;</span>
     </div>
 
     <!-- Kontainer Tabel Responsif dengan scroll mandiri -->

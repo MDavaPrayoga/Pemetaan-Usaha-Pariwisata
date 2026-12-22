@@ -21,7 +21,7 @@
 @endif
 
 <!-- Section 1: Hero Banner Sinematik dengan Background Foto & Dark Ampera Overlay (Selaras Halaman Login) -->
-<section id="hero-banner" class="relative text-white py-20 lg:py-28 overflow-hidden bg-slate-900">
+<section id="hero-banner" class="relative text-white py-12 sm:py-20 lg:py-28 overflow-hidden bg-slate-900">
     
     <!-- Foto Latar Belakang & Overlay Gradasi Gelap Elegan (100% Selaras dengan Halaman Login) -->
     <div class="absolute inset-0 z-0">

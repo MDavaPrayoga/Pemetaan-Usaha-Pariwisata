@@ -120,10 +120,11 @@
 
                 <!-- Mobile Menu Button -->
                 <div class="flex md:hidden items-center">
-                    <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline-none" aria-label="Buka Menu">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button id="mobile-menu-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold focus:outline-none cursor-pointer" aria-label="Buka Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
+                        <span>Menu</span>
                     </button>
                 </div>
 

@@ -174,6 +174,12 @@
             </div>
         </div>
 
+        <!-- Petunjuk Geser Tabel di Layar HP -->
+        <div class="sm:hidden px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span class="font-semibold text-slate-700">Daftar Pengguna</span>
+            <span class="font-bold text-ampera-800">Geser tabel &rarr;</span>
+        </div>
+
         <div class="overflow-x-auto w-full">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
