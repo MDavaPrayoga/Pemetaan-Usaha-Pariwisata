@@ -11,13 +11,13 @@ use App\Services\KonfigurasiKlasterService;
 use Illuminate\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
 
 class AdminUsahaController extends Controller
 {
@@ -84,7 +84,7 @@ class AdminUsahaController extends Controller
                         'id_kbli' => $usaha->id_kbli,
                         'judul_kbli' => $usaha->kbli?->judul_kbli ?? '-',
                         'kode_kbli' => $usaha->kbli?->kode_kbli ?? '-',
-                        'sektor_kbli' => $usaha->kbli?->sektor_pembina ?? 'Kementerian Pariwisata',
+                        'sektor_kbli' => 'Kementerian Pariwisata',
                         'id_kecamatan' => $usaha->id_kecamatan,
                         'nama_kecamatan' => $usaha->kecamatan?->nama_kecamatan ?? '-',
                         'kelurahan' => $usaha->kelurahan ?? '',
@@ -112,7 +112,7 @@ class AdminUsahaController extends Controller
         $totalSemua = UsahaPariwisata::count();
         $totalVerified = UsahaPariwisata::verified()->count();
         $totalUnverified = UsahaPariwisata::unverified()->count();
-        $totalBuka = UsahaPariwisata::buka()->count();
+        $totalBuka = UsahaPariwisata::verified()->buka()->count();
 
         // Mengambil master data untuk dropdown filter
         $daftarKbli = Kbli::orderBy('judul_kbli', 'asc')->get();
@@ -150,14 +150,16 @@ class AdminUsahaController extends Controller
             'alamat' => 'nullable|string',
             'tki' => 'nullable|integer|min:0',
             'tanggal_pengajuan' => 'nullable|string|max:50',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
+            'latitude' => 'nullable|required_with:longitude|numeric|between:-90,90',
+            'longitude' => 'nullable|required_with:latitude|numeric|between:-180,180',
             'status_operasional' => 'required|in:Buka,Tutup Sementara,Tutup Permanen',
         ], [
             'nib.required' => 'Nomor Induk Berusaha (NIB) wajib diisi.',
             'nama_proyek.required' => 'Nama Usaha / Proyek wajib diisi.',
             'id_kbli.required' => 'Kategori KBLI wajib dipilih.',
             'id_kecamatan.required' => 'Wilayah Kecamatan wajib dipilih.',
+            'latitude.required_with' => 'Latitude wajib diisi jika Longitude diisi.',
+            'longitude.required_with' => 'Longitude wajib diisi jika Latitude diisi.',
             'status_operasional.required' => 'Status operasional lapangan wajib dipilih.',
         ]);
 
@@ -195,9 +197,12 @@ class AdminUsahaController extends Controller
             'alamat' => 'nullable|string',
             'tki' => 'nullable|integer|min:0',
             'tanggal_pengajuan' => 'nullable|string|max:50',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
+            'latitude' => 'nullable|required_with:longitude|numeric|between:-90,90',
+            'longitude' => 'nullable|required_with:latitude|numeric|between:-180,180',
             'status_operasional' => 'required|in:Buka,Tutup Sementara,Tutup Permanen',
+        ], [
+            'latitude.required_with' => 'Latitude wajib diisi jika Longitude diisi.',
+            'longitude.required_with' => 'Longitude wajib diisi jika Latitude diisi.',
         ]);
 
         $validated = $this->lengkapiAtributSpasialDanDefault($validated, $usaha);
@@ -235,7 +240,7 @@ class AdminUsahaController extends Controller
             $validated['tanggal_pengajuan'] = ($validated['tanggal_pengajuan'] ?? null) ?: date('Y-m-d');
         }
 
-        if (!empty($validated['latitude']) && !empty($validated['longitude'])) {
+        if (($validated['latitude'] ?? null) !== null && $validated['latitude'] !== '' && ($validated['longitude'] ?? null) !== null && $validated['longitude'] !== '') {
             $validated['status_spasial'] = 'verified';
         } else {
             $validated['status_spasial'] = 'unverified';
@@ -388,11 +393,14 @@ class AdminUsahaController extends Controller
         $file = $request->file('file_import');
 
         try {
-            $spreadsheet = IOFactory::load($file->getRealPath());
+            $reader = IOFactory::createReaderForFile($file->getRealPath());
+            $reader->setReadDataOnly(true);
+            $spreadsheet = $reader->load($file->getRealPath());
             $sheet = $spreadsheet->getSheet(0); // Selalu membaca Sheet pertama (Indeks 0) secara aman
-            $rows = $sheet->toArray(null, true, false, false);
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal membaca berkas: ' . $e->getMessage());
+            $rows = $sheet->toArray(null, false, false, false);
+        } catch (\Throwable $e) {
+            Log::error('Gagal membaca berkas impor usaha', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Gagal membaca berkas Excel/CSV. Pastikan format file valid dan tidak rusak.');
         }
 
         if (empty($rows) || count($rows) < 2) {
@@ -430,6 +438,7 @@ class AdminUsahaController extends Controller
         $countTotal = 0;
         $countVerified = 0;
         $countUnverified = 0;
+        $countSkipped = 0;
 
         // Helper pengambil nilai sel
         $getValue = function (array $row, array $candidateKeys) use ($headerMap) {
@@ -471,7 +480,8 @@ class AdminUsahaController extends Controller
                 $defaultKecamatanId,
                 &$countTotal,
                 &$countVerified,
-                &$countUnverified
+                &$countUnverified,
+                &$countSkipped
             ) {
                 // Mulai pembacaan dari baris 1 (setelah header)
                 for ($i = 1; $i < count($rows); $i++) {
@@ -498,17 +508,21 @@ class AdminUsahaController extends Controller
                     $statusModal = mb_substr($getValue($row, ['status_penanaman_modal', 'uraian_status_penanaman_modal', 'penanaman_modal', 'modal']) ?? 'PMDN', 0, 50);
                     $jenisProyek = mb_substr($getValue($row, ['jenis_proyek', 'uraian_jenis_proyek', 'tipe_proyek']) ?? 'Utama', 0, 50);
 
-                    // Lookup KBLI melalui kode_kbli maupun judul_kbli
+                    // Lookup KBLI melalui kode_kbli maupun judul_kbli (lewati baris jika tidak dikenali)
                     $kodeKbli = trim((string) ($getValue($row, ['kode_kbli', 'kbli']) ?? ''));
                     $judulKbli = strtolower(trim((string) ($getValue($row, ['judul_kbli', 'sektor', 'sektor_kbli']) ?? '')));
                     $idKbli = $kbliMapByCode[$kodeKbli]
                         ?? ($kodeKbli !== '' ? ($kbliMapByTitle[strtolower($kodeKbli)] ?? null) : null)
-                        ?? ($judulKbli !== '' ? ($kbliMapByTitle[$judulKbli] ?? null) : null)
-                        ?? $defaultKbliId;
+                        ?? ($judulKbli !== '' ? ($kbliMapByTitle[$judulKbli] ?? null) : null);
 
-                    // Lookup Kecamatan
+                    // Lookup Kecamatan (lewati baris jika tidak dikenali)
                     $namaKec = strtolower($getValue($row, ['nama_kecamatan', 'kecamatan']) ?? '');
-                    $idKecamatan = $kecamatanMap[$namaKec] ?? $defaultKecamatanId;
+                    $idKecamatan = $kecamatanMap[$namaKec] ?? null;
+
+                    if ($idKbli === null || $idKecamatan === null) {
+                        $countSkipped++;
+                        continue;
+                    }
 
                     $kelurahan = mb_substr($getValue($row, ['kelurahan']) ?? '', 0, 100);
                     $alamat = $getValue($row, ['alamat', 'alamat_lengkap']) ?? '';
@@ -517,11 +531,13 @@ class AdminUsahaController extends Controller
                     $tki = max(0, (int) ($getValue($row, ['tki', 'tenaga_kerja']) ?? 0));
                     $tanggalPengajuan = mb_substr($getValue($row, ['tanggal_pengajuan', 'tanggal']) ?? date('Y-m-d'), 0, 50);
 
-                    // Status operasional (hanya 3 status resmi: Buka, Tutup Sementara, Tutup Permanen)
-                    $statusOp = $getValue($row, ['status_operasional', 'status']) ?? 'Buka';
-                    if (!in_array($statusOp, ['Buka', 'Tutup Sementara', 'Tutup Permanen'])) {
-                        $statusOp = 'Buka';
-                    }
+                    // Status operasional (case-insensitive, hanya 3 status resmi)
+                    $rawStatusOp = strtolower(trim((string) ($getValue($row, ['status_operasional', 'status']) ?? 'Buka')));
+                    $statusOp = match ($rawStatusOp) {
+                        'tutup sementara' => 'Tutup Sementara',
+                        'tutup permanen' => 'Tutup Permanen',
+                        default => 'Buka',
+                    };
 
                     // Koordinat Spasial (mendukung pemisah desimal titik maupun koma)
                     $lat = $parseKoordinat($getValue($row, ['latitude', 'lat']), -90.0, 90.0);
@@ -563,13 +579,16 @@ class AdminUsahaController extends Controller
                 }
             });
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Proses impor dibatalkan agar data tidak masuk sebagian: ' . $e->getMessage());
+            Log::error('Gagal memproses impor data usaha', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Proses impor dibatalkan agar data tidak masuk sebagian. Periksa kembali format kolom dan isi berkas Anda.');
         }
 
         if ($countVerified > 0) {
             $this->konfigurasiKlasterService->sinkronkanKonfigurasiAktif();
         }
 
-        return redirect()->route('admin.usaha.index')->with('success', "Berhasil mengimpor {$countTotal} data perizinan dari berkas Excel ({$countVerified} berkoordinat GPS terverifikasi, {$countUnverified} antrean belum berkoordinat).");
+        $infoSkip = $countSkipped > 0 ? " {$countSkipped} baris dilewati karena KBLI atau kecamatan tidak ditemukan di Data Master." : '';
+
+        return redirect()->route('admin.usaha.index')->with('success', "Berhasil mengimpor {$countTotal} data perizinan dari berkas Excel ({$countVerified} berkoordinat GPS terverifikasi, {$countUnverified} antrean belum berkoordinat).{$infoSkip}");
     }
 }

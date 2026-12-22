@@ -57,11 +57,17 @@ class KonfigurasiKlasterService
      */
     public function hitungPaketRekomendasi(): array
     {
-        // Buat tanda tangan ringan dari tabel usaha aktif agar cache otomatis ter-refresh saat data berubah
+        // Buat tanda tangan ringan dari usaha aktif + master KBLI/kecamatan agar cache otomatis refresh saat data berubah
         $sig = UsahaPariwisata::verified()->buka()
             ->selectRaw("COUNT(*) as cnt, COALESCE(MAX(updated_at), '') as max_upd, COALESCE(SUM(id_usaha), 0) as sum_id")
             ->first();
-        $cacheKey = 'dbscan.paket_rekomendasi.v1.' . md5(($sig->cnt ?? 0) . '|' . ($sig->max_upd ?? '') . '|' . ($sig->sum_id ?? 0));
+        $sigKbli = DB::table('kbli')->selectRaw("COUNT(*) as cnt, COALESCE(MAX(updated_at), '') as max_upd")->first();
+        $sigKec = DB::table('kecamatan')->selectRaw("COUNT(*) as cnt, COALESCE(MAX(updated_at), '') as max_upd")->first();
+        $cacheKey = 'dbscan.paket_rekomendasi.v2.' . md5(
+            ($sig->cnt ?? 0) . '|' . ($sig->max_upd ?? '') . '|' . ($sig->sum_id ?? 0)
+            . '|' . ($sigKbli->cnt ?? 0) . '|' . ($sigKbli->max_upd ?? '')
+            . '|' . ($sigKec->cnt ?? 0) . '|' . ($sigKec->max_upd ?? '')
+        );
 
         // Gunakan file cache (atau array saat testing) agar tidak bergantung pada tabel database `cache`
         $storeName = app()->environment('testing') ? 'array' : 'file';

@@ -452,7 +452,7 @@
             alertBox.classList.add('hidden');
 
             try {
-                const response = await fetch('/api/laporan-usaha', {
+                const response = await fetch("{{ route('api.laporan.kirim') }}", {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -467,7 +467,7 @@
                     }),
                 });
 
-                const result = await response.json();
+                const result = await response.json().catch(() => ({}));
 
                 if (response.ok && result.success) {
                     alertBox.className = 'p-3 rounded-lg text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';

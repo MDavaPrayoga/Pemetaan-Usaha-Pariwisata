@@ -887,7 +887,7 @@
         if (iconLoading) iconLoading.classList.remove('hidden');
         if (textTombol) textTombol.textContent = 'Mengkalkulasi...';
 
-        fetch('/api/simulasi-dbscan', {
+        fetch("{{ route('api.simulasi') }}", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -1416,7 +1416,7 @@
                 const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
                 const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
 
-                fetch('/admin/kunci-konfigurasi', {
+                fetch("{{ route('admin.kunci-konfigurasi') }}", {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1430,7 +1430,13 @@
                         nama_konfigurasi: namaKonfig
                     })
                 })
-                .then(res => res.json())
+                .then(async res => {
+                    const data = await res.json().catch(() => null);
+                    if (!res.ok || !data) {
+                        throw new Error((data && data.message) ? data.message : ('Status respon ' + res.status));
+                    }
+                    return data;
+                })
                 .then(res => {
                     btnSubmit.disabled = false;
                     if (spinner) spinner.classList.add('hidden');

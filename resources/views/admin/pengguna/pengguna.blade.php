@@ -633,7 +633,7 @@
         document.getElementById('edit-role').value = role || 'admin';
         document.getElementById('edit-password').value = '';
 
-        document.getElementById('form-edit-pengguna').action = `/admin/pengguna/${id}`;
+        document.getElementById('form-edit-pengguna').action = `{{ url('admin/pengguna') }}/${id}`;
         document.getElementById('modal-edit-pengguna').classList.remove('hidden');
     }
 
@@ -649,7 +649,7 @@
 
         document.getElementById('hapus-pengguna-nama').textContent = nama || '-';
         document.getElementById('hapus-pengguna-username').textContent = username || '-';
-        document.getElementById('form-hapus-pengguna').action = `/admin/pengguna/${id}`;
+        document.getElementById('form-hapus-pengguna').action = `{{ url('admin/pengguna') }}/${id}`;
 
         document.getElementById('modal-hapus-pengguna').classList.remove('hidden');
     }

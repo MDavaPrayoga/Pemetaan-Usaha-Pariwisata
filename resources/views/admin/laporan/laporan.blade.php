@@ -906,7 +906,7 @@
 
         document.getElementById('setujui-pelapor').textContent = pelapor;
         document.getElementById('setujui-usaha').textContent = usaha;
-        document.getElementById('form-setujui-laporan').action = `/admin/notifikasi/${id}/setujui`;
+        document.getElementById('form-setujui-laporan').action = `{{ url('admin/notifikasi') }}/${id}/setujui`;
         const catatanSetujuEl = document.getElementById('catatan_admin_setuju');
         if (catatanSetujuEl) catatanSetujuEl.value = '';
 
@@ -942,7 +942,7 @@
 
         document.getElementById('tolak-pelapor').textContent = pelapor;
         document.getElementById('tolak-usaha').textContent = usaha;
-        document.getElementById('form-tolak-laporan').action = `/admin/notifikasi/${id}/tolak`;
+        document.getElementById('form-tolak-laporan').action = `{{ url('admin/notifikasi') }}/${id}/tolak`;
         document.getElementById('catatan_admin_tolak').value = '';
 
         document.getElementById('modal-tolak-laporan').classList.remove('hidden');
@@ -958,7 +958,7 @@
         const pelapor = btn.dataset.pelapor;
 
         document.getElementById('hapus-lap-pelapor').textContent = pelapor;
-        document.getElementById('form-hapus-laporan').action = `/admin/notifikasi/${id}`;
+        document.getElementById('form-hapus-laporan').action = `{{ url('admin/notifikasi') }}/${id}`;
 
         document.getElementById('modal-hapus-laporan').classList.remove('hidden');
     }

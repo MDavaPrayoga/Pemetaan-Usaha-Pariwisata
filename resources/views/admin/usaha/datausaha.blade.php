@@ -401,7 +401,7 @@
                                         data-jenis-proyek="{{ $usaha->jenis_proyek ?? 'Utama' }}"
                                         data-kbli-judul="{{ $usaha->kbli->judul_kbli ?? '-' }}"
                                         data-kbli-kode="{{ $usaha->kbli->kode_kbli ?? '-' }}"
-                                        data-kbli-sektor="{{ $usaha->kbli->sektor_pembina ?? 'Kementerian Pariwisata' }}"
+                                        data-kbli-sektor="Kementerian Pariwisata"
                                         data-kecamatan="{{ $usaha->kecamatan->nama_kecamatan ?? '-' }}"
                                         data-kelurahan="{{ $usaha->kelurahan ?: '-' }}"
                                         data-skala="{{ $usaha->skala_usaha ?: 'Usaha Mikro' }}"
@@ -1617,7 +1617,10 @@
         const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ', Palembang')}&viewbox=104.65,-2.88,104.88,-3.08&bounded=1&limit=1`;
 
         fetch(url)
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
             .then(data => {
                 btn.disabled = false;
                 if (data && data.length > 0) {
@@ -1634,7 +1637,10 @@
                     // Fallback tanpa kata kunci tambahan
                     const fallbackUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`;
                     return fetch(fallbackUrl)
-                        .then(r => r.json())
+                        .then(r => {
+                            if (!r.ok) throw new Error('HTTP ' + r.status);
+                            return r.json();
+                        })
                         .then(fbData => {
                             if (fbData && fbData.length > 0) {
                                 const fbRes = fbData[0];
@@ -1680,7 +1686,7 @@
 
         // Set action route form
         const form = document.getElementById('form-map-picker');
-        form.action = `/admin/usaha/${id}/koordinat`;
+        form.action = `{{ url('admin/usaha') }}/${id}/koordinat`;
 
         // Tampilkan modal
         const modal = document.getElementById('modal-map-picker');
@@ -1785,7 +1791,7 @@
         document.getElementById('edit-alamat').value = btn.dataset.alamat || '';
 
         const form = document.getElementById('form-edit-usaha');
-        form.action = `/admin/usaha/${id}`;
+        form.action = `{{ url('admin/usaha') }}/${id}`;
 
         document.getElementById('modal-edit-usaha').classList.remove('hidden');
     }
@@ -1872,7 +1878,7 @@
         const id = btn.dataset.id;
         const nama = btn.dataset.nama || 'Tempat Usaha';
         document.getElementById('hapus-usaha-nama').textContent = nama;
-        document.getElementById('form-hapus-usaha').action = `/admin/usaha/${id}`;
+        document.getElementById('form-hapus-usaha').action = `{{ url('admin/usaha') }}/${id}`;
         document.getElementById('modal-confirm-hapus').classList.remove('hidden');
     }
     function tutupModalHapus() {
@@ -1950,7 +1956,7 @@
                 tutupModalSimpan();
                 return;
             }
-            const modalHapus = document.getElementById('modal-hapus-usaha');
+            const modalHapus = document.getElementById('modal-confirm-hapus');
             if (modalHapus && !modalHapus.classList.contains('hidden')) {
                 tutupModalHapus();
                 return;
@@ -2048,10 +2054,13 @@
         });
     }
 
-    let isTableLoading = false;
-    async function loadTableData(page = 1) {
-        if (isTableLoading) return;
-        isTableLoading = true;
+    let tableAbortController = null;
+    async function loadTableData(page = 1, shouldPushState = true) {
+        if (tableAbortController) {
+            tableAbortController.abort();
+        }
+        tableAbortController = new AbortController();
+        const activeController = tableAbortController;
         const tableBody = document.getElementById('tabel-usaha-body');
         if (tableBody) {
             tableBody.classList.add('opacity-40', 'pointer-events-none');
@@ -2073,11 +2082,15 @@
             params.append('page', page);
 
             const res = await fetch(`{{ route('admin.usaha.index') }}?${params.toString()}`, {
+                signal: activeController.signal,
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json'
                 }
             });
+            if (!res.ok) {
+                throw new Error('HTTP ' + res.status);
+            }
             const json = await res.json();
 
             if (json.success && tableBody) {
@@ -2297,16 +2310,30 @@
                 renderPagination(json.current_page, json.last_page);
 
                 // Perbarui URL browser di Address Bar secara halus tanpa refresh
-                const newUrl = `${window.location.pathname}?${params.toString()}`;
-                window.history.pushState({ path: newUrl }, '', newUrl);
+                if (shouldPushState) {
+                    const newUrl = `${window.location.pathname}?${params.toString()}`;
+                    window.history.pushState({ path: newUrl }, '', newUrl);
+                }
             }
         } catch (err) {
+            if (err && err.name === 'AbortError') return;
             console.error('Gagal mengambil data tabel usaha:', err);
-        } finally {
             if (tableBody) {
-                tableBody.classList.remove('opacity-40', 'pointer-events-none');
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-rose-600 text-xs font-medium">
+                            Gagal memuat data usaha. Periksa koneksi lalu coba muat ulang halaman.
+                        </td>
+                    </tr>
+                `;
             }
-            isTableLoading = false;
+        } finally {
+            if (tableAbortController === activeController) {
+                tableAbortController = null;
+                if (tableBody) {
+                    tableBody.classList.remove('opacity-40', 'pointer-events-none');
+                }
+            }
         }
     }
 
@@ -2369,7 +2396,7 @@
             const el = document.getElementById(id);
             if (el) el.value = urlParams.get(id) || '';
         });
-        loadTableData(p);
+        loadTableData(p, false);
     });
 </script>
 @endsection

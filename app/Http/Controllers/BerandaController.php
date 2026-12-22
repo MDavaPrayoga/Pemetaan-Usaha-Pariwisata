@@ -105,10 +105,18 @@ class BerandaController extends Controller
      */
     public function cariUsaha(Request $request): \Illuminate\Http\JsonResponse
     {
+        $validated = $request->validate([
+            'status_operasional' => 'nullable|string|in:buka,tutup_permanen,tutup_sementara,semua',
+            'id_kecamatan' => 'nullable|integer|min:1',
+            'id_kbli' => 'nullable|integer|min:1',
+            'q' => 'nullable|string|max:150',
+            'page' => 'nullable|integer|min:1',
+        ]);
+
         $query = UsahaPariwisata::verified()->with(['kbli', 'kecamatan']);
 
         // Filter status operasional (buka, tutup_permanen, tutup_sementara, atau semua)
-        $statusOp = $request->input('status_operasional', 'buka');
+        $statusOp = $validated['status_operasional'] ?? 'buka';
         if ($statusOp === 'buka') {
             $query->buka();
         } elseif ($statusOp === 'tutup_permanen') {

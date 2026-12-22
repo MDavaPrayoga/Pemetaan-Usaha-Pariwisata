@@ -74,7 +74,16 @@ class AdminLaporanController extends Controller
      */
     public function setujui(Request $request, int $id): RedirectResponse
     {
+        $request->validate([
+            'catatan_admin' => 'nullable|string|max:500',
+        ]);
+
         $laporan = LaporanUsaha::with('usahaPariwisata')->findOrFail($id);
+
+        if ($laporan->status_laporan !== 'menunggu') {
+            return redirect()->route('admin.notifikasi.index')
+                ->with('info', 'Laporan ini sudah diproses sebelumnya.');
+        }
 
         $laporan->status_laporan = 'disetujui';
         $laporan->catatan_admin = $request->filled('catatan_admin') ? trim($request->catatan_admin) : 'Laporan telah diverifikasi dan dinyatakan valid oleh administrator.';

@@ -867,6 +867,9 @@ document.addEventListener('DOMContentLoaded', function () {
             params.append('page', page);
 
             const res = await fetch(`{{ route('api.beranda.cari') }}?${params.toString()}`);
+            if (!res.ok) {
+                throw new Error('HTTP ' + res.status);
+            }
             const json = await res.json();
 
             if (json.success && tableBody) {
@@ -953,6 +956,15 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         } catch (err) {
             console.error('Gagal mengambil data tabel:', err);
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 text-center text-rose-600 text-xs font-medium">
+                            Gagal memuat daftar usaha. Silakan coba beberapa saat lagi.
+                        </td>
+                    </tr>
+                `;
+            }
         } finally {
             if (tableBody) {
                 tableBody.classList.remove('opacity-40', 'pointer-events-none');

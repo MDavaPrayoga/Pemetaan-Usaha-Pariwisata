@@ -8,6 +8,7 @@ use Illuminate\View\View;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
@@ -148,11 +149,18 @@ class AdminPenggunaController extends Controller
         $user->nip = $request->filled('nip') ? trim($request->nip) : null;
         $user->jabatan = $request->filled('jabatan') ? trim($request->jabatan) : null;
         $user->username = strtolower(trim($request->username));
+        $roleBerubah = $user->role !== $request->role;
         $user->role = $request->role;
 
         // Pembaruan kata sandi hanya jika diisi oleh admin
-        if ($request->filled('password')) {
+        $sandiBerubah = $request->filled('password');
+        if ($sandiBerubah) {
             $user->password = Hash::make($request->password);
+        }
+
+        // Rotasi remember_token jika sandi atau peran berubah agar cookie ingat-saya lama tidak berlaku lagi
+        if ($sandiBerubah || $roleBerubah) {
+            $user->setRememberToken(Str::random(60));
         }
 
         $user->save();

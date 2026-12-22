@@ -13,6 +13,8 @@ use App\Services\KonfigurasiKlasterService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Illuminate\Database\Eloquent\Builder;
 
 class PetaController extends Controller
@@ -353,9 +355,10 @@ class PetaController extends Controller
                 ],
             ]);
         } catch (\Throwable $e) {
+            Log::error('Gagal mengunci konfigurasi klaster', ['error' => $e->getMessage()]);
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengunci konfigurasi klaster: ' . $e->getMessage(),
+                'message' => 'Gagal mengunci konfigurasi klaster. Silakan coba kembali.',
             ], 500);
         }
     }
@@ -366,7 +369,11 @@ class PetaController extends Controller
     public function kirimLaporanUsaha(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'id_usaha' => 'required|integer|exists:usaha_pariwisata,id_usaha',
+            'id_usaha' => [
+                'required',
+                'integer',
+                Rule::exists('usaha_pariwisata', 'id_usaha')->where('status_spasial', 'verified'),
+            ],
             'nama_pelapor' => 'required|string|max:100',
             'kontak_pelapor' => 'nullable|string|max:100',
             'tipe_laporan' => 'required|string|in:tutup_permanen,tutup_sementara,ganti_nama,pindah_lokasi,lainnya',
