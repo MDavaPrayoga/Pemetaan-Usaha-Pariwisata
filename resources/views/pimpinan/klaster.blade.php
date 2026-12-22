@@ -390,31 +390,53 @@
                      class="hidden flex-col absolute top-3 left-3 right-3 sm:right-auto sm:w-80 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl overflow-hidden z-30 pointer-events-auto"
                      style="max-height: calc(100% - 1.5rem);"></div>
                 
-                <!-- Legenda Cepat di Sudut Peta (Bisa dibuka/tutup lewat tombol Legenda di HP, selalu tampil di desktop) -->
-                <div id="legend-card-pimpinan" class="hidden sm:block absolute bottom-4 left-3 right-3 sm:right-auto sm:left-4 z-20 p-2.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-lg text-[10.5px] space-y-1.5 pointer-events-auto">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-slate-800 block">Legenda Layer:</span>
+                <!-- Legenda Cepat di Sudut Peta (Disamakan dengan /zonasi; bisa dibuka/tutup lewat tombol Legenda di HP) -->
+                <div id="legend-card-pimpinan" class="hidden sm:block absolute bottom-4 left-3 right-3 sm:right-auto sm:left-4 z-20 p-3 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-lg text-[11px] sm:w-64 pointer-events-auto">
+                    <div class="flex items-center justify-between gap-2 mb-2 pb-1 border-b border-slate-100">
+                        <span class="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Legenda Kawasan Sentra</span>
                         <button type="button" onclick="toggleLegendMobilePimpinan(false)" aria-label="Tutup legenda" class="sm:hidden p-0.5 rounded text-slate-500 hover:bg-slate-100 cursor-pointer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                         </button>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <span class="w-4 h-4 rounded-full bg-ampera-800 text-white font-bold text-[9px] border border-white shadow-sm inline-flex items-center justify-center shrink-0">1</span>
-                        <span class="text-slate-600">Pusat Sentra</span>
+                    <div class="space-y-1.5 text-slate-600">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-4 flex items-center justify-center shrink-0">
+                                <span class="w-4 h-3 rounded border border-dashed border-ampera-700 bg-ampera-700/20 inline-block"></span>
+                            </span>
+                            <span>Batas Kawasan (Poligon / Buffer)</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-4 flex items-center justify-center shrink-0">
+                                <span class="w-4 h-4 rounded-full bg-ampera-800 text-white font-bold text-[9px] border border-white shadow-sm inline-flex items-center justify-center">1</span>
+                            </span>
+                            <span>Pin Pusat Kawasan</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-4 flex items-center justify-center shrink-0">
+                                <span class="w-3 h-3 rounded-full bg-ampera-800 border border-white shadow-sm inline-block"></span>
+                            </span>
+                            <span>Titik Inti (Core Point &ge; MinPts)</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-4 flex items-center justify-center shrink-0">
+                                <span class="w-2.5 h-2.5 rounded-full bg-ampera-600/75 border border-white inline-block"></span>
+                            </span>
+                            <span>Titik Batas (Border Point)</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-4 flex items-center justify-center shrink-0">
+                                <span class="w-2 h-2 rounded-full bg-slate-500/60 border border-white inline-block"></span>
+                            </span>
+                            <span>Usaha Mandiri (Pencilan / Noise)</span>
+                        </div>
+                        <div class="flex items-center space-x-2 pt-1 border-t border-slate-100 text-[10px] text-indigo-800 font-medium">
+                            <span class="w-4 flex items-center justify-center shrink-0">
+                                <span class="w-3 h-3 rounded-full bg-ampera-700 border-2 border-indigo-900 shadow-sm inline-block"></span>
+                            </span>
+                            <span>Titik Ganda (Gedung/Mall Bersama)</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 pt-1 border-t border-slate-100">Warna mengikuti masing-masing sentra.</p>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <span class="w-4 h-3 rounded border border-dashed border-ampera-700 bg-ampera-700/20 inline-block shrink-0"></span>
-                        <span class="text-slate-600">Batas Kawasan Sentra</span>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-ampera-700 border border-white shadow-sm inline-block shrink-0 mx-[3px]"></span>
-                        <span class="text-slate-600">Usaha Anggota Sentra</span>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <span class="w-2 h-2 rounded-full bg-slate-500/70 border border-white inline-block shrink-0 mx-1"></span>
-                        <span class="text-slate-600">Usaha Mandiri (Luar Sentra)</span>
-                    </div>
-                    <p class="text-[10px] text-slate-500 pt-1 border-t border-slate-100">Warna mengikuti masing-masing sentra.</p>
                 </div>
             </div>
         </div>
@@ -1059,11 +1081,24 @@
             ? data.clusters
             : Object.values(data.clusters || {});
 
-        // 2. Render Poligon Convex Hull & Pin Pusat untuk Tiap Sentra
+        // 2. Render Poligon Convex Hull (atau Lingkaran Buffer) & Pin Pusat untuk Tiap Sentra
+        const epsM = data.parameter_eps_meter || 300;
+
         clustersArray.forEach(klaster => {
             const warna = WARNA_KLASTER[(klaster.cluster_id - 1) % WARNA_KLASTER.length];
             const namaSentra = klaster.nama_sentra || `Sentra #${klaster.cluster_id}`;
             const totalTitik = klaster.total_titik ?? 0;
+
+            const popupKawasan = `
+                <div class="p-3 text-xs">
+                    <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1.5" style="background-color: ${warna};">
+                        Sentra Resmi #${klaster.cluster_id}
+                    </span>
+                    <h4 class="font-bold text-slate-900 text-sm">${namaSentra}</h4>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mt-2">Kawasan Sentra</span>
+                    <p class="text-[11px] text-slate-600 mt-0.5">Memuat <strong>${totalTitik}</strong> unit usaha pariwisata</p>
+                </div>
+            `;
 
             if (klaster.convex_hull && klaster.convex_hull.length >= 3) {
                 const latLngs = klaster.convex_hull.map(pt =>
@@ -1071,25 +1106,44 @@
                 );
                 const polygon = L.polygon(latLngs, {
                     color: warna,
-                    weight: 2,
-                    opacity: 0.85,
+                    weight: 2.5,
+                    opacity: 0.9,
                     fillColor: warna,
-                    fillOpacity: 0.18,
+                    fillOpacity: 0.20,
                     dashArray: '4, 4'
                 });
 
-                polygon.bindPopup(`
-                    <div class="p-3 text-xs">
-                        <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1.5" style="background-color: ${warna};">
-                            Sentra Resmi #${klaster.cluster_id}
-                        </span>
-                        <h4 class="font-bold text-slate-900 text-sm">${namaSentra}</h4>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mt-2">Kawasan Klaster</span>
-                        <p class="text-[11px] text-slate-600 mt-0.5">Memuat <strong>${totalTitik}</strong> unit usaha pariwisata</p>
-                    </div>
-                `);
+                polygon.on('mouseover', function () {
+                    this.setStyle({ fillOpacity: 0.38, weight: 3.5 });
+                });
+                polygon.on('mouseout', function () {
+                    this.setStyle({ fillOpacity: 0.20, weight: 2.5 });
+                });
+                polygon.bindPopup(popupKawasan);
 
                 layerConvexHulls.addLayer(polygon);
+            } else if (klaster.center && klaster.center.latitude && klaster.center.longitude) {
+                // Buffer lingkaran jika titik sentra segaris lurus / koordinat bertumpuk (< 3 simpul)
+                const bufferRadius = Math.max(90, Math.min(250, epsM * 0.5));
+                const circleZone = L.circle([klaster.center.latitude, klaster.center.longitude], {
+                    radius: bufferRadius,
+                    color: warna,
+                    weight: 2.5,
+                    opacity: 0.85,
+                    fillColor: warna,
+                    fillOpacity: 0.20,
+                    dashArray: '4, 4'
+                });
+
+                circleZone.on('mouseover', function () {
+                    this.setStyle({ fillOpacity: 0.38, weight: 3.5 });
+                });
+                circleZone.on('mouseout', function () {
+                    this.setStyle({ fillOpacity: 0.20, weight: 2.5 });
+                });
+                circleZone.bindPopup(popupKawasan);
+
+                layerConvexHulls.addLayer(circleZone);
             }
 
             // 3. Render Titik Pusat Sentra (Center Pin)
@@ -1112,7 +1166,7 @@
                             Titik Pusat Sentra #${klaster.cluster_id}
                         </span>
                         <h4 class="font-bold text-slate-900 text-sm">${namaSentra}</h4>
-                        <p class="text-[11px] text-slate-600 mt-0.5">Titik pusat sebaran klaster ke-${klaster.cluster_id}</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Titik pusat sebaran sentra ke-${klaster.cluster_id}</p>
                         <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                             <span class="text-slate-500">Anggota Sentra:</span>
                             <strong class="text-slate-800">${totalTitik} usaha</strong>
@@ -1125,34 +1179,111 @@
             }
         });
 
-        // 4. Render Titik-Titik Usaha
+        // 4. Render Titik-Titik Usaha (Core, Border, Noise & Deteksi Titik Ganda seperti /zonasi)
         if (data.points && data.points.length > 0) {
+            const coordMap = {};
             data.points.forEach(p => {
-                const clusterId = Number(p.cluster_id);
-                const isNoise = clusterId <= 0;
-                const warna = isNoise
-                    ? WARNA_NOISE
-                    : WARNA_KLASTER[(clusterId - 1) % WARNA_KLASTER.length];
+                const key = `${parseFloat(p.latitude).toFixed(5)},${parseFloat(p.longitude).toFixed(5)}`;
+                if (!coordMap[key]) coordMap[key] = [];
+                coordMap[key].push(p);
+            });
 
-                const marker = L.circleMarker([p.latitude, p.longitude], {
-                    radius: isNoise ? 3.5 : 5,
-                    fillColor: warna,
-                    color: '#ffffff',
-                    weight: 1,
-                    opacity: 1,
-                    fillOpacity: isNoise ? 0.6 : 0.9
-                });
+            // Urutkan agar noise di bawah, border di tengah, dan core di paling atas
+            const tipeOrder = { noise: 0, border: 1, core: 2 };
+            const sortedPoints = [...data.points].sort((a, b) => {
+                const ta = a.tipe_titik || (Number(a.cluster_id) > 0 ? 'core' : 'noise');
+                const tb = b.tipe_titik || (Number(b.cluster_id) > 0 ? 'core' : 'noise');
+                return (tipeOrder[ta] ?? 0) - (tipeOrder[tb] ?? 0);
+            });
+
+            sortedPoints.forEach(p => {
+                const clusterId = Number(p.cluster_id);
+                const isCluster = clusterId > 0;
+                const warna = isCluster
+                    ? WARNA_KLASTER[(clusterId - 1) % WARNA_KLASTER.length]
+                    : WARNA_NOISE;
+                const tipeTitik = p.tipe_titik || (isCluster ? 'core' : 'noise');
+
+                const coordKey = `${parseFloat(p.latitude).toFixed(5)},${parseFloat(p.longitude).toFixed(5)}`;
+                const coLocated = coordMap[coordKey] || [p];
+                const isMultiUsaha = coLocated.length > 1;
+
+                let marker;
+                if (tipeTitik === 'core') {
+                    marker = L.circleMarker([p.latitude, p.longitude], {
+                        radius: isMultiUsaha ? 7 : 5.5,
+                        fillColor: warna,
+                        color: isMultiUsaha ? '#312E81' : '#FFFFFF',
+                        weight: isMultiUsaha ? 2.5 : 2,
+                        opacity: 1,
+                        fillOpacity: 0.95
+                    });
+                } else if (tipeTitik === 'border') {
+                    marker = L.circleMarker([p.latitude, p.longitude], {
+                        radius: isMultiUsaha ? 6 : 4.5,
+                        fillColor: warna,
+                        color: isMultiUsaha ? '#312E81' : '#FFFFFF',
+                        weight: isMultiUsaha ? 2 : 1.5,
+                        opacity: 0.9,
+                        fillOpacity: 0.75
+                    });
+                } else {
+                    marker = L.circleMarker([p.latitude, p.longitude], {
+                        radius: isMultiUsaha ? 4.5 : 3.5,
+                        fillColor: WARNA_NOISE,
+                        color: isMultiUsaha ? '#1E293B' : '#FFFFFF',
+                        weight: 1,
+                        opacity: 0.8,
+                        fillOpacity: 0.45
+                    });
+                }
+
+                const badgeSentra = isCluster
+                    ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold text-white" style="background-color: ${warna}">Sentra #${clusterId}</span>`
+                    : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-white">Usaha Mandiri</span>';
+
+                const badgeTipe = tipeTitik === 'core'
+                    ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Titik Inti (Core)</span>'
+                    : (tipeTitik === 'border'
+                        ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Titik Batas (Border)</span>'
+                        : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700">Pencilan (Noise)</span>');
+
+                const multiUsahaBanner = isMultiUsaha
+                    ? `<div class="mb-2 p-1.5 bg-indigo-50 border border-indigo-200 rounded-lg flex items-center justify-between text-[11px] font-semibold text-indigo-950">
+                           <div class="flex items-center space-x-1.5">
+                               <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                               <span>Titik Bersama / Gedung yang Sama</span>
+                           </div>
+                           <strong class="font-mono text-indigo-800 bg-indigo-100 px-1.5 py-0.5 rounded">${coLocated.length} Usaha</strong>
+                       </div>`
+                    : '';
+
+                const daftarUsahaLain = isMultiUsaha
+                    ? `<div class="mt-2 pt-2 border-t border-slate-100">
+                           <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Seluruh Usaha di Lokasi Ini (${coLocated.length}):</span>
+                           <ul class="text-[11px] text-slate-700 divide-y divide-slate-100 max-h-32 overflow-y-auto">
+                               ${coLocated.map((u, idx) => `
+                                   <li class="py-1 flex items-start justify-between gap-1.5 ${u.id_usaha === p.id_usaha ? 'font-bold text-ampera-900 bg-slate-50 px-1 rounded' : 'text-slate-600'}">
+                                       <div class="min-w-0">
+                                           <div class="truncate">${idx + 1}. ${u.nama_usaha}</div>
+                                           <div class="text-[10px] text-slate-500 truncate">${u.judul_kbli || '-'}</div>
+                                       </div>
+                                   </li>
+                               `).join('')}
+                           </ul>
+                       </div>`
+                    : '';
 
                 marker.bindPopup(`
-                    <div class="p-3 text-xs">
+                    <div class="p-3 text-xs max-w-xs">
+                        ${multiUsahaBanner}
+                        <div class="flex items-center space-x-1.5 mb-2">
+                            ${badgeSentra}
+                            ${badgeTipe}
+                        </div>
                         <strong class="text-slate-900 block">${p.nama_usaha}</strong>
                         <span class="text-[11px] text-slate-500 block mt-0.5">${p.judul_kbli || '-'}</span>
-                        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-                            <span class="font-mono ${isNoise ? 'text-slate-500' : 'text-ampera-800 font-bold'}">
-                                ${isNoise ? 'Luar Sentra (Noise)' : 'Sentra #' + clusterId}
-                            </span>
-                            <span class="uppercase text-slate-500 font-bold">${p.tipe_titik || 'titik'}</span>
-                        </div>
+                        ${daftarUsahaLain}
                     </div>
                 `);
 

@@ -448,27 +448,39 @@
             </div>
             <div class="space-y-1.5 text-slate-600 text-[11px]">
                 <div class="flex items-center space-x-2">
-                    <span class="w-4 h-3 rounded border border-dashed border-ampera-700 bg-ampera-700/20 inline-block shrink-0"></span>
+                    <span class="w-4 flex items-center justify-center shrink-0">
+                        <span class="w-4 h-3 rounded border border-dashed border-ampera-700 bg-ampera-700/20 inline-block"></span>
+                    </span>
                     <span>Batas Kawasan (Poligon / Buffer)</span>
                 </div>
                 <div class="flex items-center space-x-2">
-                    <span class="w-4 h-4 rounded-full bg-ampera-800 text-white font-bold text-[9px] border border-white shadow-sm inline-flex items-center justify-center shrink-0">1</span>
+                    <span class="w-4 flex items-center justify-center shrink-0">
+                        <span class="w-4 h-4 rounded-full bg-ampera-800 text-white font-bold text-[9px] border border-white shadow-sm inline-flex items-center justify-center">1</span>
+                    </span>
                     <span>Pin Pusat Kawasan</span>
                 </div>
                 <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-ampera-800 border border-white shadow-sm inline-block shrink-0 mx-0.5"></span>
+                    <span class="w-4 flex items-center justify-center shrink-0">
+                        <span class="w-3 h-3 rounded-full bg-ampera-800 border border-white shadow-sm inline-block"></span>
+                    </span>
                     <span>Titik Inti (Core Point &ge; MinPts)</span>
                 </div>
                 <div class="flex items-center space-x-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-ampera-600/75 border border-white inline-block shrink-0 mx-[3px]"></span>
+                    <span class="w-4 flex items-center justify-center shrink-0">
+                        <span class="w-2.5 h-2.5 rounded-full bg-ampera-600/75 border border-white inline-block"></span>
+                    </span>
                     <span>Titik Batas (Border Point)</span>
                 </div>
                 <div class="flex items-center space-x-2">
-                    <span class="w-2 h-2 rounded-full bg-slate-500/60 border border-white inline-block shrink-0 mx-1"></span>
+                    <span class="w-4 flex items-center justify-center shrink-0">
+                        <span class="w-2 h-2 rounded-full bg-slate-500/60 border border-white inline-block"></span>
+                    </span>
                     <span>Usaha Mandiri (Pencilan / Noise)</span>
                 </div>
                 <div class="flex items-center space-x-2 pt-1 border-t border-slate-100 text-[10px] text-indigo-800 font-medium">
-                    <span class="w-3 h-3 rounded-full bg-ampera-700 border-2 border-indigo-900 shadow-sm inline-block shrink-0 mx-0.5"></span>
+                    <span class="w-4 flex items-center justify-center shrink-0">
+                        <span class="w-3 h-3 rounded-full bg-ampera-700 border-2 border-indigo-900 shadow-sm inline-block"></span>
+                    </span>
                     <span>Titik Ganda (Gedung/Mall Bersama)</span>
                 </div>
                 <p class="text-[10px] text-slate-500 pt-1 border-t border-slate-100">Warna mengikuti masing-masing kawasan.</p>
