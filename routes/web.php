@@ -25,26 +25,26 @@ Route::get('/zonasi', [PetaController::class, 'zonasi'])->name('peta.zonasi');
 Route::get('/peta-legacy', [PetaController::class, 'index'])->name('peta.index');
 
 // Rute API: mengambil data 1.421 titik koordinat usaha berstatus verified dalam format JSON
-Route::get('/api/titik-usaha', [PetaController::class, 'dataTitik'])->name('api.titik');
+Route::get('/api/titik-usaha', [PetaController::class, 'dataTitik'])->name('api.titik')->middleware('throttle:60,1');
 
 // Rute API: menerima parameter eps dan minPts dari slider lalu menjalankan kalkulasi DBSCAN
-Route::post('/api/simulasi-dbscan', [PetaController::class, 'simulasiKlaster'])->name('api.simulasi');
+Route::post('/api/simulasi-dbscan', [PetaController::class, 'simulasiKlaster'])->name('api.simulasi')->middleware('throttle:30,1');
 
 // Rute API: pencarian cepat tempat usaha di halaman beranda
-Route::get('/api/pencarian-beranda', [BerandaController::class, 'cariUsaha'])->name('api.beranda.cari');
+Route::get('/api/pencarian-beranda', [BerandaController::class, 'cariUsaha'])->name('api.beranda.cari')->middleware('throttle:60,1');
 
 // Rute API Publik: Pelaporan Pemutakhiran Data Usaha oleh Masyarakat (VGI / Crowdsourced Ground-Truthing)
-Route::post('/api/laporan-usaha', [PetaController::class, 'kirimLaporanUsaha'])->name('api.laporan.kirim');
+Route::post('/api/laporan-usaha', [PetaController::class, 'kirimLaporanUsaha'])->name('api.laporan.kirim')->middleware('throttle:10,1');
 
 // Rute autentikasi administrator
 Route::get('/login', [AuthController::class, 'tampilkanFormLogin'])->name('login')->middleware('guest');
-Route::post('/login', [AuthController::class, 'prosesLogin'])->name('login.proses')->middleware('guest');
+Route::post('/login', [AuthController::class, 'prosesLogin'])->name('login.proses')->middleware(['guest', 'throttle:10,1']);
 Route::post('/logout', [AuthController::class, 'prosesLogout'])->name('logout')->middleware('auth');
 
 // Rute panel administrator & pimpinan: hanya bisa diakses oleh akun internal yang sudah login
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
-    // Halaman 4: Dashboard Eksekutif & Statistik Mutu Data (Admin & Pimpinan)
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    // Halaman 4: Dashboard Eksekutif & Statistik Mutu Data (Khusus Admin Operator)
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard')->middleware('role:admin');
 
     // Halaman 5: Menampilkan dan mengelola 2.809 data usaha pariwisata (Khusus Admin Operator)
     Route::get('/usaha', [AdminUsahaController::class, 'index'])->name('usaha.index')->middleware('role:admin');
@@ -57,11 +57,11 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/usaha/{id}/koordinat', [AdminUsahaController::class, 'updateKoordinat'])->name('usaha.update-koordinat')->middleware('role:admin');
     Route::delete('/usaha/{id}', [AdminUsahaController::class, 'destroy'])->name('usaha.destroy')->middleware('role:admin');
 
-    // Halaman 6: Kanal Partisipasi Pemutakhiran Data & Notifikasi Verifikasi Warga
-    Route::get('/notifikasi', [AdminLaporanController::class, 'index'])->name('notifikasi.index');
-    Route::post('/notifikasi/{id}/setujui', [AdminLaporanController::class, 'setujui'])->name('notifikasi.setujui');
-    Route::post('/notifikasi/{id}/tolak', [AdminLaporanController::class, 'tolak'])->name('notifikasi.tolak');
-    Route::delete('/notifikasi/{id}', [AdminLaporanController::class, 'destroy'])->name('notifikasi.destroy');
+    // Halaman 6: Kanal Partisipasi Pemutakhiran Data & Notifikasi Verifikasi Warga (Khusus Admin Operator)
+    Route::get('/notifikasi', [AdminLaporanController::class, 'index'])->name('notifikasi.index')->middleware('role:admin');
+    Route::post('/notifikasi/{id}/setujui', [AdminLaporanController::class, 'setujui'])->name('notifikasi.setujui')->middleware('role:admin');
+    Route::post('/notifikasi/{id}/tolak', [AdminLaporanController::class, 'tolak'])->name('notifikasi.tolak')->middleware('role:admin');
+    Route::delete('/notifikasi/{id}', [AdminLaporanController::class, 'destroy'])->name('notifikasi.destroy')->middleware('role:admin');
 
     // Halaman 7: Kelola Akun Pimpinan & Staf Administrator (Khusus Admin)
     Route::get('/pengguna', [AdminPenggunaController::class, 'index'])->name('pengguna.index')->middleware('role:admin');

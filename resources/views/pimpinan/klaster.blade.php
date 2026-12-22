@@ -599,6 +599,15 @@
     const PALEMBANG_CENTER = [-2.983596, 104.7541449];
     const PALEMBANG_ZOOM = 12;
 
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     let map = null;
     let layerConvexHulls = null;
     let layerCenterPins = null;
@@ -1094,9 +1103,9 @@
                     <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1.5" style="background-color: ${warna};">
                         Sentra Resmi #${klaster.cluster_id}
                     </span>
-                    <h4 class="font-bold text-slate-900 text-sm">${namaSentra}</h4>
+                    <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(namaSentra)}</h4>
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mt-2">Kawasan Sentra</span>
-                    <p class="text-[11px] text-slate-600 mt-0.5">Memuat <strong>${totalTitik}</strong> unit usaha pariwisata</p>
+                    <p class="text-[11px] text-slate-600 mt-0.5">Memuat <strong>${Number(totalTitik) || 0}</strong> unit usaha pariwisata</p>
                 </div>
             `;
 
@@ -1165,11 +1174,11 @@
                         <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1.5" style="background-color: ${warna};">
                             Titik Pusat Sentra #${klaster.cluster_id}
                         </span>
-                        <h4 class="font-bold text-slate-900 text-sm">${namaSentra}</h4>
+                        <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(namaSentra)}</h4>
                         <p class="text-[11px] text-slate-600 mt-0.5">Titik pusat sebaran sentra ke-${klaster.cluster_id}</p>
                         <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                             <span class="text-slate-500">Anggota Sentra:</span>
-                            <strong class="text-slate-800">${totalTitik} usaha</strong>
+                            <strong class="text-slate-800">${Number(totalTitik) || 0} usaha</strong>
                         </div>
                     </div>
                 `);
@@ -1265,8 +1274,8 @@
                                ${coLocated.map((u, idx) => `
                                    <li class="py-1 flex items-start justify-between gap-1.5 ${u.id_usaha === p.id_usaha ? 'font-bold text-ampera-900 bg-slate-50 px-1 rounded' : 'text-slate-600'}">
                                        <div class="min-w-0">
-                                           <div class="truncate">${idx + 1}. ${u.nama_usaha}</div>
-                                           <div class="text-[10px] text-slate-500 truncate">${u.judul_kbli || '-'}</div>
+                                           <div class="truncate">${idx + 1}. ${escapeHtml(u.nama_usaha)}</div>
+                                           <div class="text-[10px] text-slate-500 truncate">${escapeHtml(u.judul_kbli || '-')}</div>
                                        </div>
                                    </li>
                                `).join('')}
@@ -1281,8 +1290,8 @@
                             ${badgeSentra}
                             ${badgeTipe}
                         </div>
-                        <strong class="text-slate-900 block">${p.nama_usaha}</strong>
-                        <span class="text-[11px] text-slate-500 block mt-0.5">${p.judul_kbli || '-'}</span>
+                        <strong class="text-slate-900 block">${escapeHtml(p.nama_usaha)}</strong>
+                        <span class="text-[11px] text-slate-500 block mt-0.5">${escapeHtml(p.judul_kbli || '-')}</span>
                         ${daftarUsahaLain}
                     </div>
                 `);
@@ -1339,7 +1348,7 @@
                     <div class="flex items-center justify-between text-xs gap-2">
                         <div class="flex items-center space-x-1.5 min-w-0">
                             <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${warna};"></span>
-                            <strong class="text-slate-900 truncate">${namaSentra}</strong>
+                            <strong class="text-slate-900 truncate">${escapeHtml(namaSentra)}</strong>
                         </div>
                         <span class="font-mono text-[11px] font-bold text-slate-600 shrink-0">${totalTitik} unit</span>
                     </div>

@@ -591,6 +591,15 @@
     const PALEMBANG_CENTER = [-2.983596, 104.7541449];
     const PALEMBANG_ZOOM = 12;
 
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     // Status State
     let map = null;
     let layerConvexHulls = null;
@@ -1027,19 +1036,19 @@
             const namaSentra = cData.nama_sentra || `${cData.sektor_dominan} (${cData.kecamatan_dominan || 'Palembang'})`;
 
             const ringkasanSektor = Object.entries(cData.sektor_ringkasan || {})
-                .map(([sektor, jml]) => `<li class="flex justify-between py-0.5"><span class="truncate pr-2">${sektor}</span><strong class="font-mono text-slate-800">${jml}</strong></li>`)
+                .map(([sektor, jml]) => `<li class="flex justify-between py-0.5"><span class="truncate pr-2">${escapeHtml(sektor)}</span><strong class="font-mono text-slate-800">${Number(jml) || 0}</strong></li>`)
                 .join('');
 
             const popupKawasan = `
                 <div class="p-3 text-xs max-w-xs font-sans">
                     <div class="flex items-center space-x-2 mb-2 pb-1.5 border-b border-slate-100">
                         <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${warnaKlaster}"></span>
-                        <h4 class="font-bold text-sm text-slate-900 leading-snug">Pusat Usaha #${cId}: ${namaSentra}</h4>
+                        <h4 class="font-bold text-sm text-slate-900 leading-snug">Pusat Usaha #${cId}: ${escapeHtml(namaSentra)}</h4>
                     </div>
                     <div class="space-y-1 mb-2.5">
-                        <p class="text-slate-600"><span class="font-semibold text-slate-700">Wilayah:</span> Kecamatan ${cData.kecamatan_dominan || '-'}</p>
-                        <p class="text-slate-600"><span class="font-semibold text-slate-700">Sektor Dominan:</span> ${cData.sektor_dominan}</p>
-                        <p class="text-slate-600"><span class="font-semibold text-slate-700">Total Anggota:</span> <strong class="font-mono text-slate-900">${cData.total_titik}</strong> usaha (${cData.total_core} Core, ${cData.total_border} Border)</p>
+                        <p class="text-slate-600"><span class="font-semibold text-slate-700">Wilayah:</span> Kecamatan ${escapeHtml(cData.kecamatan_dominan || '-')}</p>
+                        <p class="text-slate-600"><span class="font-semibold text-slate-700">Sektor Dominan:</span> ${escapeHtml(cData.sektor_dominan)}</p>
+                        <p class="text-slate-600"><span class="font-semibold text-slate-700">Total Anggota:</span> <strong class="font-mono text-slate-900">${Number(cData.total_titik) || 0}</strong> usaha (${Number(cData.total_core) || 0} Core, ${Number(cData.total_border) || 0} Border)</p>
                     </div>
                     <div class="bg-slate-50 p-2 rounded-lg border border-slate-200/80">
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Komposisi Sektor Teratas:</span>
@@ -1099,7 +1108,7 @@
                 const pinIcon = L.divIcon({
                     className: 'sentra-center-pin-marker',
                     html: `
-                        <div class="sentra-center-pin" style="background-color: ${warnaKlaster};" title="Pusat Usaha #${cId}: ${namaSentra} (${cData.total_titik} usaha)">
+                        <div class="sentra-center-pin" style="background-color: ${warnaKlaster};" title="Pusat Usaha #${cId}: ${escapeHtml(namaSentra)} (${Number(cData.total_titik) || 0} usaha)">
                             <span>${cId}</span>
                         </div>
                     `,
@@ -1110,7 +1119,7 @@
                 const pinMarker = L.marker([cData.center.latitude, cData.center.longitude], { icon: pinIcon }).addTo(layerCenterPins);
                 
                 // Tooltip informatif saat pin di-hover
-                pinMarker.bindTooltip(`<strong>Pusat Usaha #${cId}</strong>: ${namaSentra} (${cData.total_titik} usaha)`, {
+                pinMarker.bindTooltip(`<strong>Pusat Usaha #${cId}</strong>: ${escapeHtml(namaSentra)} (${Number(cData.total_titik) || 0} usaha)`, {
                     direction: 'top',
                     offset: [0, -10]
                 });
@@ -1182,7 +1191,7 @@
 
             const statusOperasionalBadge = (p.status_operasional === 'Buka' || !p.status_operasional)
                 ? '<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Aktif Buka</span>'
-                : `<span class="text-[10px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">${p.status_operasional}</span>`;
+                : `<span class="text-[10px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">${escapeHtml(p.status_operasional)}</span>`;
 
             // Banner multi-usaha jika ada lebih dari 1 usaha di koordinat yang sama
             const multiUsahaBanner = isMultiUsaha
@@ -1203,10 +1212,10 @@
                            ${coLocated.map((u, idx) => `
                                <li class="py-1 flex items-start justify-between gap-1.5 ${u.id_usaha === p.id_usaha ? 'font-bold text-ampera-900 bg-slate-50 px-1 rounded' : 'text-slate-600'}">
                                    <div class="min-w-0">
-                                       <div class="truncate">${idx + 1}. ${u.nama_usaha}</div>
-                                       <div class="text-[10px] text-slate-500 truncate">${u.judul_kbli || '-'}</div>
+                                       <div class="truncate">${idx + 1}. ${escapeHtml(u.nama_usaha)}</div>
+                                       <div class="text-[10px] text-slate-500 truncate">${escapeHtml(u.judul_kbli || '-')}</div>
                                    </div>
-                                   <span class="text-[9px] shrink-0 font-normal px-1 py-0.5 rounded ${u.status_operasional === 'Buka' ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50'}">${u.status_operasional || 'Buka'}</span>
+                                   <span class="text-[9px] shrink-0 font-normal px-1 py-0.5 rounded ${u.status_operasional === 'Buka' ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50'}">${escapeHtml(u.status_operasional || 'Buka')}</span>
                                </li>
                            `).join('')}
                        </ul>
@@ -1223,11 +1232,11 @@
                         </div>
                         ${statusOperasionalBadge}
                     </div>
-                    <h3 class="font-bold text-sm text-slate-900 mb-1 leading-snug">${p.nama_usaha}</h3>
+                    <h3 class="font-bold text-sm text-slate-900 mb-1 leading-snug">${escapeHtml(p.nama_usaha)}</h3>
                     <div class="space-y-1 text-slate-600 mb-2 border-t border-slate-100 pt-1.5">
-                        <p><span class="font-semibold text-slate-700">Kategori:</span> ${p.judul_kbli || '-'}</p>
-                        <p><span class="font-semibold text-slate-700">Kecamatan:</span> ${p.nama_kecamatan || '-'}</p>
-                        <p class="text-[11px] text-slate-500"><span class="font-semibold text-slate-700">Alamat:</span> ${p.alamat || '-'}</p>
+                        <p><span class="font-semibold text-slate-700">Kategori:</span> ${escapeHtml(p.judul_kbli || '-')}</p>
+                        <p><span class="font-semibold text-slate-700">Kecamatan:</span> ${escapeHtml(p.nama_kecamatan || '-')}</p>
+                        <p class="text-[11px] text-slate-500"><span class="font-semibold text-slate-700">Alamat:</span> ${escapeHtml(p.alamat || '-')}</p>
                     </div>
                     <div class="bg-slate-50 p-1.5 rounded text-[10px] text-slate-500 font-mono flex items-center justify-between">
                         <span>Lat: ${p.latitude}</span>
@@ -1280,11 +1289,11 @@
                         ${cId}
                     </span>
                     <div class="min-w-0">
-                        <h4 class="text-xs font-bold text-slate-800 truncate leading-snug group-hover:text-ampera-800 transition" title="${namaSentra}">
-                            ${namaSentra}
+                        <h4 class="text-xs font-bold text-slate-800 truncate leading-snug group-hover:text-ampera-800 transition" title="${escapeHtml(namaSentra)}">
+                            ${escapeHtml(namaSentra)}
                         </h4>
                         <div class="flex items-center space-x-2 text-[10px] text-slate-500 font-mono">
-                            <span class="text-slate-600 font-medium">${cData.kecamatan_dominan || 'Kota Palembang'}</span>
+                            <span class="text-slate-600 font-medium">${escapeHtml(cData.kecamatan_dominan || 'Kota Palembang')}</span>
                             <span>•</span>
                             <span class="text-emerald-700">${cData.total_core} Core</span>
                             <span>•</span>

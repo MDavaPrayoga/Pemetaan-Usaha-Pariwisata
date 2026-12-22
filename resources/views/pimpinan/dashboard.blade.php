@@ -436,8 +436,8 @@
                 <div class="relative h-56 w-full min-w-0 print-donut-box">
                     <canvas id="chartKesiapan"
                             class="w-full h-full block"
-                            data-labels='{!! json_encode($chartKesiapan['labels']) !!}'
-                            data-values='{!! json_encode($chartKesiapan['data']) !!}'></canvas>
+                            data-labels="{{ json_encode($chartKesiapan['labels']) }}"
+                            data-values="{{ json_encode($chartKesiapan['data']) }}"></canvas>
                 </div>
 
                 <!-- Rincian Faktual -->
@@ -501,9 +501,9 @@
             <div class="relative w-full mt-3 min-w-0 no-print" style="height: 460px;">
                 <canvas id="chartTopKecamatan"
                         class="w-full h-full block"
-                        data-labels='{!! json_encode($chartTopKecamatanLabels) !!}'
-                        data-unverified='{!! json_encode($chartTopKecamatanUnverified) !!}'
-                        data-total='{!! json_encode($chartTopKecamatanTotal) !!}'></canvas>
+                        data-labels="{{ json_encode($chartTopKecamatanLabels) }}"
+                        data-unverified="{{ json_encode($chartTopKecamatanUnverified) }}"
+                        data-total="{{ json_encode($chartTopKecamatanTotal) }}"></canvas>
             </div>
 
             <!-- Tabel 2 kolom kedinasan (hanya aktif saat print / PDF, menghindari grafik melorot) -->
@@ -596,9 +596,9 @@
             <div class="relative h-72 w-full min-w-0">
                 <canvas id="chartKbli"
                         class="w-full h-full block"
-                        data-labels='{!! json_encode($chartKbliLabels) !!}'
-                        data-verified='{!! json_encode($chartKbliVerified) !!}'
-                        data-unverified='{!! json_encode($chartKbliUnverified) !!}'></canvas>
+                        data-labels="{{ json_encode($chartKbliLabels) }}"
+                        data-verified="{{ json_encode($chartKbliVerified) }}"
+                        data-unverified="{{ json_encode($chartKbliUnverified) }}"></canvas>
             </div>
         </div>
 
@@ -633,9 +633,9 @@
             <div class="relative h-72 w-full min-w-0">
                 <canvas id="chartSurvivalKbli"
                         class="w-full h-full block"
-                        data-labels='{!! json_encode($chartKbliLabels) !!}'
-                        data-buka='{!! json_encode($chartKbliBuka) !!}'
-                        data-tutup='{!! json_encode($chartKbliTutup) !!}'></canvas>
+                        data-labels="{{ json_encode($chartKbliLabels) }}"
+                        data-buka="{{ json_encode($chartKbliBuka) }}"
+                        data-tutup="{{ json_encode($chartKbliTutup) }}"></canvas>
             </div>
         </div>
 

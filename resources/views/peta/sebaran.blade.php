@@ -139,10 +139,10 @@
 
 <!-- Embedded Server Datasets for Zero-Latency Instant Rendering -->
 <script id="server-titik-usaha" type="application/json">
-    {!! json_encode($daftarTitikUsaha) !!}
+    {!! json_encode($daftarTitikUsaha, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>
 <script id="server-statistik-kecamatan" type="application/json">
-    {!! json_encode($statistikKecamatan) !!}
+    {!! json_encode($statistikKecamatan, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>
 
 <!-- Secondary Sub-Navbar Toolbar: Clean Light Workspace Theme -->
@@ -616,6 +616,15 @@
     let rawGeojsonData = null;
     let cartoLabelsLayer = null;
 
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     // SVG Marker Icons Generator (Compact & Sharp)
     function createCustomMarkerIcon(status) {
         let color = '#10B981'; // Emerald for Buka
@@ -911,7 +920,7 @@
                             className: 'carto-kecamatan-marker',
                             html: `
                                 <div class="carto-kecamatan-label select-none pointer-events-none text-center">
-                                    <span class="kecamatan-name">${stats.nama_kecamatan}</span>
+                                    <span class="kecamatan-name">${escapeHtml(stats.nama_kecamatan)}</span>
                                 </div>
                             `,
                             iconSize: [0, 0],
@@ -968,8 +977,8 @@
             const topSektors = Object.entries(stats.sektor).slice(0, 3);
             sektorHtml = topSektors.map(([name, count]) => `
                 <div class="flex items-center justify-between text-[11px] text-slate-600 py-0.5">
-                    <span class="truncate max-w-[190px]">${name}</span>
-                    <span class="font-bold text-slate-800 font-mono">${count}</span>
+                    <span class="truncate max-w-[190px]">${escapeHtml(name)}</span>
+                    <span class="font-bold text-slate-800 font-mono">${escapeHtml(count)}</span>
                 </div>
             `).join('');
         } else {
@@ -981,11 +990,11 @@
                 <div class="flex items-start justify-between border-b border-slate-200 pb-2">
                     <div>
                         <span class="text-[10px] font-bold uppercase tracking-wider text-ampera-900 bg-ampera-900/10 px-2 py-0.5 rounded">Wilayah Kecamatan</span>
-                        <h3 class="font-bold text-base text-slate-900 mt-1">${stats.nama_kecamatan}</h3>
+                        <h3 class="font-bold text-base text-slate-900 mt-1">${escapeHtml(stats.nama_kecamatan)}</h3>
                     </div>
                     <div class="flex items-center space-x-1.5">
                         <span class="font-mono text-sm font-bold text-ampera-900 bg-ampera-900/10 border border-ampera-900/20 px-2.5 py-1 rounded-lg">
-                            ${stats.total} <span class="text-[10px] font-normal text-slate-600">usaha</span>
+                            ${Number(stats.total) || 0} <span class="text-[10px] font-normal text-slate-600">usaha</span>
                         </span>
                         <button type="button" 
                                 onclick="tutupChoroplethInfo()" 
@@ -1001,15 +1010,15 @@
                 <div class="grid grid-cols-3 gap-1.5 text-center">
                     <div class="p-2 bg-slate-50 rounded-lg border border-slate-100">
                         <div class="text-[10px] text-slate-500">Porsi Kota</div>
-                        <div class="text-xs font-bold text-slate-800 font-mono mt-0.5">${stats.persentase}%</div>
+                        <div class="text-xs font-bold text-slate-800 font-mono mt-0.5">${escapeHtml(stats.persentase)}%</div>
                     </div>
                     <div class="p-2 bg-emerald-50 rounded-lg border border-emerald-100">
                         <div class="text-[10px] text-emerald-700">Aktif Buka</div>
-                        <div class="text-xs font-bold text-emerald-800 font-mono mt-0.5">${stats.buka}</div>
+                        <div class="text-xs font-bold text-emerald-800 font-mono mt-0.5">${Number(stats.buka) || 0}</div>
                     </div>
                     <div class="p-2 bg-rose-50 rounded-lg border border-rose-100">
                         <div class="text-[10px] text-rose-700">Tutup</div>
-                        <div class="text-xs font-bold text-rose-800 font-mono mt-0.5">${stats.tutup}</div>
+                        <div class="text-xs font-bold text-rose-800 font-mono mt-0.5">${Number(stats.tutup) || 0}</div>
                     </div>
                 </div>
 
@@ -1021,7 +1030,7 @@
                 </div>
 
                 <button type="button" 
-                        onclick="alihkanKeTabSebaranFilter(${stats.id_kecamatan})"
+                        onclick="alihkanKeTabSebaranFilter(${Number(stats.id_kecamatan) || 0})"
                         class="w-full bg-ampera-900 hover:bg-ampera-800 text-white text-xs font-semibold py-2 px-3 rounded-lg shadow-sm transition flex items-center justify-center space-x-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1209,24 +1218,24 @@
             const popupHtml = `
                 <div class="p-3.5 max-w-xs space-y-2">
                     <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">NIB: ${item.nib || '-'}</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">NIB: ${escapeHtml(item.nib || '-')}</span>
                         ${statusBadge}
                     </div>
 
                     <div>
-                        <h4 class="font-bold text-sm text-slate-900 leading-snug">${item.nama_usaha}</h4>
-                        ${item.nama_perusahaan && item.nama_perusahaan !== item.nama_usaha ? `<p class="text-[11px] text-slate-500 mt-0.5">${item.nama_perusahaan}</p>` : ''}
+                        <h4 class="font-bold text-sm text-slate-900 leading-snug">${escapeHtml(item.nama_usaha)}</h4>
+                        ${item.nama_perusahaan && item.nama_perusahaan !== item.nama_usaha ? `<p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.nama_perusahaan)}</p>` : ''}
                     </div>
 
                     <div class="space-y-1 text-xs text-slate-600">
                         <div class="inline-block bg-slate-100 text-slate-700 text-[10px] font-medium px-2 py-0.5 rounded">
-                            ${item.judul_kbli} (${item.kode_kbli})
+                            ${escapeHtml(item.judul_kbli)} (${escapeHtml(item.kode_kbli)})
                         </div>
                         <p class="text-slate-500 text-[11px] leading-relaxed">
-                            <span class="font-semibold text-slate-700">Kecamatan:</span> ${item.nama_kecamatan}
+                            <span class="font-semibold text-slate-700">Kecamatan:</span> ${escapeHtml(item.nama_kecamatan)}
                         </p>
-                        <p class="text-slate-500 text-[11px] leading-relaxed line-clamp-2" title="${item.alamat || '-'}">
-                            <span class="font-semibold text-slate-700">Alamat:</span> ${item.alamat || '-'}
+                        <p class="text-slate-500 text-[11px] leading-relaxed line-clamp-2" title="${escapeHtml(item.alamat || '-')}">
+                            <span class="font-semibold text-slate-700">Alamat:</span> ${escapeHtml(item.alamat || '-')}
                         </p>
                     </div>
 
@@ -1335,18 +1344,18 @@
                         <span class="inline-flex items-center space-x-1.5 text-[10px]">
                             ${statusPill}
                         </span>
-                        <span class="text-[10px] text-slate-500 font-mono">${item.nama_kecamatan}</span>
+                        <span class="text-[10px] text-slate-500 font-mono">${escapeHtml(item.nama_kecamatan)}</span>
                     </div>
 
                     <h4 class="font-bold text-xs text-slate-900 group-hover:text-ampera-900 transition leading-snug line-clamp-1">
-                        ${item.nama_usaha}
+                        ${escapeHtml(item.nama_usaha)}
                     </h4>
 
                     <div class="mt-1.5 flex items-center space-x-1 text-[10px] text-slate-500">
-                        <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 truncate max-w-[200px]">${item.judul_kbli}</span>
+                        <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 truncate max-w-[200px]">${escapeHtml(item.judul_kbli)}</span>
                     </div>
 
-                    <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">${item.alamat || '-'}</p>
+                    <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">${escapeHtml(item.alamat || '-')}</p>
 
                     <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
                         <button type="button" 

@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS `users` (
     `nip` VARCHAR(30) NULL,
     `jabatan` VARCHAR(100) NULL,
     `role` ENUM('admin', 'pimpinan') NOT NULL DEFAULT 'admin',
+    `remember_token` VARCHAR(100) NULL,
     `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

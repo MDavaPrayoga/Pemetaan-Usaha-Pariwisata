@@ -190,8 +190,8 @@
                 <div class="relative h-64 sm:h-72 lg:h-76 w-full mt-2 min-w-0">
                     <canvas id="chartTahun" 
                             class="w-full h-full block"
-                            data-labels='{!! json_encode($chartTahunLabels) !!}' 
-                            data-values='{!! json_encode($chartTahunData) !!}'></canvas>
+                            data-labels="{{ json_encode($chartTahunLabels) }}" 
+                            data-values="{{ json_encode($chartTahunData) }}"></canvas>
                 </div>
             </div>
 
@@ -223,8 +223,8 @@
                 <div class="relative h-48 sm:h-52 w-full min-w-0">
                     <canvas id="chartSektor" 
                             class="w-full h-full block"
-                            data-labels='{!! json_encode($chartSektor['labels']) !!}' 
-                            data-values='{!! json_encode($chartSektor['data']) !!}'></canvas>
+                            data-labels="{{ json_encode($chartSektor['labels']) }}" 
+                            data-values="{{ json_encode($chartSektor['data']) }}"></canvas>
                 </div>
 
                 <!-- Custom Sector Legend / Summary (Semua 11 KBLI Murni - Kompak & Teratur) -->
@@ -273,8 +273,8 @@
         <div class="relative h-120 sm:h-125 w-full mt-4 min-w-0">
             <canvas id="chartKecamatan" 
                     class="w-full h-full block"
-                    data-labels='{!! json_encode($chartKecamatanLabels) !!}' 
-                    data-values='{!! json_encode($chartKecamatanData) !!}'></canvas>
+                    data-labels="{{ json_encode($chartKecamatanLabels) }}" 
+                    data-values="{{ json_encode($chartKecamatanData) }}"></canvas>
         </div>
 
         @php
@@ -615,6 +615,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     // 0. Inisialisasi warna legenda donat sektor usaha
     document.querySelectorAll('.legend-dot[data-color]').forEach(el => {
         el.style.backgroundColor = el.dataset.color;
@@ -888,26 +897,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
                         return `
                             <tr class="hover:bg-slate-50/80 transition duration-150">
-                                <td class="py-3.5 px-4 text-center font-semibold text-slate-500">${u.no}</td>
+                                <td class="py-3.5 px-4 text-center font-semibold text-slate-500">${Number(u.no) || 0}</td>
                                 <td class="py-3.5 px-4">
-                                    <div class="font-bold text-slate-900 leading-tight">${u.nama_usaha}</div>
-                                    <div class="text-[11px] text-slate-500 leading-tight mt-0.5 truncate max-w-xs">${u.nama_perusahaan}</div>
+                                    <div class="font-bold text-slate-900 leading-tight">${escapeHtml(u.nama_usaha)}</div>
+                                    <div class="text-[11px] text-slate-500 leading-tight mt-0.5 truncate max-w-xs">${escapeHtml(u.nama_perusahaan)}</div>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <span class="inline-block px-2.5 py-1 bg-slate-100 text-slate-700 font-medium rounded-lg text-[11px] truncate max-w-50" title="${u.kbli}">
-                                        ${u.kbli}
+                                    <span class="inline-block px-2.5 py-1 bg-slate-100 text-slate-700 font-medium rounded-lg text-[11px] truncate max-w-50" title="${escapeHtml(u.kbli)}">
+                                        ${escapeHtml(u.kbli)}
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <div class="font-semibold text-slate-800">${u.kecamatan}</div>
-                                    <div class="text-[11px] text-slate-500 truncate max-w-sm mt-0.5">${u.alamat}</div>
+                                    <div class="font-semibold text-slate-800">${escapeHtml(u.kecamatan)}</div>
+                                    <div class="text-[11px] text-slate-500 truncate max-w-sm mt-0.5">${escapeHtml(u.alamat)}</div>
                                 </td>
                                 <td class="py-3.5 px-4 text-center">
                                     ${statusBadge}
                                 </td>
                                 <td class="py-3.5 px-4 text-center">
                                     <div class="flex items-center justify-center space-x-1.5">
-                                        <a href="{{ route('peta.sebaran') }}?q=${encodeURIComponent(u.nama_usaha)}" 
+                                        <a href="{{ route('peta.sebaran') }}?q=${encodeURIComponent(u.nama_usaha || '')}" 
                                            class="inline-flex items-center space-x-1.5 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 px-3 py-1.5 rounded-lg font-bold text-xs transition duration-150 shadow-xs"
                                            title="Lihat di Peta">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -918,9 +927,9 @@ document.addEventListener('DOMContentLoaded', function () {
                                         </a>
                                         <button type="button" 
                                                 class="btn-trigger-lapor inline-flex items-center space-x-1 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 px-3 py-1.5 rounded-lg font-bold text-xs transition duration-150 shadow-xs cursor-pointer"
-                                                data-id="${u.id_usaha}"
-                                                data-nama="${(u.nama_usaha || '').replace(/"/g, '&quot;')}"
-                                                data-alamat="${(u.alamat || '').replace(/"/g, '&quot;')}"
+                                                data-id="${Number(u.id_usaha) || 0}"
+                                                data-nama="${escapeHtml(u.nama_usaha || '')}"
+                                                data-alamat="${escapeHtml(u.alamat || '')}"
                                                 title="Lapor Pembaruan Data Usaha">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />

@@ -1629,7 +1629,7 @@
                     pickerMarker.setLatLng([lat, lon]);
                     updatePickerInputs(lat, lon);
 
-                    feedback.innerHTML = `<span class="text-emerald-700 font-medium">Ditemukan: ${result.display_name.split(',').slice(0, 3).join(',')}</span>`;
+                    feedback.innerHTML = `<span class="text-emerald-700 font-medium">Ditemukan: ${escapeHtml((result.display_name || '').split(',').slice(0, 3).join(','))}</span>`;
                 } else {
                     // Fallback tanpa kata kunci tambahan
                     const fallbackUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`;
@@ -1644,7 +1644,7 @@
                                 pickerMap.flyTo([lat, lon], 16, { duration: 1.2 });
                                 pickerMarker.setLatLng([lat, lon]);
                                 updatePickerInputs(lat, lon);
-                                feedback.innerHTML = `<span class="text-emerald-700 font-medium">Ditemukan: ${fbRes.display_name.split(',').slice(0, 3).join(',')}</span>`;
+                                feedback.innerHTML = `<span class="text-emerald-700 font-medium">Ditemukan: ${escapeHtml((fbRes.display_name || '').split(',').slice(0, 3).join(','))}</span>`;
                             } else {
                                 feedback.innerHTML = '<span class="text-rose-600">Lokasi tidak ditemukan. Coba gunakan nama jalan utama di Palembang.</span>';
                             }

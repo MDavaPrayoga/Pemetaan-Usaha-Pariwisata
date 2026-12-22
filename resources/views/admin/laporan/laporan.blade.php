@@ -280,7 +280,7 @@
                                 @endif
                             </div>
                             <div class="text-[10px] text-slate-500 mt-0.5">
-                                {{ $laporan->created_at->diffForHumans() }} ({{ $laporan->created_at->format('d/m/Y H:i') }})
+                                {{ $laporan->created_at ? $laporan->created_at->diffForHumans() . ' (' . $laporan->created_at->format('d/m/Y H:i') . ')' : '-' }}
                             </div>
                         </td>
 
@@ -372,7 +372,7 @@
                                         data-kontak="{{ $laporan->kontak_pelapor ?: 'Tidak ada' }}"
                                         data-walink="{{ $laporan->wa_link ?? '' }}"
                                         data-emaillink="{{ $laporan->email_link ?? '' }}"
-                                        data-waktu="{{ $laporan->created_at->format('d F Y, H:i') }} WIB ({{ $laporan->created_at->diffForHumans() }})"
+                                        data-waktu="{{ $laporan->created_at ? $laporan->created_at->format('d F Y, H:i') . ' WIB (' . $laporan->created_at->diffForHumans() . ')' : '-' }}"
                                         data-usaha="{{ $laporan->usahaPariwisata?->nama_proyek ?? 'Usaha telah dihapus' }}"
                                         data-namaproyek="{{ $laporan->usahaPariwisata?->nama_proyek ?? '' }}"
                                         data-perusahaan="{{ $laporan->usahaPariwisata?->nama_perusahaan ?? '-' }}"
