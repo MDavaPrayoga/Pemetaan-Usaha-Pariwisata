@@ -303,18 +303,11 @@ class PetaController extends Controller
     }
 
     /**
-     * Wewenang Khusus Administrator: Mengunci konfigurasi parameter klaster optimal ke basis data
+     * Wewenang Khusus Pimpinan: Mengunci konfigurasi parameter klaster optimal ke basis data
      * agar menjadi standar acuan resmi kawasan pariwisata Kota Palembang.
      */
     public function kunciKonfigurasi(Request $request): JsonResponse
     {
-        if (!Auth::check()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Akses ditolak. Wajib login sebagai administrator.',
-            ], 403);
-        }
-
         $request->validate([
             'parameter_eps' => 'required|numeric|min:10|max:10000',
             'parameter_minpts' => 'required|integer|min:2|max:50',
@@ -326,7 +319,7 @@ class PetaController extends Controller
         $minPts = (int) $request->parameter_minpts;
         $cakupan = in_array($request->cakupan_data, ['semua', 'semua_data']) ? 'semua_data' : 'buka_saja';
 
-        $userId = Auth::user()?->id_user ?? 1;
+        $userId = (int) Auth::id();
         $namaKonfig = $request->nama_konfigurasi ?: ('Zonasi Resmi Dinas Pariwisata (Eps: ' . (int)$epsMeter . 'm, MinPts: ' . $minPts . ')');
 
         try {

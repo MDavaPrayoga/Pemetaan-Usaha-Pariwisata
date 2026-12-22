@@ -185,11 +185,7 @@
     <div>
         <div class="flex items-center space-x-2.5">
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Dashboard Pemetaan Usaha Pariwisata</h1>
-            @if(auth()->user()->isPimpinan())
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 uppercase tracking-wider">Akses Pimpinan</span>
-            @else
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase tracking-wider">Akses Administrator</span>
-            @endif
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 uppercase tracking-wider">Akses Pimpinan</span>
         </div>
         <p class="text-xs text-slate-500 mt-1">
             Pemantauan status perizinan, verifikasi titik koordinat spasial, &amp; sentra wisata resmi Kota Palembang
@@ -792,7 +788,7 @@
                 <a href="{{ route('pimpinan.klaster.index') }}" class="text-ampera-800 hover:text-ampera-900 font-semibold text-[11px] inline-flex items-center space-x-1">
                     <span>Kelola Penetapan Sentra &rarr;</span>
                 </a>
-                <a href="{{ route('beranda') }}" target="_blank" class="text-slate-600 hover:text-slate-900 font-semibold text-[11px] inline-flex items-center space-x-1">
+                <a href="{{ route('beranda') }}" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-slate-900 font-semibold text-[11px] inline-flex items-center space-x-1">
                     <span>Lihat Beranda Publik &rarr;</span>
                 </a>
             </div>

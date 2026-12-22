@@ -21,9 +21,6 @@ Route::get('/peta', [PetaController::class, 'sebaran'])->name('peta.sebaran');
 // Halaman 3 Publik: Pusat Usaha Wisata (Simulasi Zonasi Spasial)
 Route::get('/zonasi', [PetaController::class, 'zonasi'])->name('peta.zonasi');
 
-// Alias kompatibilitas rute peta lama
-Route::get('/peta-legacy', [PetaController::class, 'index'])->name('peta.index');
-
 // Rute API: mengambil data 1.421 titik koordinat usaha berstatus verified dalam format JSON
 Route::get('/api/titik-usaha', [PetaController::class, 'dataTitik'])->name('api.titik')->middleware('throttle:60,1');
 
@@ -49,9 +46,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     // Halaman 5: Menampilkan dan mengelola 2.809 data usaha pariwisata (Khusus Admin Operator)
     Route::get('/usaha', [AdminUsahaController::class, 'index'])->name('usaha.index')->middleware('role:admin');
     Route::get('/usaha/template-excel', [AdminUsahaController::class, 'unduhTemplate'])->name('usaha.template')->middleware('role:admin');
-    Route::get('/usaha/template-csv', [AdminUsahaController::class, 'unduhTemplate'])->middleware('role:admin');
     Route::post('/usaha/import-excel', [AdminUsahaController::class, 'import'])->name('usaha.import')->middleware('role:admin');
-    Route::post('/usaha/import-csv', [AdminUsahaController::class, 'import'])->middleware('role:admin');
     Route::post('/usaha', [AdminUsahaController::class, 'store'])->name('usaha.store')->middleware('role:admin');
     Route::put('/usaha/{id}', [AdminUsahaController::class, 'update'])->name('usaha.update')->middleware('role:admin');
     Route::post('/usaha/{id}/koordinat', [AdminUsahaController::class, 'updateKoordinat'])->name('usaha.update-koordinat')->middleware('role:admin');

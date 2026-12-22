@@ -227,7 +227,7 @@
 
     <!-- Kontainer Tabel Responsif -->
     <div class="overflow-x-auto w-full">
-        <table class="w-full text-left border-collapse text-xs table-min-width">
+        <table class="w-full text-left border-collapse text-xs min-w-212.5">
             <thead>
                 <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[10px]">
                     <th class="py-3 px-3 w-10 text-center">No</th>

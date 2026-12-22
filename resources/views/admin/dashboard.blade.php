@@ -781,7 +781,7 @@
                 <span class="mx-1">&bull;</span>
                 <strong class="text-slate-700 font-mono">{{ number_format($totalNoise, 0, ',', '.') }} Usaha Mandiri di Luar Sentra ({{ $persenNoise }}%)</strong>
             </div>
-            <a href="{{ route('beranda') }}" target="_blank" class="text-ampera-800 hover:text-ampera-900 font-semibold text-[11px] inline-flex items-center space-x-1 no-print">
+            <a href="{{ route('beranda') }}" target="_blank" rel="noopener noreferrer" class="text-ampera-800 hover:text-ampera-900 font-semibold text-[11px] inline-flex items-center space-x-1 no-print">
                 <span>Lihat Beranda Publik &rarr;</span>
             </a>
         </div>

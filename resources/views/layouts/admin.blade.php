@@ -215,6 +215,7 @@
                 <!-- Tombol Lihat Web Publik (Akses Cepat ke Portal Masyarakat) -->
                 <a href="{{ route('beranda') }}" 
                    target="_blank" 
+                   rel="noopener noreferrer" 
                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 border border-slate-200 transition duration-150"
                    title="Buka Website Publik (Tab Baru)">
                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -257,7 +257,7 @@
             <div>
                 <label for="id_kecamatan" class="block text-[11px] font-bold text-slate-600 mb-1">Wilayah Kecamatan</label>
                 <select id="id_kecamatan" name="id_kecamatan" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800 transition bg-white">
-                    <option value="">Semua Kecamatan (18 Wilayah)</option>
+                    <option value="">Semua Kecamatan ({{ $daftarKecamatan->count() }} Wilayah)</option>
                     @foreach($daftarKecamatan as $kec)
                         <option value="{{ $kec->id_kecamatan }}" {{ request('id_kecamatan') == $kec->id_kecamatan ? 'selected' : '' }}>
                             {{ $kec->nama_kecamatan }}
@@ -1053,7 +1053,7 @@
 
                         <div>
                             <label for="edit-tanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pengajuan Izin</label>
-                            <input type="text" id="edit-tanggal" name="tanggal_pengajuan" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
+                            <input type="date" id="edit-tanggal" name="tanggal_pengajuan" class="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-ampera-800 focus:ring-1 focus:ring-ampera-800">
                         </div>
 
                         <div class="sm:col-span-2">
@@ -1563,11 +1563,11 @@
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(pickerMap);
 
-            // Icon Marker Kustom Merah Ampera
+            // Icon Marker Lokal (tanpa ketergantungan CDN)
             const markerIcon = L.icon({
-                iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-                iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-                shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+                iconUrl: "{{ asset('vendor/leaflet/images/marker-icon.png') }}",
+                iconRetinaUrl: "{{ asset('vendor/leaflet/images/marker-icon-2x.png') }}",
+                shadowUrl: "{{ asset('vendor/leaflet/images/marker-shadow.png') }}",
                 iconSize: [25, 41],
                 iconAnchor: [12, 41],
                 popupAnchor: [1, -34],

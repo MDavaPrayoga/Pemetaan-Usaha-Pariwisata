@@ -741,7 +741,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             label: function(context) {
                                 const total = context.dataset.data.reduce((a, b) => a + b, 0);
                                 const value = context.parsed;
-                                const percentage = ((value / total) * 100).toFixed(1);
+                                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
                                 return `${context.label}: ${value} Usaha (${percentage}%)`;
                             }
                         }

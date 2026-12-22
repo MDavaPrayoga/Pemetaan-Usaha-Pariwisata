@@ -645,7 +645,7 @@
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
-            attribution: '&copy; OpenStreetMap contributors | DPMPTSP Kota Palembang'
+            attribution: '&copy; OpenStreetMap contributors | Dinas Pariwisata Kota Palembang'
         }).addTo(map);
 
         // Layer group terstruktur
@@ -1191,7 +1191,9 @@
 
             const statusOperasionalBadge = (p.status_operasional === 'Buka' || !p.status_operasional)
                 ? '<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Aktif Buka</span>'
-                : `<span class="text-[10px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">${escapeHtml(p.status_operasional)}</span>`;
+                : (p.status_operasional === 'Tutup Sementara'
+                    ? '<span class="text-[10px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Tutup Sementara</span>'
+                    : `<span class="text-[10px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">${escapeHtml(p.status_operasional)}</span>`);
 
             // Banner multi-usaha jika ada lebih dari 1 usaha di koordinat yang sama
             const multiUsahaBanner = isMultiUsaha
@@ -1215,7 +1217,7 @@
                                        <div class="truncate">${idx + 1}. ${escapeHtml(u.nama_usaha)}</div>
                                        <div class="text-[10px] text-slate-500 truncate">${escapeHtml(u.judul_kbli || '-')}</div>
                                    </div>
-                                   <span class="text-[9px] shrink-0 font-normal px-1 py-0.5 rounded ${u.status_operasional === 'Buka' ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50'}">${escapeHtml(u.status_operasional || 'Buka')}</span>
+                                   <span class="text-[9px] shrink-0 font-normal px-1 py-0.5 rounded ${u.status_operasional === 'Buka' || !u.status_operasional ? 'text-emerald-700 bg-emerald-50' : (u.status_operasional === 'Tutup Sementara' ? 'text-amber-800 bg-amber-50' : 'text-rose-700 bg-rose-50')}">${escapeHtml(u.status_operasional || 'Buka')}</span>
                                </li>
                            `).join('')}
                        </ul>
@@ -1398,6 +1400,14 @@
         btnBuka.addEventListener('click', bukaModal);
         if (btnTutup) btnTutup.addEventListener('click', tutupModal);
         if (btnBatal) btnBatal.addEventListener('click', tutupModal);
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) tutupModal();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                tutupModal();
+            }
+        });
 
         if (formKunci) {
             formKunci.addEventListener('submit', function (e) {

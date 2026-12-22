@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use App\Models\LaporanUsaha;
-use App\Models\UsahaPariwisata;
 use App\Services\KonfigurasiKlasterService;
 use Illuminate\Database\Eloquent\Builder;
 

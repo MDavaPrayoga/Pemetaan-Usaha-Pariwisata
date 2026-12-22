@@ -207,7 +207,8 @@ export function createKepadatanLokasiController(options) {
     };
 
     function getNormalizedRadius() {
-        const parsed = Math.round(Number(inputRadiusEl.value));
+        const raw = String(inputRadiusEl.value ?? '').trim();
+        const parsed = raw === '' ? NaN : Math.round(Number(raw));
         const valid = Number.isFinite(parsed) ? Math.min(5000, Math.max(50, parsed)) : defaultRadius;
         inputRadiusEl.value = String(valid);
         state.radius = valid;

@@ -7,7 +7,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use App\Models\UsahaPariwisata;
 use App\Models\Kecamatan;
 use App\Models\Kbli;
 use App\Models\KonfigurasiKlaster;
@@ -65,7 +64,7 @@ class PimpinanKlasterController extends Controller
         $minPts = (int) $request->parameter_minpts;
         $cakupan = in_array($request->cakupan_data, ['semua', 'semua_data']) ? 'semua_data' : 'buka_saja';
 
-        $userId = Auth::user()?->id_user ?? 1;
+        $userId = (int) Auth::id();
         $namaKonfig = $request->nama_konfigurasi ?: ('Sentra Resmi Dinas Pariwisata (Eps: ' . (int)$epsMeter . 'm, MinPts: ' . $minPts . ')');
 
         try {

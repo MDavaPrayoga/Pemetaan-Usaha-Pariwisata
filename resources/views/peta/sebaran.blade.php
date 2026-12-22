@@ -1184,7 +1184,7 @@
         clusterGroup.clearLayers();
         circleDotLayer.clearLayers();
         markersById = {};
-        window.semuaTitikUsahaById = window.semuaTitikUsahaById || {};
+        window.semuaTitikUsahaById = {};
 
         const clusterMarkers = [];
 
@@ -1636,7 +1636,12 @@
             if (activeTab === 'sebaran' && mapSebaran) {
                 mapSebaran.flyTo(PALEMBANG_CENTER, PALEMBANG_ZOOM);
             } else if (activeTab === 'choropleth' && mapChoropleth) {
-                mapChoropleth.flyTo(PALEMBANG_CENTER, PALEMBANG_ZOOM);
+                const bounds = geojsonLayer ? geojsonLayer.getBounds() : null;
+                if (bounds && bounds.isValid()) {
+                    mapChoropleth.flyToBounds(bounds, { padding: [20, 20] });
+                } else {
+                    mapChoropleth.flyTo(PALEMBANG_CENTER, PALEMBANG_ZOOM);
+                }
             }
         });
 
